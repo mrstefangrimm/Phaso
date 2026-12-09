@@ -6,7 +6,7 @@ on:
 
 env:
   # SOLUTION_APP: Virms.App.sln
-  SOLUTION_WEB: Virms/Src/Virms.Web.sln
+  SOLUTION_WEB: Virms.Web.sln
   SOLUTION_IMGPROD: Virms.LiveImageProducer.sln
 
 jobs:
