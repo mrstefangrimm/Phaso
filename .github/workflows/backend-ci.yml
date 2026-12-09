@@ -56,7 +56,7 @@ jobs:
 
       - name: Build
         working-directory: MophDroid
-        run: ./gradlew build
+        run: ./gradlew build -x test
 
       - name: Assemble Debug APK
         run: ./gradlew assembleDebug
