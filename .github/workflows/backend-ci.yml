@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  - push
+  - workflow_dispatch
+
+env:
+  SOLUTION_APP: Virms.App.sln
+  SOLUTION_WEB: Virms/Src/Virms.Web.sln
+  SOLUTION_IMGPROD: Virms.LiveImageProducer.sln
+
+jobs:
+  dotnet_build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: 10.0.x
+    - name: Build WPF App
+      working-directory: Virms/Src
+      run: dotnet build ${{env.SOLUTION_APP}}
+    - name: Build Web App
+      working-directory: Virms/Src
+      run: dotnet build ${{env.SOLUTION_WEB}}
+    - name: Build Live Image Producer
+      working-directory: Virms/Src
+      run: dotnet build ${{env.SOLUTION_IMGPROD}}
+      
+  node_build_test:
+
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [24.x]
+
+    steps:
+    - uses: actions/checkout@v7
+    
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v7
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+        cache-dependency-path: 'Virms/Src/Web/ClientApp/package-lock.json'
+
+    - working-directory: Virms/Src/Web/ClientApp
+      run: npm ci
+
+    - working-directory: Virms/Src/Web/ClientApp
+      run: npm run build --if-present
+
+    - working-directory: Virms/Src/Web/ClientApp
+      run: npm test
