@@ -19,9 +19,6 @@ jobs:
       uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 10.0.x
-    - name: Build WPF App
-      working-directory: Virms/Src
-      run: dotnet build ${{env.SOLUTION_APP}}
     - name: Build Web App
       working-directory: Virms/Src
       run: dotnet build ${{env.SOLUTION_WEB}}
@@ -29,7 +26,7 @@ jobs:
       working-directory: Virms/Src
       run: dotnet build ${{env.SOLUTION_IMGPROD}}
 
-  build-wpf:
+  dotnet_windows:
     runs-on: windows-latest
 
     steps:
@@ -37,7 +34,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: 10.0.x
 
       - name: Build WPF App
         working-directory: Virms/Src
