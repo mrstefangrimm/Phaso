@@ -31,7 +31,7 @@
         " default route: ", environment.defaultRoute);
 
       if (environment.defaultRoute) {
-        console.info(HomeComponent.name, "hello");
+        console.info(HomeComponent.name, "naviate to default route", environment.defaultRoute);
         this.router.navigate([`/${environment.defaultRoute}`]);
       }
 
