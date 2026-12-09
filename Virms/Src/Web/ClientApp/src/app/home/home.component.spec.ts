@@ -1,11 +1,18 @@
-import { describe, it, expect, beforeEach } from 'vitest'
-import { HomeComponent } from './home.component'
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { HomeComponent } from './home.component';
+import { Router } from '@angular/router';
 
 describe('HomeComponent', () => {
-  let component: HomeComponent
+
+  let component: HomeComponent;
+  let router: Router;
 
   beforeEach(() => {
-    component = new HomeComponent()
+    router = {
+      navigate: vi.fn(),
+    } as unknown as Router;
+
+    component = new HomeComponent(router);
   })
 
   describe('initial state', () => {
