@@ -36,7 +36,7 @@
     "@types/three": "^0.187.0",
     "@typescript-eslint/eslint-plugin": "^5.59.9",
     "@typescript-eslint/parser": "^5.59.9",
-    "eslint": "^8.42.0",
+    "eslint": "^10.0.0",
     "istanbul-lib-instrument": "^6.0.3",
     "tslint": "~6.1.0",
     "typescript": "^6.0.3"
