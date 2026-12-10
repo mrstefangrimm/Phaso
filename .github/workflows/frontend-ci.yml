@@ -1,9 +1,9 @@
-name: NPM build and test
+name: Web Frontend CI
 
 on:
   push:
     paths:
-      - 'Software/src/scc/**'
+      - 'Virms/Src/Web/ClientApp/**'
   pull_request:
     branches:
       - main
@@ -11,7 +11,6 @@ on:
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     strategy:
@@ -26,14 +25,14 @@ jobs:
       with:
         node-version: ${{ matrix.node-version }}
         cache: 'npm'
-        cache-dependency-path: 'Software/src/scc/package-lock.json'
+        cache-dependency-path: 'Virms/Src/Web/ClientApp/package-lock.json'
 
-    - working-directory: Software/src/scc
+    - working-directory: Virms/Src/Web/ClientApp
       run: npm ci
 
-    - working-directory: Software/src/scc
+    - working-directory: Virms/Src/Web/ClientApp
       run: npm run build --if-present
 
-    - working-directory: Software/src/scc
+    - working-directory: Virms/Src/Web/ClientApp
       run: npm test
 
