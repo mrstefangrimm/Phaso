@@ -1,0 +1,8 @@
+{
+  "packageRules": [
+    {
+      "matchPackageNames": ["/^Emgu\\.CV.*/"],
+      "groupName": "Emgu.CV"
+    }
+  ]
+}
