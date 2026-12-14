@@ -1,5 +1,15 @@
 {
+  "extends": ["config:recommended"],
   "packageRules": [
+    {
+      "groupName": "angular",
+      "matchPackagePatterns": [
+        "^@angular/",
+        "^@angular-devkit/",
+        "^@angular-eslint/"
+      ],
+      "matchUpdateTypes": ["minor", "patch"]
+    },
     {
       "matchPackageNames": ["/^Emgu\\.CV.*/"],
       "groupName": "Emgu.CV"
