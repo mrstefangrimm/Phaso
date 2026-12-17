@@ -48,7 +48,7 @@ export class LnrEngine3dService implements OnDestroy {
   groupRotationBlue: LoadableObject
   groupRotationSilver: LoadableObject
   groupExtensionArm: LoadableObject
-  
+
   public constructor(
     private ngZone: NgZone,
     @Inject('BASE_URL') private readonly baseUrl: string) {
@@ -102,10 +102,12 @@ export class LnrEngine3dService implements OnDestroy {
 
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
-      alpha: true,    // transparent background
-      antialias: true // smooth edges
+      alpha: true,
+      antialias: true
     });
-    this.renderer.setSize(w, h)
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 0.5; // < 1 to darken
+    this.renderer.setSize(w, h);
 
     // create the scene
     this.scene = new THREE.Scene()
@@ -118,24 +120,27 @@ export class LnrEngine3dService implements OnDestroy {
     controls.minDistance = 0
     controls.maxDistance = 500
 
-    const light = new THREE.PointLight(0xffffff, 2)
+    const light = new THREE.PointLight(0xffffff, 8, 0, 0)
     light.position.set(300, -700, 0)
     this.scene.add(light)
-    const light2 = new THREE.PointLight(0xffffff, 2)
+
+    const light2 = new THREE.PointLight(0xffffff, 8, 0, 0)
     light2.position.set(0, 500, 300)
     this.scene.add(light2)
+
+    const hemiLight = new THREE.HemisphereLight();
+    this.scene.add(hemiLight);
 
     // var light3 = new THREE.AmbientLight(0xffffff);
     // this.scene.add(light3);
 
-
     this.backGround = null
     this.backGroundXray = null
-      
+
     this.materialBlue = new THREE.MeshStandardMaterial({
       color: 0x0000FF,
       roughness: 0.5,
-    })   
+    })
     this.materialWhite = new THREE.MeshStandardMaterial({
       color: 0xFFFFFF,
     })
@@ -164,7 +169,7 @@ export class LnrEngine3dService implements OnDestroy {
       alphaTest: 0.5,
       depthWrite: false,
       transmission: 0.6,
-      opacity: 1,
+      opacity: 0.5,
       transparent: true
     })
 
@@ -564,7 +569,7 @@ export class LnrEngine3dService implements OnDestroy {
       this.groupRotationSilver.setMaterial(this.materialSilver)
       this.groupExtensionArm.setMaterial(this.materialBlue)
     }
-  
+
   }
 
 }

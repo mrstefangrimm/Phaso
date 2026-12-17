@@ -16,7 +16,6 @@ export class LiverEngine3dService implements OnDestroy {
   private renderer: THREE.WebGLRenderer
   private camera: THREE.PerspectiveCamera
   private scene: THREE.Scene
-  private light: THREE.AmbientLight
   private frameId: number = null
 
   private meshes = []
@@ -101,10 +100,12 @@ export class LiverEngine3dService implements OnDestroy {
 
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
-      alpha: true,    // transparent background
-      antialias: true // smooth edges
-    })
-    this.renderer.setSize(w, h)
+      alpha: true,
+      antialias: true
+    });
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 0.4; // < 1 to darken
+    this.renderer.setSize(w, h);
 
     // create the scene
     this.scene = new THREE.Scene()
@@ -120,11 +121,8 @@ export class LiverEngine3dService implements OnDestroy {
     //var axesHelper = new THREE.AxesHelper(600)
     //this.scene.add(axesHelper)
 
-    // soft white light
-    this.light = new THREE.AmbientLight(0x404040)
-    this.light.position.y = 1000
-    this.light.position.z = 1000
-    this.scene.add(this.light)
+    const hemiLight = new THREE.HemisphereLight();
+    this.scene.add(hemiLight);
 
     this.backGround = null
     this.backGroundXray = new THREE.Color(0x000000)

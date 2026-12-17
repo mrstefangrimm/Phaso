@@ -16,7 +16,6 @@ export class LungEngine3dService implements OnDestroy {
   private renderer: THREE.WebGLRenderer
   private camera: THREE.PerspectiveCamera
   private scene: THREE.Scene
-  private light: THREE.Light
   private frameId: number = null
 
   private meshes = []
@@ -95,10 +94,12 @@ export class LungEngine3dService implements OnDestroy {
 
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
-      alpha: true,    // transparent background
-      antialias: true // smooth edges
-    })
-    this.renderer.setSize(w, h)
+      alpha: true,
+      antialias: true
+    });
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 0.5; // < 1 to darken
+    this.renderer.setSize(w, h);
 
     // create the scene
     this.scene = new THREE.Scene()
@@ -114,9 +115,8 @@ export class LungEngine3dService implements OnDestroy {
     //var axesHelper = new THREE.AxesHelper(600)
     //this.scene.add(axesHelper)
 
-    this.light = new THREE.SpotLight(0xFFFFFF)
-    this.light.position.set(0, 1000, 0)
-    this.scene.add(this.light)
+    const hemiLight = new THREE.HemisphereLight();
+    this.scene.add(hemiLight);
 
     this.backGround = null
     this.backGroundXray = new THREE.Color(0x000000)
@@ -368,10 +368,6 @@ export class LungEngine3dService implements OnDestroy {
     this.frameId = requestAnimationFrame(() => {
       this.render()
     })
-
-    this.light.position.x = this.camera.position.x
-    this.light.position.y = this.camera.position.y
-    this.light.position.z = this.camera.position.z
 
     this.renderer.render(this.scene, this.camera)
   }
