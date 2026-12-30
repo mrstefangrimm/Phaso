@@ -23,12 +23,10 @@ class No3 implements IPhantom {
  
   private int[] _positionBuffer = new int[NUMSERVOS];
   SoftDKb _parent;
-  private int _ctrlX, _ctrlY, _stateX, _stateY;
+  private int _stateX, _stateY;
   
-  public No3(SoftDKb parent, int ctrlX, int ctrlY, int stateX, int stateY) {
+  public No3(SoftDKb parent, int stateX, int stateY) {
     _parent = parent;
-    _ctrlX = ctrlX;
-    _ctrlY = ctrlY;
     _stateX = stateX;
     _stateY = stateY;
   }
