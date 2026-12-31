@@ -4,18 +4,18 @@
 
 export class NavigationContextBaseModel  {
 
-  sideNavOpen = true
-  automaticControlsEnabled = false
-  visiblitiesOpen: boolean
+  sideNavOpen = true;
+  automaticControlsEnabled = false;
+  visiblitiesOpen: boolean;
 
   constructor() {
-    console.info(NavigationContextBaseModel.name, "c'tor")
+    console.info(NavigationContextBaseModel.name, "c'tor");
   }
 
   copyNavigationContext(to: NavigationContextBaseModel) {
-    to.sideNavOpen = this.sideNavOpen
-    to.automaticControlsEnabled = this.automaticControlsEnabled
-    to.visiblitiesOpen = this.visiblitiesOpen
+    to.sideNavOpen = this.sideNavOpen;
+    to.automaticControlsEnabled = this.automaticControlsEnabled;
+    to.visiblitiesOpen = this.visiblitiesOpen;
   }
 
 }

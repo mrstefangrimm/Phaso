@@ -1,25 +1,25 @@
-import { enableProdMode, provideZoneChangeDetection } from '@angular/core'
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic'
+import { enableProdMode, provideZoneChangeDetection } from '@angular/core';
+import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
 
-import { AppModule } from './app/app.module'
-import { environment } from './environments/environment'
+import { AppModule } from './app/app.module';
+import { environment } from './environments/environment';
 
 export function getBaseUrl() {
-  return document.getElementsByTagName('base')[0].href
+  return document.getElementsByTagName('base')[0].href;
 }
 
 export function getIsProdMode() {
-  return environment.production
+  return environment.production;
 }
 
 const providers = [
   { provide: 'BASE_URL', useFactory: getBaseUrl, deps: [] },
   { provide: 'PROD_MODE', useFactory: getIsProdMode, deps: [] }
-]
+];
 
 if (environment.production) {
-  enableProdMode()
+  enableProdMode();
 }
 
 platformBrowserDynamic(providers).bootstrapModule(AppModule, { applicationProviders: [provideZoneChangeDetection()], })
-  .catch(err => console.log(err))
+  .catch(err => console.log(err));

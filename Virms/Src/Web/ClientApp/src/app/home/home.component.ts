@@ -1,7 +1,7 @@
   // Copyright (c) 2021-2023 Stefan Grimm. All rights reserved.
   // Licensed under the GPL. See LICENSE file in the project root for full license information.
   //
-  import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core'
+  import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
   import { Router } from "@angular/router";
   import { environment } from '../../environments/environment';
 
@@ -22,7 +22,7 @@
     lnrActuatorActive = false;
 
     constructor(private router: Router) {
-      console.info(HomeComponent.name, "c'tor")
+      console.info(HomeComponent.name, "c'tor");
     }
 
     ngOnInit() {
@@ -66,56 +66,56 @@
     }
 
     showHome(): boolean {
-      return !this.markerPhantomActive && !this.liverPhantomActive && !this.lungPhantomActive && !this.isocalPhantomActive && !this.lnrActuatorActive
+      return !this.markerPhantomActive && !this.liverPhantomActive && !this.lungPhantomActive && !this.isocalPhantomActive && !this.lnrActuatorActive;
     }
 
     onMarkerPhantomClicked() {
-      console.info(HomeComponent.name, "onMarkerPhantomClicked")
-      this.markerPhantomActive = true
-      this.liverPhantomActive = false
-      this.lungPhantomActive = false
-      this.isocalPhantomActive = false
-      this.lnrActuatorActive = false
-      this.sideNavOpen = false
+      console.info(HomeComponent.name, "onMarkerPhantomClicked");
+      this.markerPhantomActive = true;
+      this.liverPhantomActive = false;
+      this.lungPhantomActive = false;
+      this.isocalPhantomActive = false;
+      this.lnrActuatorActive = false;
+      this.sideNavOpen = false;
     }
 
     onLiverPhantomClicked() {
-      console.info(HomeComponent.name, "onLiverPhantomClicked")
-      this.markerPhantomActive = false
-      this.liverPhantomActive = true
-      this.lungPhantomActive = false
-      this.isocalPhantomActive = false
-      this.lnrActuatorActive = false
-      this.sideNavOpen = false
+      console.info(HomeComponent.name, "onLiverPhantomClicked");
+      this.markerPhantomActive = false;
+      this.liverPhantomActive = true;
+      this.lungPhantomActive = false;
+      this.isocalPhantomActive = false;
+      this.lnrActuatorActive = false;
+      this.sideNavOpen = false;
     }
 
     onLungPhantomClicked() {
-      console.info(HomeComponent.name, "onLungPhantomClicked")
-      this.markerPhantomActive = false
-      this.liverPhantomActive = false
-      this.lungPhantomActive = true
-      this.isocalPhantomActive = false
-      this.lnrActuatorActive = false
-      this.sideNavOpen = false
+      console.info(HomeComponent.name, "onLungPhantomClicked");
+      this.markerPhantomActive = false;
+      this.liverPhantomActive = false;
+      this.lungPhantomActive = true;
+      this.isocalPhantomActive = false;
+      this.lnrActuatorActive = false;
+      this.sideNavOpen = false;
     }
 
     onIsocalPhantomClicked() {
-      console.info(HomeComponent.name, "onIsocalPhantomClicked")
-      this.markerPhantomActive = false
-      this.liverPhantomActive = false
-      this.lungPhantomActive = false
-      this.isocalPhantomActive = true
-      this.lnrActuatorActive = false
-      this.sideNavOpen = false
+      console.info(HomeComponent.name, "onIsocalPhantomClicked");
+      this.markerPhantomActive = false;
+      this.liverPhantomActive = false;
+      this.lungPhantomActive = false;
+      this.isocalPhantomActive = true;
+      this.lnrActuatorActive = false;
+      this.sideNavOpen = false;
     }
 
     onLnrActuatorClicked() {
-      console.info(HomeComponent.name, "onLnrActuatorClicked")
-      this.markerPhantomActive = false
-      this.liverPhantomActive = false
-      this.lungPhantomActive = false
-      this.isocalPhantomActive = false
-      this.lnrActuatorActive = true
-      this.sideNavOpen = false
+      console.info(HomeComponent.name, "onLnrActuatorClicked");
+      this.markerPhantomActive = false;
+      this.liverPhantomActive = false;
+      this.lungPhantomActive = false;
+      this.isocalPhantomActive = false;
+      this.lnrActuatorActive = true;
+      this.sideNavOpen = false;
     }
   }

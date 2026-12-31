@@ -2,37 +2,37 @@
 // Licensed under the GPL. See LICENSE file in the project root for full license information.
 //
 
-import { HttpClient } from '@angular/common/http'
-import { Injectable } from '@angular/core'
-import { Observable } from 'rxjs'
-import { TocService } from './toc.service'
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { TocService } from './toc.service';
 
 @Injectable({ providedIn: 'root' })
 export class MotionSystemsService {
 
-  private apiBaseUrl: string
+  private apiBaseUrl: string;
   
   constructor(
     private readonly http: HttpClient,
     private readonly tocService: TocService) {
-    this.clientId = Math.floor(Math.random() * 1000).toString()
-    console.info(MotionSystemsService.name, "c'tor, client id:", this.clientId)
+    this.clientId = Math.floor(Math.random() * 1000).toString();
+    console.info(MotionSystemsService.name, "c'tor, client id:", this.clientId);
   }
 
-  clientId: string
-  liveImageUrl: string
+  clientId: string;
+  liveImageUrl: string;
 
   getMotionSystems(): Observable<MotionSystemsResponse> {
     const doWork = () => {
-      return this.http.get<MotionSystemsResponse>(this.apiBaseUrl)
-    }
+      return this.http.get<MotionSystemsResponse>(this.apiBaseUrl);
+    };
     if (this.apiBaseUrl) {
-      return doWork()
+      return doWork();
     }
     else {
       this.getApiBaseUrlFromToc().subscribe(null, null, () => {
-        return doWork()
-      })
+        return doWork();
+      });
     }
   }
 
@@ -43,94 +43,94 @@ export class MotionSystemsService {
         result => {
           result.data.forEach(x => {
             if (x.data.alias.toUpperCase().indexOf(alias) > -1) {
-              subscriber.next(x)
+              subscriber.next(x);
             }
-          })
+          });
         },
         err => {
-          console.error(err)
-          subscriber.error()
-        })
-    }
+          console.error(err);
+          subscriber.error();
+        });
+    };
     return new Observable<MotionSystemResponse>(subscriber => {
       if (this.apiBaseUrl) {
-        doWork(subscriber)
+        doWork(subscriber);
       }
       else {
         this.getApiBaseUrlFromToc().subscribe(null, null, () => {
-          doWork(subscriber)
-        })
+          doWork(subscriber);
+        });
       }
-    })      
+    });      
   }
 
   getMotionSystem(id: number): Observable<MotionSystemResponse> {
 
     const doWork = () => {
-      const request = this.apiBaseUrl + '/' + id
+      const request = this.apiBaseUrl + '/' + id;
       //console.debug(request)
-      return this.http.get<MotionSystemResponse>(request)
-    }
+      return this.http.get<MotionSystemResponse>(request);
+    };
     if (this.apiBaseUrl) {
-      return doWork()
+      return doWork();
     }
     else {
       this.getApiBaseUrlFromToc().subscribe(null, null, () => {
-        return doWork()
-      })
+        return doWork();
+      });
     }
   }
 
   patchServoPositions(motionSystemId: number, positions: ServoPosition[]) {
 
     const doWork = () => {
-      const request = this.apiBaseUrl + '/' + motionSystemId + '/motionstep'
-      console.debug(request, positions)
-      this.http.patch(request, positions).subscribe(null, err => console.error(err))
-    }
+      const request = this.apiBaseUrl + '/' + motionSystemId + '/motionstep';
+      console.debug(request, positions);
+      this.http.patch(request, positions).subscribe(null, err => console.error(err));
+    };
     if (this.apiBaseUrl) {
-      doWork()
+      doWork();
     }
     else {
       this.getApiBaseUrlFromToc().subscribe(null, null, () => {
-        doWork()
-      })
+        doWork();
+      });
     }
   }
 
   patch(motionSystemId: number, data: MotionSystemData): Observable<any> {
 
     const doWork = () => {
-      data.clientId = this.clientId
-      data.timestamp = new Date()
-      const request = this.apiBaseUrl + '/' + motionSystemId
-      console.debug(request, data)
-      return this.http.patch(request, data)
-    }
+      data.clientId = this.clientId;
+      data.timestamp = new Date();
+      const request = this.apiBaseUrl + '/' + motionSystemId;
+      console.debug(request, data);
+      return this.http.patch(request, data);
+    };
     if (this.apiBaseUrl) {
-      return doWork()
+      return doWork();
     }
     else {
       this.getApiBaseUrlFromToc().subscribe(null, null, () => {
-        return doWork()
-      })
+        return doWork();
+      });
     }
   }
 
   patchMotionPattern(motionSystemId: number, patternId: number, data: MotionPatternData): Observable<any> {
 
     const doWork = () => {
-      const request = this.apiBaseUrl + '/' + motionSystemId + '/motionpatterns/' + patternId
-      console.info(request, data)
-      return this.http.patch<any>(request, data)
-    }
+      const request = this.apiBaseUrl + '/' + motionSystemId + '/motionpatterns/' + patternId;
+      console.info(request, data);
+      return this.http.patch<any>(request, data);
+    };
     if (this.apiBaseUrl) {
-      return doWork()
+      return doWork();
     }
     else {
       this.getApiBaseUrlFromToc().subscribe(null, null, () => {
-        return doWork()
-      })
+        return doWork();
+      });
     }
   }
 
@@ -138,65 +138,65 @@ export class MotionSystemsService {
     return new Observable<boolean>(subscriber => {
       this.tocService.getTableOfContent().subscribe(
         result => {
-          this.apiBaseUrl = result.hrefs['motionsystems']
-          this.liveImageUrl = result.hrefs['liveimage']
-          console.debug(this.apiBaseUrl)
-          subscriber.complete()
+          this.apiBaseUrl = result.hrefs['motionsystems'];
+          this.liveImageUrl = result.hrefs['liveimage'];
+          console.debug(this.apiBaseUrl);
+          subscriber.complete();
         },
         err => {
-          console.error(err)
-          subscriber.error()
-        })
-    })
+          console.error(err);
+          subscriber.error();
+        });
+    });
   }
 }
 
 // Data Transfer Objects, Data Payload Objects
 
 export class MotionPatternData {
-  name: string
-  executing: boolean
-  progId: number
+  name: string;
+  executing: boolean;
+  progId: number;
 }
 
 export interface MotionPatternResponse {
-  id: number
-  data: MotionPatternData
+  id: number;
+  data: MotionPatternData;
 }
 
 export interface MotionPatternsResponse {
-  data: MotionPatternResponse[]
+  data: MotionPatternResponse[];
 }
 
 export class ServoPosition {
-  servoNumber: number
-  position: number
+  servoNumber: number;
+  position: number;
 }
 
 export interface Axis {
-  servoNumber: number
-  alias: string
-  position: number
+  servoNumber: number;
+  alias: string;
+  position: number;
 }
 
 export class MotionSystemData {
-  name: string
-  alias: string
-  inUse: boolean
-  clientId: string
-  timestamp: Date
-  synced: boolean
-  servoCount: number
-  axes: Axis[]
+  name: string;
+  alias: string;
+  inUse: boolean;
+  clientId: string;
+  timestamp: Date;
+  synced: boolean;
+  servoCount: number;
+  axes: Axis[];
 }
 
 export interface MotionSystemResponse {
-  id: number
-  data: MotionSystemData
-  motionPatterns: MotionPatternsResponse
+  id: number;
+  data: MotionSystemData;
+  motionPatterns: MotionPatternsResponse;
 }
 
 export interface MotionSystemsResponse {
-  data: MotionSystemResponse[]
-  hrefs: { [key: string]: string }
+  data: MotionSystemResponse[];
+  hrefs: { [key: string]: string; };
 }

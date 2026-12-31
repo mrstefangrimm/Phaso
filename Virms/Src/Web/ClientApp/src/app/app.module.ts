@@ -3,28 +3,28 @@
 //
 
 import { NgModule, provideZonelessChangeDetection } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser'
-import { AppComponent } from './app.component'
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations'
-import { RouterModule, RouterOutlet } from '@angular/router'
-import { MatSidenavModule } from '@angular/material/sidenav'
-import { MatIconModule } from '@angular/material/icon'
-import { MatToolbarModule } from '@angular/material/toolbar'
-import { MatDividerModule } from '@angular/material/divider'
-import { MatSliderModule } from '@angular/material/slider'
-import { MatInputModule } from '@angular/material/input'
-import { MatSelectModule } from '@angular/material/select'
-import { MatCheckboxModule } from '@angular/material/checkbox'
-import { MatButtonModule } from '@angular/material/button'
-import { MatMenuModule } from '@angular/material/menu'
+import { BrowserModule } from '@angular/platform-browser';
+import { AppComponent } from './app.component';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { RouterModule, RouterOutlet } from '@angular/router';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatIconModule } from '@angular/material/icon';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatSliderModule } from '@angular/material/slider';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
 
-import { SharedModule } from './shared/shared.module'
-import { MarkerComponent } from './marker/marker.component'
-import { LiverComponent } from './liver/liver.component'
-import { LungComponent } from './lung/lung.component'
-import { LnrComponent } from './lnr/lnr.component'
-import { IsocalComponent } from './isocal/isocal.component'
-import { HomeComponent } from './home/home.component'
+import { SharedModule } from './shared/shared.module';
+import { MarkerComponent } from './marker/marker.component';
+import { LiverComponent } from './liver/liver.component';
+import { LungComponent } from './lung/lung.component';
+import { LnrComponent } from './lnr/lnr.component';
+import { IsocalComponent } from './isocal/isocal.component';
+import { HomeComponent } from './home/home.component';
 
 @NgModule({
   declarations: [
