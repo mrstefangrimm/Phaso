@@ -3,19 +3,19 @@
 //
 
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, Subscriber } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { TocService } from './toc.service';
 
 @Injectable({ providedIn: 'root' })
 export class MotionSystemsService {
+  private readonly http = inject(HttpClient);
+  private readonly tocService = inject(TocService);
+
   private apiBaseUrl: string;
 
-  constructor(
-    private readonly http: HttpClient,
-    private readonly tocService: TocService,
-  ) {
+  constructor() {
     this.clientId = Math.floor(Math.random() * 1000).toString();
     console.info(MotionSystemsService.name, "c'tor, client id:", this.clientId);
   }

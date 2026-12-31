@@ -1,7 +1,7 @@
 // Copyright (c) 2021-2023 Stefan Grimm. All rights reserved.
 // Licensed under the GPL. See LICENSE file in the project root for full license information.
 //
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '../../environments/environment';
 
@@ -9,10 +9,12 @@ import { environment } from '../../environments/environment';
   selector: 'app-home',
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class HomeComponent implements OnInit {
+  private router = inject(Router);
+
   sideNavOpen = false;
   markerPhantomActive = false;
   liverPhantomActive = false;
@@ -20,7 +22,7 @@ export class HomeComponent implements OnInit {
   isocalPhantomActive = false;
   lnrActuatorActive = false;
 
-  constructor(private router: Router) {
+  constructor() {
     console.info(HomeComponent.name, "c'tor");
   }
 

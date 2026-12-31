@@ -3,7 +3,7 @@
 //
 import * as THREE from 'three';
 import { Vector3 } from 'three';
-import { ElementRef, Inject, Injectable, NgZone, OnDestroy } from '@angular/core';
+import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Subscription } from 'rxjs';
 import { LoadableObject, LoadedObject, NotLoadedObject } from '../shared/ui/loadedobject.model';
@@ -11,6 +11,9 @@ import { ThreeObject } from '../shared/ui/threeobject.model';
 
 @Injectable({ providedIn: 'root' })
 export class IsocalEngine3dService implements OnDestroy {
+  private ngZone = inject(NgZone);
+  private readonly baseUrl = inject<string>('BASE_URL' as any);
+
   private canvas: HTMLCanvasElement;
   private renderer: THREE.WebGLRenderer;
   private camera: THREE.PerspectiveCamera;
@@ -43,10 +46,7 @@ export class IsocalEngine3dService implements OnDestroy {
   y1: ThreeObject;
   y2: ThreeObject;
 
-  public constructor(
-    private ngZone: NgZone,
-    @Inject('BASE_URL') private readonly baseUrl: string,
-  ) {
+  public constructor() {
     console.info(IsocalEngine3dService.name, 'constructor', 'base url', this.baseUrl);
   }
 

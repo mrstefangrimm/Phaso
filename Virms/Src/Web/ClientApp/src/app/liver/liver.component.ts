@@ -9,6 +9,7 @@ import {
   ViewChild,
   HostListener,
   ChangeDetectionStrategy,
+  inject,
 } from '@angular/core';
 import { Vector3 } from 'three';
 import {
@@ -28,10 +29,14 @@ import { MotionsystemComponentBaseModel } from '../shared/ui/motionsystemcompone
   host: {
     '(window:resize)': 'onResize($event)',
   },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class LiverComponent extends MotionsystemComponentBaseModel implements OnInit, OnDestroy {
+  context = inject(LiverService);
+  private readonly engine3d = inject(LiverEngine3dService);
+  private readonly gatingEngine3d = inject(GatingEngine3dService);
+
   @ViewChild('rendererCanvas', { static: true })
   rendererCanvas: ElementRef<HTMLCanvasElement>;
 
@@ -51,12 +56,9 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
   gatingLng = 127;
   gatingRtn = 127;
 
-  constructor(
-    public context: LiverService,
-    remoteService: MotionSystemsService,
-    private readonly engine3d: LiverEngine3dService,
-    private readonly gatingEngine3d: GatingEngine3dService,
-  ) {
+  constructor() {
+    const remoteService = inject(MotionSystemsService);
+
     super(remoteService, 'NO2');
     console.info(LiverComponent.name, "c'tor");
   }

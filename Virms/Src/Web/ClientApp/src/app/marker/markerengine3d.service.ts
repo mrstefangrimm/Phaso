@@ -3,7 +3,7 @@
 //
 import * as THREE from 'three';
 import { Vector3 } from 'three';
-import { ElementRef, Inject, Injectable, NgZone, OnDestroy } from '@angular/core';
+import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Subscription } from 'rxjs';
 import { LoadableObject, LoadedObject, NotLoadedObject } from '../shared/ui/loadedobject.model';
@@ -11,6 +11,9 @@ import { ThreeObject } from '../shared/ui/threeobject.model';
 
 @Injectable({ providedIn: 'root' })
 export class MarkerEngine3dService implements OnDestroy {
+  private ngZone = inject(NgZone);
+  private readonly baseUrl = inject<string>('BASE_URL' as any);
+
   private canvas: HTMLCanvasElement;
   private renderer: THREE.WebGLRenderer;
   private camera: THREE.PerspectiveCamera;
@@ -49,10 +52,7 @@ export class MarkerEngine3dService implements OnDestroy {
   cylinderRightLower: ThreeObject;
   markerRightLower: ThreeObject;
 
-  public constructor(
-    private ngZone: NgZone,
-    @Inject('BASE_URL') private readonly baseUrl: string,
-  ) {
+  public constructor() {
     console.info(MarkerEngine3dService.name, 'constructor', 'base url', this.baseUrl);
   }
 

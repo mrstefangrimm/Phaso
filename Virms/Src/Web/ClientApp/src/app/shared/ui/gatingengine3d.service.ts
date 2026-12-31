@@ -4,12 +4,15 @@
 
 import * as THREE from 'three';
 import { Vector3 } from 'three';
-import { ElementRef, Inject, Injectable, NgZone, OnDestroy } from '@angular/core';
+import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { LoadableObject, LoadedObject, NotLoadedObject } from './loadedobject.model';
 
 @Injectable({ providedIn: 'root' })
 export class GatingEngine3dService implements OnDestroy {
+  private ngZone = inject(NgZone);
+  private readonly baseUrl = inject<string>('BASE_URL' as any);
+
   private canvas: HTMLCanvasElement;
   private renderer: THREE.WebGLRenderer;
   private camera: THREE.PerspectiveCamera;
@@ -25,10 +28,7 @@ export class GatingEngine3dService implements OnDestroy {
 
   gatingPlatform: LoadableObject;
 
-  public constructor(
-    private ngZone: NgZone,
-    @Inject('BASE_URL') private readonly baseUrl: string,
-  ) {
+  public constructor() {
     console.info(GatingEngine3dService.name, 'constructor', 'base url', this.baseUrl);
   }
 

@@ -3,13 +3,16 @@
 //
 import * as THREE from 'three';
 import { Vector3 } from 'three';
-import { ElementRef, Inject, Injectable, NgZone, OnDestroy } from '@angular/core';
+import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Subscription } from 'rxjs';
 import { LoadableObject, LoadedObject, NotLoadedObject } from '../shared/ui/loadedobject.model';
 
 @Injectable({ providedIn: 'root' })
 export class LnrEngine3dService implements OnDestroy {
+  private ngZone = inject(NgZone);
+  private readonly baseUrl = inject<string>('BASE_URL' as any);
+
   private canvas: HTMLCanvasElement;
   private renderer: THREE.WebGLRenderer;
   private camera: THREE.PerspectiveCamera;
@@ -54,10 +57,7 @@ export class LnrEngine3dService implements OnDestroy {
   groupRotationSilver: LoadableObject;
   groupExtensionArm: LoadableObject;
 
-  public constructor(
-    private ngZone: NgZone,
-    @Inject('BASE_URL') private readonly baseUrl: string,
-  ) {
+  public constructor() {
     console.info(LnrEngine3dService.name, 'constructor', 'base url', this.baseUrl);
   }
 

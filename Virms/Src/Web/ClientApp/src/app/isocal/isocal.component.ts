@@ -1,7 +1,7 @@
 // Copyright (c) 2023 Stefan Grimm. All rights reserved.
 // Licensed under the GPL. See LICENSE file in the project root for full license information.
 //
-import { ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ElementRef } from '@angular/core';
 import { Vector3 } from 'three';
 import { Component, OnInit, OnDestroy } from '@angular/core';
@@ -15,10 +15,13 @@ import { IsocalEngine3dService } from './isocalengine3d.service';
   host: {
     '(window:resize)': 'onResize($event)',
   },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class IsocalComponent implements OnInit, OnDestroy {
+  context = inject(IsocalService);
+  private readonly engine3d = inject(IsocalEngine3dService);
+
   @ViewChild('rendererCanvas', { static: true })
   rendererCanvas: ElementRef<HTMLCanvasElement>;
 
@@ -27,10 +30,7 @@ export class IsocalComponent implements OnInit, OnDestroy {
 
   private shownAsXray = false;
 
-  constructor(
-    public context: IsocalService,
-    private readonly engine3d: IsocalEngine3dService,
-  ) {
+  constructor() {
     console.info(IsocalComponent.name, "c'tor");
   }
 

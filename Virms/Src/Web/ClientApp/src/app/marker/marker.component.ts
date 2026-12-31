@@ -9,6 +9,7 @@ import {
   ViewChild,
   HostListener,
   ChangeDetectionStrategy,
+  inject,
 } from '@angular/core';
 import { Vector3 } from 'three';
 import { GatingEngine3dService } from '../shared/ui/gatingengine3d.service';
@@ -28,10 +29,14 @@ import { MotionsystemComponentBaseModel } from '../shared/ui/motionsystemcompone
   host: {
     '(window:resize)': 'onResize($event)',
   },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class MarkerComponent extends MotionsystemComponentBaseModel implements OnInit, OnDestroy {
+  context = inject(MarkerService);
+  private readonly engine3d = inject(MarkerEngine3dService);
+  private readonly gatingEngine3d = inject(GatingEngine3dService);
+
   @ViewChild('rendererCanvas', { static: true })
   rendererCanvas: ElementRef<HTMLCanvasElement>;
 
@@ -55,12 +60,9 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
   gatingLng = 127;
   gatingRtn = 127;
 
-  constructor(
-    public context: MarkerService,
-    remoteService: MotionSystemsService,
-    private readonly engine3d: MarkerEngine3dService,
-    private readonly gatingEngine3d: GatingEngine3dService,
-  ) {
+  constructor() {
+    const remoteService = inject(MotionSystemsService);
+
     super(remoteService, 'GRIS5A');
     console.info(MarkerComponent.name, "c'tor");
   }

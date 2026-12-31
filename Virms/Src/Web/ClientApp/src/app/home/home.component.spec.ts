@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { HomeComponent } from './home.component';
 import { Router } from '@angular/router';
@@ -11,7 +12,10 @@ describe('HomeComponent', () => {
       navigate: vi.fn(),
     } as unknown as Router;
 
-    component = new HomeComponent(router);
+    TestBed.configureTestingModule({
+      providers: [{ provide: Router, useValue: router }],
+    });
+    component = TestBed.runInInjectionContext(() => new HomeComponent());
   });
 
   describe('initial state', () => {

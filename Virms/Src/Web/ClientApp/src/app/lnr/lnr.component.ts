@@ -1,7 +1,7 @@
 // Copyright (c) 2021-2023 Stefan Grimm. All rights reserved.
 // Licensed under the GPL. See LICENSE file in the project root for full license information.
 //
-import { ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ElementRef } from '@angular/core';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Vector3 } from 'three';
@@ -15,20 +15,20 @@ import { LnrEngine3dService } from './lnrengine3d.service';
   host: {
     '(window:resize)': 'onResize($event)',
   },
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class LnrComponent implements OnInit, OnDestroy {
+  context = inject(LnrService);
+  private readonly engine3d = inject(LnrEngine3dService);
+
   @ViewChild('rendererCanvas', { static: true })
   rendererCanvas: ElementRef<HTMLCanvasElement>;
 
   rendererWidth: number;
   rendererHeight: number;
 
-  constructor(
-    public context: LnrService,
-    private readonly engine3d: LnrEngine3dService,
-  ) {
+  constructor() {
     console.info(LnrComponent.name, "c'tor");
   }
 
