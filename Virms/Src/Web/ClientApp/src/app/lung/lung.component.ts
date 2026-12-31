@@ -1,26 +1,38 @@
 // Copyright (c) 2021-2023 Stefan Grimm. All rights reserved.
 // Licensed under the GPL. See LICENSE file in the project root for full license information.
 //
-import { Component, ElementRef, OnInit, OnDestroy, ViewChild, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnInit,
+  OnDestroy,
+  ViewChild,
+  HostListener,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Vector3 } from 'three';
 import { GatingEngine3dService } from '../shared/ui/gatingengine3d.service';
-import { MotionPatternResponse, MotionSystemData, MotionSystemsService, ServoPosition } from '../shared/remote/motionsystems.service';
+import {
+  MotionPatternResponse,
+  MotionSystemData,
+  MotionSystemsService,
+  ServoPosition,
+} from '../shared/remote/motionsystems.service';
 import { LungService } from './lung.service';
 import { LungEngine3dService } from './lungengine3d.service';
 import { MotionsystemComponentBaseModel } from '../shared/ui/motionsystemcomponentbase.model';
 
 @Component({
-    selector: 'app-lung',
-    templateUrl: './lung.component.html',
-    styleUrls: ['./lung.component.css'],
-    host: {
-        '(window:resize)': 'onResize($event)'
-    },
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-lung',
+  templateUrl: './lung.component.html',
+  styleUrls: ['./lung.component.css'],
+  host: {
+    '(window:resize)': 'onResize($event)',
+  },
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LungComponent extends MotionsystemComponentBaseModel implements OnInit, OnDestroy {
-
   @ViewChild('rendererCanvas', { static: true })
   rendererCanvas: ElementRef<HTMLCanvasElement>;
 
@@ -44,17 +56,18 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     public context: LungService,
     remoteService: MotionSystemsService,
     private readonly engine3d: LungEngine3dService,
-    private readonly gatingEngine3d: GatingEngine3dService) {
+    private readonly gatingEngine3d: GatingEngine3dService,
+  ) {
     super(remoteService, 'NO3');
     console.info(LungComponent.name, "c'tor");
   }
 
   ngOnInit() {
-    console.info(LungComponent.name, "ngOnInit");
+    console.info(LungComponent.name, 'ngOnInit');
 
     console.debug(LungComponent.name, window.innerWidth, window.innerHeight);
     const sideNavSpace = this.context.sideNavOpen ? 235 : 140;
-   const dim = Math.max(250, Math.min(window.innerWidth - sideNavSpace, window.innerHeight - 100));
+    const dim = Math.max(250, Math.min(window.innerWidth - sideNavSpace, window.innerHeight - 100));
     this.rendererWidth = dim;
     this.rendererHeight = dim;
 
@@ -64,29 +77,36 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     this.gatingEngine3d.createScene(this.gatingRendererCanvas);
     this.gatingEngine3d.animate();
 
-    this.onInit("third-live.jpg");
+    this.onInit('third-live.jpg');
     this.setVisibilies();
   }
 
   ngOnDestroy() {
-    console.info(LungComponent.name, "ngOnDestroy");
+    console.info(LungComponent.name, 'ngOnDestroy');
     this.engine3d.ngOnDestroy();
     this.gatingEngine3d.ngOnDestroy();
     this.onDestroy();
   }
 
   onResize(event) {
-    console.debug(LungComponent.name, "onResize", event.target.innerWidth, event.target.innerHeight);
-    event.target.innerWidth;
+    console.debug(
+      LungComponent.name,
+      'onResize',
+      event.target.innerWidth,
+      event.target.innerHeight,
+    );
 
     const sideNavSpace = this.context.sideNavOpen ? 235 : 140;
-    const dim = Math.max(250, Math.min(event.target.innerWidth - sideNavSpace, event.target.innerHeight - 100));
+    const dim = Math.max(
+      250,
+      Math.min(event.target.innerWidth - sideNavSpace, event.target.innerHeight - 100),
+    );
     this.rendererWidth = dim;
     this.rendererHeight = dim;
   }
 
   onSideNavChanged() {
-    console.info(LungComponent.name, "onSideNavChanged");
+    console.info(LungComponent.name, 'onSideNavChanged');
 
     this.context.sideNavOpen = !this.context.sideNavOpen;
 
@@ -100,7 +120,7 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
 
   @HostListener('window:beforeunload', ['$event'])
   @HostListener('window:pagehide', ['$event'])
-  WindowBeforeUnoad($event: any) {
+  WindowBeforeUnoad(_$event: any) {
     //$event.preventDefault()
     this.onDestroy();
   }
@@ -142,32 +162,45 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
   }
 
   onStartPattern() {
-    console.info(LungComponent.name, "onStartPattern", "selected pattern:", this.selectedPatternId);
+    console.info(LungComponent.name, 'onStartPattern', 'selected pattern:', this.selectedPatternId);
     if (this.inUseByMe) {
-      const mp: MotionPatternResponse = this.patterns.find(x => x.id = this.selectedPatternId);
+      const mp: MotionPatternResponse = this.patterns.find((x) => (x.id = this.selectedPatternId));
       if (mp != undefined) {
         mp.data.executing = true;
-        this.remoteService.patchMotionPattern(this.motionSystemId, this.selectedPatternId, mp.data).subscribe(
-          result => {
-            console.debug(result);
-            this.executingPatternId = this.selectedPatternId;
-          }, err => console.error(err));
+        this.remoteService
+          .patchMotionPattern(this.motionSystemId, this.selectedPatternId, mp.data)
+          .subscribe(
+            (result) => {
+              console.debug(result);
+              this.executingPatternId = this.selectedPatternId;
+            },
+            (err) => console.error(err),
+          );
       }
     }
   }
 
   onStopPattern() {
-    console.info(LungComponent.name, "onStopPattern", "executing pattern:", this.executingPatternId);
+    console.info(
+      LungComponent.name,
+      'onStopPattern',
+      'executing pattern:',
+      this.executingPatternId,
+    );
     const temp = this.executingPatternId;
     this.executingPatternId = undefined;
     if (this.inUseByMe) {
-      const mp: MotionPatternResponse = this.patterns.find(x => x.id = temp);
+      const mp: MotionPatternResponse = this.patterns.find((x) => (x.id = temp));
       if (mp != undefined) {
         mp.data.executing = false;
-        this.remoteService.patchMotionPattern(this.motionSystemId, this.selectedPatternId, mp.data).subscribe(
-          result => {
-            console.debug(result);
-          }, err => console.error(err));
+        this.remoteService
+          .patchMotionPattern(this.motionSystemId, this.selectedPatternId, mp.data)
+          .subscribe(
+            (result) => {
+              console.debug(result);
+            },
+            (err) => console.error(err),
+          );
       }
     }
   }
@@ -178,11 +211,12 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     this.engine3d.target.setLng(lng);
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.UPLNG;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -192,11 +226,12 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     this.engine3d.target.setRtn(rtn);
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.UPRTN;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -206,11 +241,12 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     this.engine3d.secondTarget.setLng(lng);
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.LOLNG;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -220,11 +256,12 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     this.engine3d.secondTarget.setRtn(rtn);
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.LORTN;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -233,11 +270,12 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     this.gatingEngine3d.gatingPlatform.translate(new Vector3(0, lng * 2, 0));
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.GALNG;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -246,11 +284,12 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     this.gatingEngine3d.gatingPlatform.rotate(rtn, new Vector3(0, 0, 1));
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.GARTN;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -296,7 +335,6 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     this.engine3d.target.setVisible(this.context.showTargets);
     this.engine3d.secondTarget.setVisible(this.context.showTargets);
   }
-
 }
 
 const enum ServoNumber {
@@ -305,5 +343,5 @@ const enum ServoNumber {
   GARTN,
   LOLNG,
   UPLNG,
-  GALNG
+  GALNG,
 }

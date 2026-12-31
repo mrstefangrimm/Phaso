@@ -3,7 +3,6 @@ import { HomeComponent } from './home.component';
 import { Router } from '@angular/router';
 
 describe('HomeComponent', () => {
-
   let component: HomeComponent;
   let router: Router;
 

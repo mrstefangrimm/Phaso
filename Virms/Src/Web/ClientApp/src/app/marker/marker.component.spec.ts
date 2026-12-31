@@ -4,8 +4,8 @@ import { MarkerComponent } from './marker.component';
 import { MarkerService } from './marker.service';
 import { MarkerEngine3dService } from './markerengine3d.service';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {MatSidenavModule} from '@angular/material/sidenav';
-import {GatingEngine3dService} from '../shared/ui/gatingengine3d.service';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { GatingEngine3dService } from '../shared/ui/gatingengine3d.service';
 
 describe('MarkerComponent', () => {
   beforeEach(async () => {
@@ -18,22 +18,24 @@ describe('MarkerComponent', () => {
         { provide: 'PROD_MODE', useValue: '/api' },
         MarkerService,
         {
-          provide: MarkerEngine3dService, useValue: {
+          provide: MarkerEngine3dService,
+          useValue: {
             createScene: vi.fn(),
             animate: vi.fn(),
             setTransparent: vi.fn(),
             ngOnDestroy: vi.fn(),
-          }
+          },
         },
         {
-          provide: GatingEngine3dService, useValue: {
+          provide: GatingEngine3dService,
+          useValue: {
             createScene: vi.fn(),
             animate: vi.fn(),
             setTransparent: vi.fn(),
-            ngOnDestroy: vi.fn()
-          }
-        }
-      ]
+            ngOnDestroy: vi.fn(),
+          },
+        },
+      ],
     }).compileComponents();
   });
 

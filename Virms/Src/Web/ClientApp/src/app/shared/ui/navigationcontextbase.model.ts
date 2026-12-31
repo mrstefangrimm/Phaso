@@ -2,8 +2,7 @@
 // Licensed under the GPL. See LICENSE file in the project root for full license information.
 //
 
-export class NavigationContextBaseModel  {
-
+export class NavigationContextBaseModel {
   sideNavOpen = true;
   automaticControlsEnabled = false;
   visiblitiesOpen: boolean;
@@ -17,5 +16,4 @@ export class NavigationContextBaseModel  {
     to.automaticControlsEnabled = this.automaticControlsEnabled;
     to.visiblitiesOpen = this.visiblitiesOpen;
   }
-
 }

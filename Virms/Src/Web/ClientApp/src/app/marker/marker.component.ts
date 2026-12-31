@@ -1,26 +1,38 @@
 // Copyright (c) 2021-2023 Stefan Grimm. All rights reserved.
 // Licensed under the GPL. See LICENSE file in the project root for full license information.
 //
-import { Component, ElementRef, OnInit, OnDestroy, ViewChild, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnInit,
+  OnDestroy,
+  ViewChild,
+  HostListener,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Vector3 } from 'three';
 import { GatingEngine3dService } from '../shared/ui/gatingengine3d.service';
-import { MotionPatternResponse, MotionSystemData, MotionSystemsService, ServoPosition } from '../shared/remote/motionsystems.service';
+import {
+  MotionPatternResponse,
+  MotionSystemData,
+  MotionSystemsService,
+  ServoPosition,
+} from '../shared/remote/motionsystems.service';
 import { MarkerService } from './marker.service';
 import { MarkerEngine3dService } from './markerengine3d.service';
 import { MotionsystemComponentBaseModel } from '../shared/ui/motionsystemcomponentbase.model';
 
 @Component({
-    selector: 'app-marker',
-    templateUrl: './marker.component.html',
-    styleUrls: ['./marker.component.css'],
-    host: {
-        '(window:resize)': 'onResize($event)'
-    },
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-marker',
+  templateUrl: './marker.component.html',
+  styleUrls: ['./marker.component.css'],
+  host: {
+    '(window:resize)': 'onResize($event)',
+  },
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class MarkerComponent extends MotionsystemComponentBaseModel implements OnInit, OnDestroy {
-
   @ViewChild('rendererCanvas', { static: true })
   rendererCanvas: ElementRef<HTMLCanvasElement>;
 
@@ -48,13 +60,14 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
     public context: MarkerService,
     remoteService: MotionSystemsService,
     private readonly engine3d: MarkerEngine3dService,
-    private readonly gatingEngine3d: GatingEngine3dService) {
+    private readonly gatingEngine3d: GatingEngine3dService,
+  ) {
     super(remoteService, 'GRIS5A');
     console.info(MarkerComponent.name, "c'tor");
   }
 
   ngOnInit() {
-    console.info(MarkerComponent.name, "ngOnInit");
+    console.info(MarkerComponent.name, 'ngOnInit');
 
     console.debug(MarkerComponent.name, window.innerWidth, window.innerHeight);
     const sideNavSpace = this.context.sideNavOpen ? 390 : 140;
@@ -68,12 +81,12 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
     this.gatingEngine3d.createScene(this.gatingRendererCanvas);
     this.gatingEngine3d.animate();
 
-    this.onInit("first-live.jpg");
+    this.onInit('first-live.jpg');
     this.setVisibilies();
   }
 
   ngOnDestroy() {
-    console.info(MarkerComponent.name, "ngOnDestroy");
+    console.info(MarkerComponent.name, 'ngOnDestroy');
     this.engine3d.ngOnDestroy();
     this.gatingEngine3d.ngOnDestroy();
     this.onDestroy();
@@ -81,23 +94,30 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
 
   @HostListener('window:beforeunload', ['$event'])
   @HostListener('window:pagehide', ['$event'])
-  WindowBeforeUnoad($event) {
+  WindowBeforeUnoad(_$event) {
     //$event.preventDefault()
     this.onDestroy();
   }
 
   onResize(event) {
-    console.debug(MarkerComponent.name, "onResize", event.target.innerWidth, event.target.innerHeight);
-    event.target.innerWidth;
+    console.debug(
+      MarkerComponent.name,
+      'onResize',
+      event.target.innerWidth,
+      event.target.innerHeight,
+    );
 
     const sideNavSpace = this.context.sideNavOpen ? 390 : 140;
-    const dim = Math.max(250, Math.min(event.target.innerWidth - sideNavSpace, event.target.innerHeight - 100));
+    const dim = Math.max(
+      250,
+      Math.min(event.target.innerWidth - sideNavSpace, event.target.innerHeight - 100),
+    );
     this.rendererWidth = dim;
     this.rendererHeight = dim;
   }
 
   onSideNavChanged() {
-    console.info(MarkerComponent.name, "onSideNavChanged");
+    console.info(MarkerComponent.name, 'onSideNavChanged');
 
     this.context.sideNavOpen = !this.context.sideNavOpen;
 
@@ -168,32 +188,50 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
   }
 
   onStartPattern() {
-    console.info(MarkerComponent.name, "onStartPattern", "selected pattern:", this.selectedPatternId);
+    console.info(
+      MarkerComponent.name,
+      'onStartPattern',
+      'selected pattern:',
+      this.selectedPatternId,
+    );
     if (this.inUseByMe) {
-      const mp: MotionPatternResponse = this.patterns.find(x => x.id = this.selectedPatternId);
+      const mp: MotionPatternResponse = this.patterns.find((x) => (x.id = this.selectedPatternId));
       if (mp != undefined) {
         mp.data.executing = true;
-        this.remoteService.patchMotionPattern(this.motionSystemId, this.selectedPatternId, mp.data).subscribe(
-          result => {
-            console.debug(result);
-            this.executingPatternId = this.selectedPatternId;
-          }, err => console.error(err));
+        this.remoteService
+          .patchMotionPattern(this.motionSystemId, this.selectedPatternId, mp.data)
+          .subscribe(
+            (result) => {
+              console.debug(result);
+              this.executingPatternId = this.selectedPatternId;
+            },
+            (err) => console.error(err),
+          );
       }
     }
   }
 
   onStopPattern() {
-    console.info(MarkerComponent.name, "onStopPattern", "executing pattern:", this.executingPatternId);
+    console.info(
+      MarkerComponent.name,
+      'onStopPattern',
+      'executing pattern:',
+      this.executingPatternId,
+    );
     const temp = this.executingPatternId;
     this.executingPatternId = undefined;
     if (this.inUseByMe) {
-      const mp: MotionPatternResponse = this.patterns.find(x => x.id = temp);
+      const mp: MotionPatternResponse = this.patterns.find((x) => (x.id = temp));
       if (mp != undefined) {
         mp.data.executing = false;
-        this.remoteService.patchMotionPattern(this.motionSystemId, this.selectedPatternId, mp.data).subscribe(
-          result => {
-            console.debug(result);
-          }, err => console.error(err));
+        this.remoteService
+          .patchMotionPattern(this.motionSystemId, this.selectedPatternId, mp.data)
+          .subscribe(
+            (result) => {
+              console.debug(result);
+            },
+            (err) => console.error(err),
+          );
       }
     }
   }
@@ -204,11 +242,12 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
     this.engine3d.markerLeftUpper.setPosZ(lng);
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.LULNG;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -218,11 +257,12 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
     this.engine3d.markerLeftUpper.setRtnZ(rtn);
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.LURTN;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -232,11 +272,12 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
     this.engine3d.markerLeftLower.setPosZ(lng);
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.LLLNG;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -246,11 +287,12 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
     this.engine3d.markerLeftLower.setRtnZ(rtn);
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.LLRTN;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -261,11 +303,12 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
     //this.engine3d.target.setLng(lng)
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.RULNG;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -276,11 +319,12 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
     //this.engine3d.target.setRtn(rtn)
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.RURTN;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -290,11 +334,12 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
     this.engine3d.markerRightLower.setPosZ(lng);
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.RLLNG;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -304,11 +349,12 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
     this.engine3d.markerRightLower.setRtnZ(rtn);
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.RLRTN;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -317,11 +363,12 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
     this.gatingEngine3d.gatingPlatform.translate(new Vector3(0, lng * 2, 0));
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.GALNG;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -330,11 +377,12 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
     this.gatingEngine3d.gatingPlatform.rotate(rtn, new Vector3(0, 0, 1));
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.GARTN;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -346,7 +394,7 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
   onBodyChecked(checked: boolean) {
     this.engine3d.body.setVisible(checked);
     this.context.showBody = checked;
-}
+  }
 
   onCylindersChecked(checked: boolean) {
     this.engine3d.cylinderLeftUpper.setVisible(checked);
@@ -354,7 +402,7 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
     this.engine3d.cylinderRightUpper.setVisible(checked);
     this.engine3d.cylinderRightLower.setVisible(checked);
     this.context.showCylinders = checked;
- }
+  }
 
   onMarkersChecked(checked: boolean) {
     this.engine3d.markerLeftUpper.setVisible(checked);
@@ -362,7 +410,7 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
     this.engine3d.markerRightUpper.setVisible(checked);
     this.engine3d.markerRightLower.setVisible(checked);
     this.context.showMarkers = checked;
- }
+  }
 
   private setVisibilies() {
     this.engine3d.setXray(this.context.showAsXray);
@@ -376,7 +424,6 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
     this.engine3d.markerRightUpper.setVisible(this.context.showMarkers);
     this.engine3d.markerRightLower.setVisible(this.context.showMarkers);
   }
-
 }
 
 const enum ServoNumber {
@@ -389,5 +436,5 @@ const enum ServoNumber {
   RULNG,
   RURTN,
   GALNG,
-  GARTN
+  GARTN,
 }

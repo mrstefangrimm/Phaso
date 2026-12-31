@@ -40,12 +40,12 @@ import { HomeComponent } from './home/home.component';
     BrowserModule,
     BrowserAnimationsModule,
     RouterModule.forRoot([
-      {path: '', component: HomeComponent, pathMatch: 'full'},
+      { path: '', component: HomeComponent, pathMatch: 'full' },
       // Paths do not work on github.io
-      {path: 'lnr', component: LnrComponent, pathMatch: 'full'},
-      {path: 'markerphantom', component: MarkerComponent, pathMatch: 'full'},
-      {path: 'liverphantom', component: LiverComponent, pathMatch: 'full'},
-      {path: 'lungphantom', component: LungComponent, pathMatch: 'full'},
+      { path: 'lnr', component: LnrComponent, pathMatch: 'full' },
+      { path: 'markerphantom', component: MarkerComponent, pathMatch: 'full' },
+      { path: 'liverphantom', component: LiverComponent, pathMatch: 'full' },
+      { path: 'lungphantom', component: LungComponent, pathMatch: 'full' },
     ]),
     MatSliderModule,
     MatInputModule,
@@ -58,14 +58,9 @@ import { HomeComponent } from './home/home.component';
     MatToolbarModule,
     MatDividerModule,
     SharedModule,
-    RouterOutlet
+    RouterOutlet,
   ],
-  providers: [
-    provideZonelessChangeDetection(),
-  ],
-  bootstrap: [
-    AppComponent
-  ]
+  providers: [provideZonelessChangeDetection()],
+  bootstrap: [AppComponent],
 })
-export class AppModule {
-}
+export class AppModule {}

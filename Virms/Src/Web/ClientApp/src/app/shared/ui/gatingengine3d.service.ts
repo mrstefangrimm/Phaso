@@ -7,9 +7,8 @@ import { Vector3 } from 'three';
 import { ElementRef, Inject, Injectable, NgZone, OnDestroy } from '@angular/core';
 import { LoadableObject, LoadedObject, NotLoadedObject } from './loadedobject.model';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class GatingEngine3dService implements OnDestroy {
-
   private canvas: HTMLCanvasElement;
   private renderer: THREE.WebGLRenderer;
   private camera: THREE.PerspectiveCamera;
@@ -26,12 +25,13 @@ export class GatingEngine3dService implements OnDestroy {
 
   public constructor(
     private ngZone: NgZone,
-    @Inject('BASE_URL') private readonly baseUrl: string) {
-    console.info(GatingEngine3dService.name, "constructor", "base url", this.baseUrl);
+    @Inject('BASE_URL') private readonly baseUrl: string,
+  ) {
+    console.info(GatingEngine3dService.name, 'constructor', 'base url', this.baseUrl);
   }
 
   ngOnDestroy() {
-    console.info(GatingEngine3dService.name, "ngOnDestroy");
+    console.info(GatingEngine3dService.name, 'ngOnDestroy');
     if (this.frameId != null) {
       cancelAnimationFrame(this.frameId);
     }
@@ -44,7 +44,7 @@ export class GatingEngine3dService implements OnDestroy {
   }
 
   createScene(canvas: ElementRef<HTMLCanvasElement>) {
-    console.info(GatingEngine3dService.name, "createScene");
+    console.info(GatingEngine3dService.name, 'createScene');
 
     // The first step is to get the reference of the canvas element from our HTML document
     this.canvas = canvas.nativeElement;
@@ -55,8 +55,8 @@ export class GatingEngine3dService implements OnDestroy {
 
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
-      alpha: true,    // transparent background
-      antialias: true // smooth edges
+      alpha: true, // transparent background
+      antialias: true, // smooth edges
     });
     this.renderer.setSize(w, h);
 
@@ -74,19 +74,20 @@ export class GatingEngine3dService implements OnDestroy {
     this.scene.add(this.light);
 
     const materialGatingPanel = new THREE.MeshPhysicalMaterial({
-      color: 0x0000AA,
+      color: 0x0000aa,
       metalness: 0,
       roughness: 0,
       alphaTest: 0.5,
       depthWrite: false,
       transmission: 0.8,
       opacity: 1,
-      transparent: true
+      transparent: true,
     });
 
     const worldOffset = new Vector3(0, 0, 0);
 
-    LoadedObject.tryAdd(this.gatingPlatform).subscribe(existing => this.scene.add(existing),
+    LoadedObject.tryAdd(this.gatingPlatform).subscribe(
+      (existing) => this.scene.add(existing),
       () => {
         this.gatingPlatform = new LoadedObject();
         this.gatingPlatform.origin = new Vector3(0, 0, 0);
@@ -94,26 +95,27 @@ export class GatingEngine3dService implements OnDestroy {
         this.gatingPlatform.position = worldOffset;
         this.gatingPlatform.material = materialGatingPanel;
         this.gatingPlatform.load(this.baseUrl + 'assets/Cmn-GatingPlatform.obj').subscribe(
-          object3d => {
+          (object3d) => {
             this.scene.add(object3d);
             this.mesh = object3d;
           },
           () => {
             this.gatingPlatform = new NotLoadedObject();
-            console.warn(GatingEngine3dService.name, "createScene", "gatingPlatform is not shown");
-          });
-      });
+            console.warn(GatingEngine3dService.name, 'createScene', 'gatingPlatform is not shown');
+          },
+        );
+      },
+    );
   }
 
   animate() {
-    console.debug(GatingEngine3dService.name, "animate");
+    console.debug(GatingEngine3dService.name, 'animate');
 
     // Run outside angular zones, because it could trigger heavy changeDetection cycles.
     this.ngZone.runOutsideAngular(() => {
       if (document.readyState !== 'loading') {
         this.render();
-      }
-      else {
+      } else {
         window.addEventListener('DOMContentLoaded', this.onDomContentLoaded);
       }
       window.addEventListener('resize', this.onResize);

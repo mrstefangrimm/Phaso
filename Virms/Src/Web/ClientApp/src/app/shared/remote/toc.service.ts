@@ -8,26 +8,24 @@ import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class TocService {
-
   constructor(
     private readonly http: HttpClient,
     @Inject('BASE_URL') private readonly baseUrl: string,
-    @Inject('PROD_MODE') private readonly isProduction: boolean) {
-  }
+    @Inject('PROD_MODE') private readonly isProduction: boolean,
+  ) {}
 
   getTableOfContent(): Observable<TocResponse> {
-
     if (this.isProduction) {
-      return new Observable<TocResponse>(subscriber => {
+      return new Observable<TocResponse>((subscriber) => {
         const tocFakeResponse: TocResponse = { hrefs: {} };
-        tocFakeResponse.hrefs['motionsystems'] = 'https://webaepp.dynv6.net:50445/api/motionsystems';
+        tocFakeResponse.hrefs['motionsystems'] =
+          'https://webaepp.dynv6.net:50445/api/motionsystems';
         tocFakeResponse.hrefs['liveimage'] = 'https://webaepp.dynv6.net:50445/images';
         console.info(tocFakeResponse);
         subscriber.next(tocFakeResponse);
       });
-    }
-    else {
-      return new Observable<TocResponse>(subscriber => {
+    } else {
+      return new Observable<TocResponse>((subscriber) => {
         const tocFakeResponse: TocResponse = { hrefs: {} };
         tocFakeResponse.hrefs['motionsystems'] = this.baseUrl + 'api/motionsystems';
         console.info(tocFakeResponse);
@@ -35,11 +33,10 @@ export class TocService {
       });
     }
   }
-
 }
 
 // Data Transfer Objects, Data Payload Objects
 
 export interface TocResponse {
-  hrefs: { [key: string]: string; };
+  hrefs: { [key: string]: string };
 }

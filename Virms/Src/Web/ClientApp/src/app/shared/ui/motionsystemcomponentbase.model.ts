@@ -1,11 +1,14 @@
 // Copyright (c) 2021-2022 Stefan Grimm. All rights reserved.
 // Licensed under the GPL. See LICENSE file in the project root for full license information.
 //
-import { Observable, Subscription, timer } from "rxjs";
-import { MotionPatternResponse, MotionSystemData, MotionSystemsService } from "../remote/motionsystems.service";
+import { Observable, Subscription, timer } from 'rxjs';
+import {
+  MotionPatternResponse,
+  MotionSystemData,
+  MotionSystemsService,
+} from '../remote/motionsystems.service';
 
-export class MotionsystemComponentBaseModel  {
-
+export class MotionsystemComponentBaseModel {
   motionSystemId: number;
   patterns: MotionPatternResponse[];
 
@@ -25,21 +28,26 @@ export class MotionsystemComponentBaseModel  {
 
   constructor(
     public remoteService: MotionSystemsService,
-    public alias: string) { }
+    public alias: string,
+  ) {}
 
   onInit(liveimagename: string) {
     this.remoteService.getMotionSystemData(this.alias).subscribe(
-      result => {
+      (result) => {
         console.info(result.id, result.data.alias, result.data.name);
         this.motionSystemId = result.id;
 
         this.remoteService.getMotionSystem(this.motionSystemId).subscribe(
-          result => {
+          (_result) => {
             this.initSystemStatusPullTimer(this.motionSystemId);
             this.initLiveImageTimer(liveimagename);
             this.patterns = result.motionPatterns.data;
-          }, err => console.error(err));
-      }, err => console.error(err));
+          },
+          (err) => console.error(err),
+        );
+      },
+      (err) => console.error(err),
+    );
   }
 
   onDestroy() {
@@ -54,24 +62,23 @@ export class MotionsystemComponentBaseModel  {
       if (data.inUse) {
         this.state = UIState.OtherInControl;
         this.inUseByOther = true;
-      }
-      else {
+      } else {
         this.state = UIState.NotInControl;
         this.inUseByOther = false;
       }
-    }
-    else if ((this.state == UIState.NotInControl || this.state == UIState.OtherInControl) && this.synced == false) {
+    } else if (
+      (this.state == UIState.NotInControl || this.state == UIState.OtherInControl) &&
+      this.synced == false
+    ) {
       this.state = UIState.DeviceNotReady;
       this.inUseByOther = false;
-    }
-    else if (this.state == UIState.NotInControl && this.synced == true) {
+    } else if (this.state == UIState.NotInControl && this.synced == true) {
       // System was available and is now in use => used by someone else
       if (data.inUse) {
         this.state = UIState.OtherInControl;
         this.inUseByOther = true;
       }
-    }
-    else if (this.state == UIState.OtherInControl && this.synced == true) {
+    } else if (this.state == UIState.OtherInControl && this.synced == true) {
       // Is other use still in control? If not, system is available
       if (data.inUse == false) {
         this.state = UIState.NotInControl;
@@ -79,23 +86,30 @@ export class MotionsystemComponentBaseModel  {
       }
 
       const a = +new Date();
-      const b = +(new Date(data.timestamp));
+      const b = +new Date(data.timestamp);
       if (a - b > 300000) {
-        console.warn("Kick out ", data.clientId, "which reserved the motion system at", data.timestamp);
-        const data2 = new MotionSystemData;
+        console.warn(
+          'Kick out ',
+          data.clientId,
+          'which reserved the motion system at',
+          data.timestamp,
+        );
+        const data2 = new MotionSystemData();
         data2.inUse = false;
         this.remoteService.patch(this.motionSystemId, data2).subscribe(
-          result => {
+          (_result) => {
             this.inUseByMe = false;
             this.inUseByOther = false;
             this.state = UIState.NotInControl;
-          }, err => console.error(err));
+          },
+          (err) => console.error(err),
+        );
       }
     }
     this.updateUI(data);
   }
 
-  updateUI(data: MotionSystemData) {
+  updateUI(_data: MotionSystemData) {
     // Intentionally left blank
   }
 
@@ -108,57 +122,60 @@ export class MotionsystemComponentBaseModel  {
 
   setLivePicture(url: string) {
     this.linkPicture = url;
-    this.timeStamp = (new Date()).getTime();
+    this.timeStamp = new Date().getTime();
   }
 
   onTakeControl() {
     if (this.state == UIState.NotInControl) {
-      const data = new MotionSystemData;
+      const data = new MotionSystemData();
       data.inUse = true;
       this.state = UIState.InControl;
       this.inUseByMe = true;
       this.remoteService.patch(this.motionSystemId, data).subscribe(
-        result => {
+        (_result) => {
           // Intentionally left blank
-        }, err => console.error(err));
+        },
+        (err) => console.error(err),
+      );
     }
   }
 
   private onLetControl() {
     if (this.state == UIState.InControl) {
-      const data = new MotionSystemData;
+      const data = new MotionSystemData();
       data.inUse = false;
       this.remoteService.patch(this.motionSystemId, data).subscribe(
-        result => {
+        (_result) => {
           this.inUseByMe = false;
           this.state = UIState.NotInControl;
-        }, err => console.error(err));
+        },
+        (err) => console.error(err),
+      );
     }
   }
 
   private initSystemStatusPullTimer(id: number) {
-    this.statusRefreshTimerSubscription = this.statusRefreshTimer.subscribe(seconds => {
-
+    this.statusRefreshTimerSubscription = this.statusRefreshTimer.subscribe((_seconds) => {
       this.remoteService.getMotionSystem(id).subscribe(
-        result => {
+        (result) => {
           //console.debug(result)
           this.updateStatus(result.data);
-        }, err => console.error(err));
+        },
+        (err) => console.error(err),
+      );
     });
   }
 
   private initLiveImageTimer(name: string) {
     if (this.remoteService.liveImageUrl) {
       this.hasLiveImage = true;
-      this.liveImgRefreshTimerSubscription = this.liveImgRefreshTimer.subscribe(seconds => {
+      this.liveImgRefreshTimerSubscription = this.liveImgRefreshTimer.subscribe((_seconds) => {
         this.setLivePicture(this.remoteService.liveImageUrl + '/' + name);
       });
-    }
-    else {
-      console.info("live-image url is not set.");
+    } else {
+      console.info('live-image url is not set.');
     }
   }
-
 }
 
 const enum UIState {

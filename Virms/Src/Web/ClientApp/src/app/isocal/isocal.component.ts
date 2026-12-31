@@ -9,17 +9,16 @@ import { IsocalService } from './isocal.service';
 import { IsocalEngine3dService } from './isocalengine3d.service';
 
 @Component({
-    selector: 'app-isocal',
-    templateUrl: './isocal.component.html',
-    styleUrls: ['./isocal.component.css'],
-    host: {
-        '(window:resize)': 'onResize($event)'
-    },
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-isocal',
+  templateUrl: './isocal.component.html',
+  styleUrls: ['./isocal.component.css'],
+  host: {
+    '(window:resize)': 'onResize($event)',
+  },
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class IsocalComponent implements OnInit, OnDestroy {
-
   @ViewChild('rendererCanvas', { static: true })
   rendererCanvas: ElementRef<HTMLCanvasElement>;
 
@@ -30,12 +29,13 @@ export class IsocalComponent implements OnInit, OnDestroy {
 
   constructor(
     public context: IsocalService,
-    private readonly engine3d: IsocalEngine3dService) {
+    private readonly engine3d: IsocalEngine3dService,
+  ) {
     console.info(IsocalComponent.name, "c'tor");
   }
 
   ngOnInit() {
-    console.info(IsocalComponent.name, "ngOnInit");
+    console.info(IsocalComponent.name, 'ngOnInit');
 
     console.debug(IsocalComponent.name, window.innerWidth, window.innerHeight);
     const sideNavSpace = this.context.sideNavOpen ? 220 : 150;
@@ -51,13 +51,17 @@ export class IsocalComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    console.info(IsocalComponent.name, "ngOnDestroy");
+    console.info(IsocalComponent.name, 'ngOnDestroy');
     this.engine3d.ngOnDestroy();
   }
 
   onResize(event) {
-    console.debug(IsocalComponent.name, "onResize", event.target.innerWidth, event.target.innerHeight);
-    event.target.innerWidth;
+    console.debug(
+      IsocalComponent.name,
+      'onResize',
+      event.target.innerWidth,
+      event.target.innerHeight,
+    );
 
     const sideNavSpace = this.context.sideNavOpen ? 220 : 150;
     const w = Math.max(250, window.innerWidth - sideNavSpace);
@@ -67,7 +71,7 @@ export class IsocalComponent implements OnInit, OnDestroy {
   }
 
   onSideNavChanged() {
-    console.info(IsocalComponent.name, "onSideNavChanged");
+    console.info(IsocalComponent.name, 'onSideNavChanged');
 
     this.context.sideNavOpen = !this.context.sideNavOpen;
 
@@ -83,35 +87,35 @@ export class IsocalComponent implements OnInit, OnDestroy {
   onX1Changed(event) {
     console.debug(event.value);
 
-    const pos = event.value * 110 / 37;
+    const pos = (event.value * 110) / 37;
     this.engine3d.x1.setPosZ(pos);
   }
 
   onX2Changed(event) {
     console.debug(event.value);
 
-    const pos = event.value * 110 / 37;
+    const pos = (event.value * 110) / 37;
     this.engine3d.x2.setPosZ(-pos);
   }
 
   onY1Changed(event) {
     console.debug(event.value);
 
-    const pos = event.value * 110 / 37;
+    const pos = (event.value * 110) / 37;
     this.engine3d.y1.setPosX(pos);
   }
 
   onY2Changed(event) {
     console.debug(event.value);
 
-    const pos = event.value * 110 / 37;
+    const pos = (event.value * 110) / 37;
     this.engine3d.y2.setPosX(-pos);
   }
 
   onCollRtnChanged(event) {
     console.debug(event.value);
 
-    const rtn = event.value / 180 * Math.PI;
+    const rtn = (event.value / 180) * Math.PI;
     this.engine3d.x1.setRtnY(rtn);
     this.engine3d.x2.setRtnY(rtn);
     this.engine3d.y1.setRtnY(rtn);
@@ -128,9 +132,8 @@ export class IsocalComponent implements OnInit, OnDestroy {
       this.engine3d.drum.rotate(rotation, axis);
       this.engine3d.markers.rotate(rotation, axis);
       this.engine3d.couch.rotate(rotation, axis);
-    }
-    else {
-      const rtn = event.value / 180 * Math.PI;
+    } else {
+      const rtn = (event.value / 180) * Math.PI;
       this.engine3d.detector.setRtnZ(rtn);
       this.engine3d.x1.setRtnZ(rtn);
       this.engine3d.x2.setRtnZ(rtn);
@@ -159,5 +162,4 @@ export class IsocalComponent implements OnInit, OnDestroy {
   private setVisibilies() {
     this.engine3d.setXray(this.context.showAsXray);
   }
-
 }

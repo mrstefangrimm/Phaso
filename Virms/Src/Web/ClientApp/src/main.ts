@@ -14,12 +14,13 @@ export function getIsProdMode() {
 
 const providers = [
   { provide: 'BASE_URL', useFactory: getBaseUrl, deps: [] },
-  { provide: 'PROD_MODE', useFactory: getIsProdMode, deps: [] }
+  { provide: 'PROD_MODE', useFactory: getIsProdMode, deps: [] },
 ];
 
 if (environment.production) {
   enableProdMode();
 }
 
-platformBrowserDynamic(providers).bootstrapModule(AppModule, { applicationProviders: [provideZoneChangeDetection()], })
-  .catch(err => console.log(err));
+platformBrowserDynamic(providers)
+  .bootstrapModule(AppModule, { applicationProviders: [provideZoneChangeDetection()] })
+  .catch((err) => console.log(err));

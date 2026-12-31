@@ -9,17 +9,16 @@ import { LnrService } from './lnr.service';
 import { LnrEngine3dService } from './lnrengine3d.service';
 
 @Component({
-    selector: 'app-lnr',
-    templateUrl: './lnr.component.html',
-    styleUrls: ['./lnr.component.css'],
-    host: {
-        '(window:resize)': 'onResize($event)'
-    },
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-lnr',
+  templateUrl: './lnr.component.html',
+  styleUrls: ['./lnr.component.css'],
+  host: {
+    '(window:resize)': 'onResize($event)',
+  },
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LnrComponent implements OnInit, OnDestroy {
-
   @ViewChild('rendererCanvas', { static: true })
   rendererCanvas: ElementRef<HTMLCanvasElement>;
 
@@ -28,12 +27,13 @@ export class LnrComponent implements OnInit, OnDestroy {
 
   constructor(
     public context: LnrService,
-    private readonly engine3d: LnrEngine3dService) {
+    private readonly engine3d: LnrEngine3dService,
+  ) {
     console.info(LnrComponent.name, "c'tor");
   }
 
   ngOnInit() {
-    console.info(LnrComponent.name, "ngOnInit");
+    console.info(LnrComponent.name, 'ngOnInit');
 
     console.debug(LnrComponent.name, window.innerWidth, window.innerHeight);
     const sideNavSpace = this.context.sideNavOpen ? 220 : 150;
@@ -49,13 +49,12 @@ export class LnrComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    console.info(LnrComponent.name, "ngOnDestroy");
+    console.info(LnrComponent.name, 'ngOnDestroy');
     this.engine3d.ngOnDestroy();
   }
 
   onResize(event) {
-    console.debug(LnrComponent.name, "onResize", event.target.innerWidth, event.target.innerHeight);
-    event.target.innerWidth;
+    console.debug(LnrComponent.name, 'onResize', event.target.innerWidth, event.target.innerHeight);
 
     const sideNavSpace = this.context.sideNavOpen ? 220 : 150;
     const w = Math.max(250, window.innerWidth - sideNavSpace);
@@ -65,7 +64,7 @@ export class LnrComponent implements OnInit, OnDestroy {
   }
 
   onSideNavChanged() {
-    console.info(LnrComponent.name, "onSideNavChanged");
+    console.info(LnrComponent.name, 'onSideNavChanged');
 
     this.context.sideNavOpen = !this.context.sideNavOpen;
 
@@ -82,7 +81,7 @@ export class LnrComponent implements OnInit, OnDestroy {
     const value = Number(event.value);
     console.debug(value);
 
-    const alpha = value / 255 * Math.PI;
+    const alpha = (value / 255) * Math.PI;
 
     const magicNum = -49.2;
     const magicAng = 0.307;
@@ -139,5 +138,4 @@ export class LnrComponent implements OnInit, OnDestroy {
     this.engine3d.groupStaticCoverBlue.setVisible(this.context.showCover);
     this.engine3d.groupStaticCoverSilver.setVisible(this.context.showCover);
   }
-
 }

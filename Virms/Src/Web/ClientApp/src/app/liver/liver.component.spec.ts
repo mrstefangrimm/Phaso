@@ -4,8 +4,8 @@ import { LiverComponent } from './liver.component';
 import { LiverService } from './liver.service';
 import { LiverEngine3dService } from './liverengine3d.service';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {MatSidenavModule} from '@angular/material/sidenav';
-import {GatingEngine3dService} from '../shared/ui/gatingengine3d.service';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { GatingEngine3dService } from '../shared/ui/gatingengine3d.service';
 
 describe('LiverComponent', () => {
   beforeEach(async () => {
@@ -18,22 +18,24 @@ describe('LiverComponent', () => {
         { provide: 'PROD_MODE', useValue: '/api' },
         LiverService,
         {
-          provide: LiverEngine3dService, useValue: {
+          provide: LiverEngine3dService,
+          useValue: {
             createScene: vi.fn(),
             animate: vi.fn(),
             setTransparent: vi.fn(),
             ngOnDestroy: vi.fn(),
-          }
+          },
         },
         {
-          provide: GatingEngine3dService, useValue: {
+          provide: GatingEngine3dService,
+          useValue: {
             createScene: vi.fn(),
             animate: vi.fn(),
             setTransparent: vi.fn(),
-            ngOnDestroy: vi.fn()
-          }
-        }
-      ]
+            ngOnDestroy: vi.fn(),
+          },
+        },
+      ],
     }).compileComponents();
   });
 

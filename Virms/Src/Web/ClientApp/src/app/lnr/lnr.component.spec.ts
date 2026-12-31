@@ -4,8 +4,7 @@ import { LnrComponent } from './lnr.component';
 import { LnrService } from './lnr.service';
 import { LnrEngine3dService } from './lnrengine3d.service';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {MatSidenavModule} from '@angular/material/sidenav';
-import {TocService} from '../shared/remote/toc.service';
+import { MatSidenavModule } from '@angular/material/sidenav';
 
 describe('LnrComponent', () => {
   beforeEach(async () => {
@@ -16,14 +15,15 @@ describe('LnrComponent', () => {
         provideZonelessChangeDetection(),
         LnrService,
         {
-          provide: LnrEngine3dService, useValue: {
+          provide: LnrEngine3dService,
+          useValue: {
             createScene: vi.fn(),
             animate: vi.fn(),
             setTransparent: vi.fn(),
             ngOnDestroy: vi.fn(),
-          }
-        }
-      ]
+          },
+        },
+      ],
     }).compileComponents();
   });
 

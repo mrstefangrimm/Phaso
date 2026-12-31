@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  defaultRoute: 'lungphantom'
+  defaultRoute: 'lungphantom',
 };

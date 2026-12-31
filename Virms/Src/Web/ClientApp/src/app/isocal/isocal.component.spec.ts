@@ -4,7 +4,7 @@ import { IsocalComponent } from './isocal.component';
 import { IsocalService } from './isocal.service';
 import { IsocalEngine3dService } from './isocalengine3d.service';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {MatSidenavModule} from '@angular/material/sidenav';
+import { MatSidenavModule } from '@angular/material/sidenav';
 
 describe('IsocalComponent', () => {
   beforeEach(async () => {
@@ -15,14 +15,15 @@ describe('IsocalComponent', () => {
         provideZonelessChangeDetection(),
         IsocalService,
         {
-          provide: IsocalEngine3dService, useValue: {
+          provide: IsocalEngine3dService,
+          useValue: {
             createScene: vi.fn(),
             animate: vi.fn(),
             setTransparent: vi.fn(),
             ngOnDestroy: vi.fn(),
-          }
-        }
-      ]
+          },
+        },
+      ],
     }).compileComponents();
   });
 

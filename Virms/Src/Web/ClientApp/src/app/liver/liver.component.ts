@@ -1,26 +1,38 @@
 // Copyright (c) 2021-2023 Stefan Grimm. All rights reserved.
 // Licensed under the GPL. See LICENSE file in the project root for full license information.
 //
-import { Component, ElementRef, OnInit, OnDestroy, ViewChild, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnInit,
+  OnDestroy,
+  ViewChild,
+  HostListener,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Vector3 } from 'three';
-import { MotionPatternResponse, MotionSystemData, MotionSystemsService, ServoPosition } from '../shared/remote/motionsystems.service';
+import {
+  MotionPatternResponse,
+  MotionSystemData,
+  MotionSystemsService,
+  ServoPosition,
+} from '../shared/remote/motionsystems.service';
 import { GatingEngine3dService } from '../shared/ui/gatingengine3d.service';
 import { LiverEngine3dService } from './liverengine3d.service';
 import { LiverService } from './liver.service';
 import { MotionsystemComponentBaseModel } from '../shared/ui/motionsystemcomponentbase.model';
 
 @Component({
-    selector: 'app-liver',
-    templateUrl: './liver.component.html',
-    styleUrls: ['./liver.component.css'],
-    host: {
-        '(window:resize)': 'onResize($event)'
-    },
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-liver',
+  templateUrl: './liver.component.html',
+  styleUrls: ['./liver.component.css'],
+  host: {
+    '(window:resize)': 'onResize($event)',
+  },
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 export class LiverComponent extends MotionsystemComponentBaseModel implements OnInit, OnDestroy {
-
   @ViewChild('rendererCanvas', { static: true })
   rendererCanvas: ElementRef<HTMLCanvasElement>;
 
@@ -44,13 +56,14 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     public context: LiverService,
     remoteService: MotionSystemsService,
     private readonly engine3d: LiverEngine3dService,
-    private readonly gatingEngine3d: GatingEngine3dService) {
+    private readonly gatingEngine3d: GatingEngine3dService,
+  ) {
     super(remoteService, 'NO2');
     console.info(LiverComponent.name, "c'tor");
   }
 
   ngOnInit() {
-    console.info(LiverComponent.name, "ngOnInit");
+    console.info(LiverComponent.name, 'ngOnInit');
 
     console.debug(LiverComponent.name, window.innerWidth, window.innerHeight);
     const sideNavSpace = this.context.sideNavOpen ? 235 : 140;
@@ -64,12 +77,12 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     this.gatingEngine3d.createScene(this.gatingRendererCanvas);
     this.gatingEngine3d.animate();
 
-    this.onInit("second-live.jpg");
+    this.onInit('second-live.jpg');
     this.setVisibilies();
   }
 
   ngOnDestroy() {
-    console.info(LiverComponent.name, "ngOnDestroy");
+    console.info(LiverComponent.name, 'ngOnDestroy');
     if (this.executingPatternId != undefined) {
       this.onStopPattern();
     }
@@ -79,17 +92,24 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
   }
 
   onResize(event) {
-    console.debug(LiverComponent.name, "onResize", event.target.innerWidth, event.target.innerHeight);
-    event.target.innerWidth;
+    console.debug(
+      LiverComponent.name,
+      'onResize',
+      event.target.innerWidth,
+      event.target.innerHeight,
+    );
 
     const sideNavSpace = this.context.sideNavOpen ? 235 : 140;
-    const dim = Math.max(250, Math.min(event.target.innerWidth - sideNavSpace, event.target.innerHeight - 100));
+    const dim = Math.max(
+      250,
+      Math.min(event.target.innerWidth - sideNavSpace, event.target.innerHeight - 100),
+    );
     this.rendererWidth = dim;
     this.rendererHeight = dim;
   }
 
   onSideNavChanged() {
-    console.info(LiverComponent.name, "onSideNavChanged");
+    console.info(LiverComponent.name, 'onSideNavChanged');
 
     this.context.sideNavOpen = !this.context.sideNavOpen;
 
@@ -103,7 +123,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
 
   @HostListener('window:beforeunload', ['$event'])
   @HostListener('window:pagehide', ['$event'])
-  WindowBeforeUnoad($event) {
+  WindowBeforeUnoad(_$event) {
     //$event.preventDefault()
     this.onDestroy();
   }
@@ -157,32 +177,50 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
   }
 
   onStartPattern() {
-    console.info(LiverComponent.name, "onStartPattern", "selected pattern:", this.selectedPatternId);
+    console.info(
+      LiverComponent.name,
+      'onStartPattern',
+      'selected pattern:',
+      this.selectedPatternId,
+    );
     if (this.inUseByMe) {
-      const mp: MotionPatternResponse = this.patterns.find(x => x.id = this.selectedPatternId);
+      const mp: MotionPatternResponse = this.patterns.find((x) => (x.id = this.selectedPatternId));
       if (mp != undefined) {
         mp.data.executing = true;
-        this.remoteService.patchMotionPattern(this.motionSystemId, this.selectedPatternId, mp.data).subscribe(
-          result => {
-            console.debug(result);
-            this.executingPatternId = this.selectedPatternId;
-          }, err => console.error(err));
+        this.remoteService
+          .patchMotionPattern(this.motionSystemId, this.selectedPatternId, mp.data)
+          .subscribe(
+            (result) => {
+              console.debug(result);
+              this.executingPatternId = this.selectedPatternId;
+            },
+            (err) => console.error(err),
+          );
       }
     }
   }
 
   onStopPattern() {
-    console.info(LiverComponent.name, "onStopPattern", "executing pattern:", this.executingPatternId);
+    console.info(
+      LiverComponent.name,
+      'onStopPattern',
+      'executing pattern:',
+      this.executingPatternId,
+    );
     const temp = this.executingPatternId;
     this.executingPatternId = undefined;
     if (this.inUseByMe) {
-      const mp: MotionPatternResponse = this.patterns.find(x => x.id = temp);
+      const mp: MotionPatternResponse = this.patterns.find((x) => (x.id = temp));
       if (mp != undefined) {
         mp.data.executing = false;
-        this.remoteService.patchMotionPattern(this.motionSystemId, this.selectedPatternId, mp.data).subscribe(
-          result => {
-            console.debug(result);
-          }, err => console.error(err));
+        this.remoteService
+          .patchMotionPattern(this.motionSystemId, this.selectedPatternId, mp.data)
+          .subscribe(
+            (result) => {
+              console.debug(result);
+            },
+            (err) => console.error(err),
+          );
       }
     }
   }
@@ -196,11 +234,12 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     this.engine3d.cylinderLeftMarkers.setLng(lng);
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.LLNG;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -213,11 +252,12 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     this.engine3d.cylinderLeftMarkers.setRtn(rtn);
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.LRTN;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -230,11 +270,12 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     this.engine3d.cylinderRightInsertBack.setLng(lng);
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.RLNG;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -247,37 +288,40 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     this.engine3d.cylinderRightInsertBack.setRtn(rtn);
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.RRTN;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
   onGatingLngChanged(event) {
     const lng = (event.value - 127) / 10;
-    this.gatingEngine3d.gatingPlatform.translate(new Vector3(0, lng*2, 0));
+    this.gatingEngine3d.gatingPlatform.translate(new Vector3(0, lng * 2, 0));
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.GALNG;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
   onGatingRtnChanged(event) {
-    const rtn = (event.value -127) / 100;
+    const rtn = (event.value - 127) / 100;
     this.gatingEngine3d.gatingPlatform.rotate(rtn, new Vector3(0, 0, 1));
 
     if (this.inUseByMe) {
-      const servoPos = new ServoPosition;
+      const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.GARTN;
       servoPos.position = event.value;
 
-      if (this.motionSystemId) this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
+      if (this.motionSystemId)
+        this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
@@ -291,7 +335,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     this.engine3d.bodyInsertCenter.setVisible(checked);
     this.engine3d.bodyInsertBack.setVisible(checked);
     this.context.showBody = checked;
-}
+  }
 
   onLeftCylinderChecked(checked: boolean) {
     this.engine3d.cylinderLeft.setVisible(checked);
@@ -339,5 +383,5 @@ const enum ServoNumber {
   GALNG,
   LRTN,
   RRTN,
-  GARTN
+  GARTN,
 }
