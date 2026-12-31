@@ -4,8 +4,7 @@
 
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, Subscriber } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { Observable, Subscriber, switchMap } from 'rxjs';
 import { TocService } from './toc.service';
 
 @Injectable({ providedIn: 'root' })

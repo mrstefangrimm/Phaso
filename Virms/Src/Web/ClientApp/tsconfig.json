@@ -17,6 +17,11 @@
     "strict": true,
     "strictPropertyInitialization": false,
     "noImplicitOverride": true,
-    "ignoreDeprecations": "6.0"
+    "ignoreDeprecations": "6.0",
+    "paths": {
+      "threeobject": [
+        "./projects/threeobject/src/public-api"
+      ]
+    }
   }
 }

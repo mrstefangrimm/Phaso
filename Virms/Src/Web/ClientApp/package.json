@@ -7,8 +7,8 @@
     "build": "ng build",
     "test": "ng test",
     "lint": "eslint .",
-    "format": "prettier --write \"src/**/*.{ts,html,css}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,html,css}\"",
+    "format": "prettier --write \"src/**/*.{ts,html,css}\" \"projects/**/*.{ts,html,css}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,html,css}\" \"projects/**/*.{ts,html,css}\"",
     "e2e": "ng e2e"
   },
   "prettier": {
@@ -40,11 +40,10 @@
     "jsdom": "^31.0.0",
     "lmdb": "^3.5.9",
     "msgpackr-extract": "^3.0.7",
-    "rxjs": "^6.6.7",
+    "rxjs": "~7.8.0",
     "three": "^0.187.0",
     "tslib": "^2.3.1",
-    "vitest": "^5.0.5",
-    "zone.js": "~0.16.0"
+    "vitest": "^5.0.5"
   },
   "devDependencies": {
     "@angular-eslint/builder": "^22.8.0",

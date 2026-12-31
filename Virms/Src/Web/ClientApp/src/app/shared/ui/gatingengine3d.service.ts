@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { Vector3 } from 'three';
 import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { LoadableObject, LoadedObject, NotLoadedObject } from './loadedobject.model';
+import { LoadableObject, LoadedObject, NotLoadedObject } from 'threeobject';
 import { BASE_URL } from '../tokens';
 
 @Injectable({ providedIn: 'root' })
