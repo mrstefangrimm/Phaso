@@ -53,8 +53,9 @@ export class LnrComponent implements OnInit, OnDestroy {
     this.engine3d.ngOnDestroy();
   }
 
-  onResize(event) {
-    console.debug(LnrComponent.name, 'onResize', event.target.innerWidth, event.target.innerHeight);
+  onResize(event: Event) {
+    const win = event.target as Window;
+    console.debug(LnrComponent.name, 'onResize', win.innerWidth, win.innerHeight);
 
     const sideNavSpace = this.context.sideNavOpen ? 220 : 150;
     const w = Math.max(250, window.innerWidth - sideNavSpace);

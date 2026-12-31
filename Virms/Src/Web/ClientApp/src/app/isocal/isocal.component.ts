@@ -55,13 +55,9 @@ export class IsocalComponent implements OnInit, OnDestroy {
     this.engine3d.ngOnDestroy();
   }
 
-  onResize(event) {
-    console.debug(
-      IsocalComponent.name,
-      'onResize',
-      event.target.innerWidth,
-      event.target.innerHeight,
-    );
+  onResize(event: Event) {
+    const win = event.target as Window;
+    console.debug(IsocalComponent.name, 'onResize', win.innerWidth, win.innerHeight);
 
     const sideNavSpace = this.context.sideNavOpen ? 220 : 150;
     const w = Math.max(250, window.innerWidth - sideNavSpace);
@@ -84,56 +80,62 @@ export class IsocalComponent implements OnInit, OnDestroy {
     this.engine3d.setSize(w, h);
   }
 
-  onX1Changed(event) {
-    console.debug(event.value);
+  onX1Changed(event: { value: unknown }) {
+    const value = Number(event.value);
+    console.debug(value);
 
-    const pos = (event.value * 110) / 37;
+    const pos = (value * 110) / 37;
     this.engine3d.x1.setPosZ(pos);
   }
 
-  onX2Changed(event) {
-    console.debug(event.value);
+  onX2Changed(event: { value: unknown }) {
+    const value = Number(event.value);
+    console.debug(value);
 
-    const pos = (event.value * 110) / 37;
+    const pos = (value * 110) / 37;
     this.engine3d.x2.setPosZ(-pos);
   }
 
-  onY1Changed(event) {
-    console.debug(event.value);
+  onY1Changed(event: { value: unknown }) {
+    const value = Number(event.value);
+    console.debug(value);
 
-    const pos = (event.value * 110) / 37;
+    const pos = (value * 110) / 37;
     this.engine3d.y1.setPosX(pos);
   }
 
-  onY2Changed(event) {
-    console.debug(event.value);
+  onY2Changed(event: { value: unknown }) {
+    const value = Number(event.value);
+    console.debug(value);
 
-    const pos = (event.value * 110) / 37;
+    const pos = (value * 110) / 37;
     this.engine3d.y2.setPosX(-pos);
   }
 
-  onCollRtnChanged(event) {
-    console.debug(event.value);
+  onCollRtnChanged(event: { value: unknown }) {
+    const value = Number(event.value);
+    console.debug(value);
 
-    const rtn = (event.value / 180) * Math.PI;
+    const rtn = (value / 180) * Math.PI;
     this.engine3d.x1.setRtnY(rtn);
     this.engine3d.x2.setRtnY(rtn);
     this.engine3d.y1.setRtnY(rtn);
     this.engine3d.y2.setRtnY(rtn);
   }
 
-  onGantryRtnChanged(event) {
-    console.debug(event.value);
+  onGantryRtnChanged(event: { value: unknown }) {
+    const value = Number(event.value);
+    console.debug(value);
 
     if (this.shownAsXray) {
-      const rotation = event.value / 18.5 / Math.PI;
+      const rotation = value / 18.5 / Math.PI;
       const axis = new Vector3(0, 1, 0);
 
       this.engine3d.drum.rotate(rotation, axis);
       this.engine3d.markers.rotate(rotation, axis);
       this.engine3d.couch.rotate(rotation, axis);
     } else {
-      const rtn = (event.value / 180) * Math.PI;
+      const rtn = (value / 180) * Math.PI;
       this.engine3d.detector.setRtnZ(rtn);
       this.engine3d.x1.setRtnZ(rtn);
       this.engine3d.x2.setRtnZ(rtn);
@@ -142,10 +144,11 @@ export class IsocalComponent implements OnInit, OnDestroy {
     }
   }
 
-  onCouchLngChanged(event) {
-    console.debug(event.value);
+  onCouchLngChanged(event: { value: unknown }) {
+    const value = Number(event.value);
+    console.debug(value);
 
-    const translation = event.value * 5;
+    const translation = value * 5;
 
     this.engine3d.couch.setLng(-translation);
     this.engine3d.drum.setLng(-translation);

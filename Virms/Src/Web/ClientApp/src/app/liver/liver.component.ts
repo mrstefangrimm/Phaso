@@ -12,7 +12,6 @@ import {
 } from '@angular/core';
 import { Vector3 } from 'three';
 import {
-  MotionPatternResponse,
   MotionSystemData,
   MotionSystemsService,
   ServoPosition,
@@ -43,7 +42,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
   gatingRendererCanvas: ElementRef<HTMLCanvasElement>;
 
   selectedPatternId: number;
-  executingPatternId: number;
+  executingPatternId: number | undefined;
 
   leftLng = 127;
   leftRtn = 127;
@@ -91,19 +90,12 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     this.onDestroy();
   }
 
-  onResize(event) {
-    console.debug(
-      LiverComponent.name,
-      'onResize',
-      event.target.innerWidth,
-      event.target.innerHeight,
-    );
+  onResize(event: Event) {
+    const win = event.target as Window;
+    console.debug(LiverComponent.name, 'onResize', win.innerWidth, win.innerHeight);
 
     const sideNavSpace = this.context.sideNavOpen ? 235 : 140;
-    const dim = Math.max(
-      250,
-      Math.min(event.target.innerWidth - sideNavSpace, event.target.innerHeight - 100),
-    );
+    const dim = Math.max(250, Math.min(win.innerWidth - sideNavSpace, win.innerHeight - 100));
     this.rendererWidth = dim;
     this.rendererHeight = dim;
   }
@@ -123,7 +115,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
 
   @HostListener('window:beforeunload', ['$event'])
   @HostListener('window:pagehide', ['$event'])
-  WindowBeforeUnoad(_$event) {
+  WindowBeforeUnoad(_$event: Event) {
     //$event.preventDefault()
     this.onDestroy();
   }
@@ -184,7 +176,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
       this.selectedPatternId,
     );
     if (this.inUseByMe) {
-      const mp: MotionPatternResponse = this.patterns.find((x) => (x.id = this.selectedPatternId));
+      const mp = this.patterns.find((x) => x.id === this.selectedPatternId);
       if (mp != undefined) {
         mp.data.executing = true;
         this.remoteService
@@ -210,7 +202,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     const temp = this.executingPatternId;
     this.executingPatternId = undefined;
     if (this.inUseByMe) {
-      const mp: MotionPatternResponse = this.patterns.find((x) => (x.id = temp));
+      const mp = this.patterns.find((x) => x.id === temp);
       if (mp != undefined) {
         mp.data.executing = false;
         this.remoteService
@@ -225,8 +217,9 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     }
   }
 
-  onLeftLngChanged(event) {
-    const lng = (event.value - 127) / 10;
+  onLeftLngChanged(event: { value: unknown }) {
+    const value = Number(event.value);
+    const lng = (value - 127) / 10;
     this.engine3d.cylinderLeft.setLng(lng);
     this.engine3d.cylinderLeftCylinder.setLng(lng);
     this.engine3d.cylinderLeftInsertCenter.setLng(lng);
@@ -236,15 +229,16 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     if (this.inUseByMe) {
       const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.LLNG;
-      servoPos.position = event.value;
+      servoPos.position = value;
 
       if (this.motionSystemId)
         this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
-  onLeftRtnChanged(event) {
-    const rtn = (127 - event.value) / 100;
+  onLeftRtnChanged(event: { value: unknown }) {
+    const value = Number(event.value);
+    const rtn = (127 - value) / 100;
     this.engine3d.cylinderLeft.setRtn(rtn);
     this.engine3d.cylinderLeftCylinder.setRtn(rtn);
     this.engine3d.cylinderLeftInsertCenter.setRtn(rtn);
@@ -254,15 +248,16 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     if (this.inUseByMe) {
       const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.LRTN;
-      servoPos.position = event.value;
+      servoPos.position = value;
 
       if (this.motionSystemId)
         this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
-  onRightLngChanged(event) {
-    const lng = (event.value - 127) / 10;
+  onRightLngChanged(event: { value: unknown }) {
+    const value = Number(event.value);
+    const lng = (value - 127) / 10;
     this.engine3d.cylinderRight.setLng(lng);
     this.engine3d.cylinderRightCylinderCenter.setLng(lng);
     this.engine3d.cylinderRightCylinderBack.setLng(lng);
@@ -272,15 +267,16 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     if (this.inUseByMe) {
       const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.RLNG;
-      servoPos.position = event.value;
+      servoPos.position = value;
 
       if (this.motionSystemId)
         this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
-  onRightRtnChanged(event) {
-    const rtn = (127 - event.value) / 100;
+  onRightRtnChanged(event: { value: unknown }) {
+    const value = Number(event.value);
+    const rtn = (127 - value) / 100;
     this.engine3d.cylinderRight.setRtn(rtn);
     this.engine3d.cylinderRightCylinderCenter.setRtn(rtn);
     this.engine3d.cylinderRightCylinderBack.setRtn(rtn);
@@ -290,35 +286,37 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     if (this.inUseByMe) {
       const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.RRTN;
-      servoPos.position = event.value;
+      servoPos.position = value;
 
       if (this.motionSystemId)
         this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
-  onGatingLngChanged(event) {
-    const lng = (event.value - 127) / 10;
+  onGatingLngChanged(event: { value: unknown }) {
+    const value = Number(event.value);
+    const lng = (value - 127) / 10;
     this.gatingEngine3d.gatingPlatform.translate(new Vector3(0, lng * 2, 0));
 
     if (this.inUseByMe) {
       const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.GALNG;
-      servoPos.position = event.value;
+      servoPos.position = value;
 
       if (this.motionSystemId)
         this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);
     }
   }
 
-  onGatingRtnChanged(event) {
-    const rtn = (event.value - 127) / 100;
+  onGatingRtnChanged(event: { value: unknown }) {
+    const value = Number(event.value);
+    const rtn = (value - 127) / 100;
     this.gatingEngine3d.gatingPlatform.rotate(rtn, new Vector3(0, 0, 1));
 
     if (this.inUseByMe) {
       const servoPos = new ServoPosition();
       servoPos.servoNumber = ServoNumber.GARTN;
-      servoPos.position = event.value;
+      servoPos.position = value;
 
       if (this.motionSystemId)
         this.remoteService.patchServoPositions(this.motionSystemId, [servoPos]);

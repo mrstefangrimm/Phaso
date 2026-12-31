@@ -4,7 +4,8 @@
 
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, Subscriber } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import { TocService } from './toc.service';
 
 @Injectable({ providedIn: 'root' })
@@ -29,14 +30,12 @@ export class MotionSystemsService {
     if (this.apiBaseUrl) {
       return doWork();
     } else {
-      this.getApiBaseUrlFromToc().subscribe(null, null, () => {
-        return doWork();
-      });
+      return this.getApiBaseUrlFromToc().pipe(switchMap(() => doWork()));
     }
   }
 
   getMotionSystemData(alias: string): Observable<MotionSystemResponse> {
-    const doWork = (subscriber) => {
+    const doWork = (subscriber: Subscriber<MotionSystemResponse>) => {
       this.http.get<MotionSystemsResponse>(this.apiBaseUrl).subscribe(
         (result) => {
           result.data.forEach((x) => {
@@ -71,9 +70,7 @@ export class MotionSystemsService {
     if (this.apiBaseUrl) {
       return doWork();
     } else {
-      this.getApiBaseUrlFromToc().subscribe(null, null, () => {
-        return doWork();
-      });
+      return this.getApiBaseUrlFromToc().pipe(switchMap(() => doWork()));
     }
   }
 
@@ -103,9 +100,7 @@ export class MotionSystemsService {
     if (this.apiBaseUrl) {
       return doWork();
     } else {
-      this.getApiBaseUrlFromToc().subscribe(null, null, () => {
-        return doWork();
-      });
+      return this.getApiBaseUrlFromToc().pipe(switchMap(() => doWork()));
     }
   }
 
@@ -122,9 +117,7 @@ export class MotionSystemsService {
     if (this.apiBaseUrl) {
       return doWork();
     } else {
-      this.getApiBaseUrlFromToc().subscribe(null, null, () => {
-        return doWork();
-      });
+      return this.getApiBaseUrlFromToc().pipe(switchMap(() => doWork()));
     }
   }
 
@@ -135,6 +128,7 @@ export class MotionSystemsService {
           this.apiBaseUrl = result.hrefs['motionsystems'];
           this.liveImageUrl = result.hrefs['liveimage'];
           console.debug(this.apiBaseUrl);
+          subscriber.next(true);
           subscriber.complete();
         },
         (err) => {

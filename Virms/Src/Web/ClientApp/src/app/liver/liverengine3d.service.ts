@@ -15,15 +15,15 @@ export class LiverEngine3dService implements OnDestroy {
   private camera: THREE.PerspectiveCamera;
   private scene: THREE.Scene;
   private controls: OrbitControls;
-  private frameId: number = null;
+  private frameId: number | null = null;
 
   private readonly onResize = () => this.resize();
   private readonly onDomContentLoaded = () => this.render();
 
-  private meshes = [];
+  private meshes: THREE.Object3D[] = [];
 
-  private backGround: THREE.Color;
-  private backGroundXray: THREE.Color;
+  private backGround: THREE.Color | null = null;
+  private backGroundXray: THREE.Color | null = null;
   private materialLiver: THREE.Material;
   private materialLiver2: THREE.Material;
   private materialLiverXray: THREE.Material;

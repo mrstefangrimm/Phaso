@@ -28,17 +28,17 @@ export interface LoadableObject {
   load(url: string): Observable<Object3D>;
   loadInvisible(url: string): Observable<Object3D>;
 
-  dispose();
+  dispose(): void;
 
-  setLng(lng: number);
-  translate(value: Vector3);
-  setRtn(rtn: number);
+  setLng(lng: number): void;
+  translate(value: Vector3): void;
+  setRtn(rtn: number): void;
 
-  rotate(rtn: number, axis: Vector3);
+  rotate(rtn: number, axis: Vector3): void;
 
-  setVisible(show: boolean);
+  setVisible(show: boolean): void;
 
-  setMaterial(mat: Material);
+  setMaterial(mat: Material): void;
 }
 
 export class LoadedObject implements LoadableObject {

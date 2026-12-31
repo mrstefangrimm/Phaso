@@ -14,16 +14,16 @@ export class IsocalEngine3dService implements OnDestroy {
   private renderer: THREE.WebGLRenderer;
   private camera: THREE.PerspectiveCamera;
   private scene: THREE.Scene;
-  private frameId: number = null;
+  private frameId: number | null = null;
   private orbit: OrbitControls;
 
   private readonly onResize = () => this.resize();
   private readonly onDomContentLoaded = () => this.render();
 
-  private meshes = [];
+  private meshes: THREE.Object3D[] = [];
 
-  private backGround: THREE.Color;
-  private backGroundXray: THREE.Color;
+  private backGround: THREE.Color | null = null;
+  private backGroundXray: THREE.Color | null = null;
 
   private materialDrum: THREE.Material;
   private materialDrumXray: THREE.Material;

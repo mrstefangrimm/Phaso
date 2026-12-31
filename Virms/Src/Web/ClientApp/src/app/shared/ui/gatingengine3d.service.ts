@@ -14,7 +14,7 @@ export class GatingEngine3dService implements OnDestroy {
   private camera: THREE.PerspectiveCamera;
   private scene: THREE.Scene;
   private light: THREE.AmbientLight;
-  private frameId: number = null;
+  private frameId: number | null = null;
 
   private readonly onResize = () => this.resize();
   private readonly onDomContentLoaded = () => this.render();
