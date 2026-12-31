@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { Vector3 } from 'three';
 import { ElementRef, Inject, Injectable, NgZone, OnDestroy } from '@angular/core';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Subscription } from 'rxjs';
 import { LoadableObject, LoadedObject, NotLoadedObject } from '../shared/ui/loadedobject.model';
 import { ThreeObject } from '../shared/ui/threeobject.model';
 
@@ -21,6 +22,7 @@ export class IsocalEngine3dService implements OnDestroy {
   private readonly onDomContentLoaded = () => this.render();
 
   private meshes: THREE.Object3D[] = [];
+  private subscriptions = new Subscription();
 
   private backGround: THREE.Color | null = null;
   private backGroundXray: THREE.Color | null = null;
@@ -54,10 +56,13 @@ export class IsocalEngine3dService implements OnDestroy {
       cancelAnimationFrame(this.frameId);
     }
     this.frameId = null;
+    this.subscriptions.unsubscribe();
+    this.subscriptions = new Subscription();
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
     window.removeEventListener('resize', this.onResize);
     this.orbit?.dispose();
     this.meshes.forEach((m) => this.scene?.remove(m));
+    this.meshes = [];
     this.materialDrum?.dispose();
     this.materialDrumXray?.dispose();
     this.materialMarkers?.dispose();
@@ -169,47 +174,57 @@ export class IsocalEngine3dService implements OnDestroy {
     this.detector.position = new Vector3(0, -600, 0);
     this.detector.geometry = new THREE.BoxGeometry(430, 100, 430);
     this.detector.material = materialDetector;
-    this.detector.build().subscribe((object3d) => {
-      this.scene.add(object3d);
-      this.meshes.push(object3d);
-    });
+    this.subscriptions.add(
+      this.detector.build().subscribe((object3d) => {
+        this.scene.add(object3d);
+        this.meshes.push(object3d);
+      }),
+    );
 
     this.x1 = new ThreeObject();
     this.x1.fromWorldToLocalOrigin = new Vector3(0, 0, 0);
     this.x1.position = new Vector3(0, 570, -110);
     this.x1.geometry = new THREE.BoxGeometry(200, 10, 100);
     this.x1.material = materialCollimator;
-    this.x1.build().subscribe((object3d) => {
-      this.scene.add(object3d);
-      this.meshes.push(object3d);
-    });
+    this.subscriptions.add(
+      this.x1.build().subscribe((object3d) => {
+        this.scene.add(object3d);
+        this.meshes.push(object3d);
+      }),
+    );
     this.x2 = new ThreeObject();
     this.x2.fromWorldToLocalOrigin = new Vector3(0, 0, 0);
     this.x2.position = new Vector3(0, 570, 110);
     this.x2.geometry = new THREE.BoxGeometry(200, 10, 100);
     this.x2.material = materialCollimator;
-    this.x2.build().subscribe((object3d) => {
-      this.scene.add(object3d);
-      this.meshes.push(object3d);
-    });
+    this.subscriptions.add(
+      this.x2.build().subscribe((object3d) => {
+        this.scene.add(object3d);
+        this.meshes.push(object3d);
+      }),
+    );
     this.y1 = new ThreeObject();
     this.y1.fromWorldToLocalOrigin = new Vector3(0, 0, 0);
     this.y1.position = new Vector3(-110, 570, 0);
     this.y1.geometry = new THREE.BoxGeometry(100, 10, 200);
     this.y1.material = materialCollimator;
-    this.y1.build().subscribe((object3d) => {
-      this.scene.add(object3d);
-      this.meshes.push(object3d);
-    });
+    this.subscriptions.add(
+      this.y1.build().subscribe((object3d) => {
+        this.scene.add(object3d);
+        this.meshes.push(object3d);
+      }),
+    );
     this.y2 = new ThreeObject();
     this.y2.fromWorldToLocalOrigin = new Vector3(0, 0, 0);
     this.y2.position = new Vector3(110, 570, 0);
     this.y2.geometry = new THREE.BoxGeometry(100, 10, 200);
     this.y2.material = materialCollimator;
-    this.y2.build().subscribe((object3d) => {
-      this.scene.add(object3d);
-      this.meshes.push(object3d);
-    });
+    this.subscriptions.add(
+      this.y2.build().subscribe((object3d) => {
+        this.scene.add(object3d);
+        this.meshes.push(object3d);
+      }),
+    );
 
     LoadedObject.tryAdd(this.drum).subscribe(
       (existing) => this.scene.add(existing),
@@ -219,15 +234,17 @@ export class IsocalEngine3dService implements OnDestroy {
         this.drum.directionVector = new Vector3(0, -1, 0);
         this.drum.position = originOffset;
         this.drum.material = this.materialDrum;
-        this.drum.load(this.baseUrl + 'assets/Isocal-Drum.obj').subscribe(
-          (object3d) => {
-            this.scene.add(object3d);
-            this.meshes.push(object3d);
-          },
-          () => {
-            this.drum = new NotLoadedObject();
-            console.warn(IsocalEngine3dService.name, 'createScene', 'drum is not shown');
-          },
+        this.subscriptions.add(
+          this.drum.load(this.baseUrl + 'assets/Isocal-Drum.obj').subscribe(
+            (object3d) => {
+              this.scene.add(object3d);
+              this.meshes.push(object3d);
+            },
+            () => {
+              this.drum = new NotLoadedObject();
+              console.warn(IsocalEngine3dService.name, 'createScene', 'drum is not shown');
+            },
+          ),
         );
       },
     );
@@ -239,15 +256,17 @@ export class IsocalEngine3dService implements OnDestroy {
         this.markers.directionVector = new Vector3(0, -1, 0);
         this.markers.position = originOffset;
         this.markers.material = this.materialMarkers;
-        this.markers.load(this.baseUrl + 'assets/Isocal-Markers.obj').subscribe(
-          (object3d) => {
-            this.scene.add(object3d);
-            this.meshes.push(object3d);
-          },
-          () => {
-            this.markers = new NotLoadedObject();
-            console.warn(IsocalEngine3dService.name, 'createScene', 'markers are not shown');
-          },
+        this.subscriptions.add(
+          this.markers.load(this.baseUrl + 'assets/Isocal-Markers.obj').subscribe(
+            (object3d) => {
+              this.scene.add(object3d);
+              this.meshes.push(object3d);
+            },
+            () => {
+              this.markers = new NotLoadedObject();
+              console.warn(IsocalEngine3dService.name, 'createScene', 'markers are not shown');
+            },
+          ),
         );
       },
     );
@@ -259,15 +278,17 @@ export class IsocalEngine3dService implements OnDestroy {
         this.couch.directionVector = new Vector3(0, -1, 0);
         this.couch.position = new Vector3(0, -115, -200);
         this.couch.material = this.materialCouch;
-        this.couch.load(this.baseUrl + 'assets/Isocal-Couch.obj').subscribe(
-          (object3d) => {
-            this.scene.add(object3d);
-            this.meshes.push(object3d);
-          },
-          () => {
-            this.couch = new NotLoadedObject();
-            console.warn(IsocalEngine3dService.name, 'createScene', 'couch is not shown');
-          },
+        this.subscriptions.add(
+          this.couch.load(this.baseUrl + 'assets/Isocal-Couch.obj').subscribe(
+            (object3d) => {
+              this.scene.add(object3d);
+              this.meshes.push(object3d);
+            },
+            () => {
+              this.couch = new NotLoadedObject();
+              console.warn(IsocalEngine3dService.name, 'createScene', 'couch is not shown');
+            },
+          ),
         );
       },
     );

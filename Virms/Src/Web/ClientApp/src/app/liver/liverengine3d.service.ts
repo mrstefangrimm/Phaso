@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 import { Vector3 } from 'three';
 import { ElementRef, Inject, Injectable, NgZone, OnDestroy } from '@angular/core';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Subscription } from 'rxjs';
 import { LoadableObject, LoadedObject, NotLoadedObject } from '../shared/ui/loadedobject.model';
 
 @Injectable({ providedIn: 'root' })
@@ -21,6 +22,7 @@ export class LiverEngine3dService implements OnDestroy {
   private readonly onDomContentLoaded = () => this.render();
 
   private meshes: THREE.Object3D[] = [];
+  private subscriptions = new Subscription();
 
   private backGround: THREE.Color | null = null;
   private backGroundXray: THREE.Color | null = null;
@@ -65,10 +67,13 @@ export class LiverEngine3dService implements OnDestroy {
       cancelAnimationFrame(this.frameId);
     }
     this.frameId = null;
+    this.subscriptions.unsubscribe();
+    this.subscriptions = new Subscription();
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
     window.removeEventListener('resize', this.onResize);
     this.controls?.dispose();
     this.meshes.forEach((m) => this.scene?.remove(m));
+    this.meshes = [];
     this.materialLiver?.dispose();
     this.materialLiver2?.dispose();
     this.materialLiverXray?.dispose();
@@ -196,15 +201,17 @@ export class LiverEngine3dService implements OnDestroy {
         this.body.directionVector = new Vector3(0, -1, 0);
         this.body.position = originOffset;
         this.body.material = this.materialTissue;
-        this.body.load(this.baseUrl + 'assets/No2-Body.obj').subscribe(
-          (object3d) => {
-            this.scene.add(object3d);
-            this.meshes.push(object3d);
-          },
-          () => {
-            this.body = new NotLoadedObject();
-            console.warn(LiverEngine3dService.name, 'createScene', 'body is not shown');
-          },
+        this.subscriptions.add(
+          this.body.load(this.baseUrl + 'assets/No2-Body.obj').subscribe(
+            (object3d) => {
+              this.scene.add(object3d);
+              this.meshes.push(object3d);
+            },
+            () => {
+              this.body = new NotLoadedObject();
+              console.warn(LiverEngine3dService.name, 'createScene', 'body is not shown');
+            },
+          ),
         );
       },
     );
@@ -217,15 +224,21 @@ export class LiverEngine3dService implements OnDestroy {
         this.bodyInsertCenter.directionVector = new Vector3(0, -1, 0);
         this.bodyInsertCenter.position = originOffset;
         this.bodyInsertCenter.material = this.materialLiver;
-        this.bodyInsertCenter.load(this.baseUrl + 'assets/No2-BodyInsertCenter.obj').subscribe(
-          (object3d) => {
-            this.scene.add(object3d);
-            this.meshes.push(object3d);
-          },
-          () => {
-            this.bodyInsertCenter = new NotLoadedObject();
-            console.warn(LiverEngine3dService.name, 'createScene', 'bodyInsertCenter is not shown');
-          },
+        this.subscriptions.add(
+          this.bodyInsertCenter.load(this.baseUrl + 'assets/No2-BodyInsertCenter.obj').subscribe(
+            (object3d) => {
+              this.scene.add(object3d);
+              this.meshes.push(object3d);
+            },
+            () => {
+              this.bodyInsertCenter = new NotLoadedObject();
+              console.warn(
+                LiverEngine3dService.name,
+                'createScene',
+                'bodyInsertCenter is not shown',
+              );
+            },
+          ),
         );
       },
     );
@@ -238,15 +251,17 @@ export class LiverEngine3dService implements OnDestroy {
         this.bodyInsertBack.directionVector = new Vector3(0, -1, 0);
         this.bodyInsertBack.position = originOffset;
         this.bodyInsertBack.material = this.materialTissue;
-        this.bodyInsertBack.load(this.baseUrl + 'assets/No2-BodyInsertBack.obj').subscribe(
-          (object3d) => {
-            this.scene.add(object3d);
-            this.meshes.push(object3d);
-          },
-          () => {
-            this.bodyInsertBack = new NotLoadedObject();
-            console.warn(LiverEngine3dService.name, 'createScene', 'bodyInsertBack is not shown');
-          },
+        this.subscriptions.add(
+          this.bodyInsertBack.load(this.baseUrl + 'assets/No2-BodyInsertBack.obj').subscribe(
+            (object3d) => {
+              this.scene.add(object3d);
+              this.meshes.push(object3d);
+            },
+            () => {
+              this.bodyInsertBack = new NotLoadedObject();
+              console.warn(LiverEngine3dService.name, 'createScene', 'bodyInsertBack is not shown');
+            },
+          ),
         );
       },
     );
@@ -259,15 +274,17 @@ export class LiverEngine3dService implements OnDestroy {
         this.cylinderLeft.directionVector = new Vector3(0, -1, 0);
         this.cylinderLeft.position = originOffset;
         this.cylinderLeft.material = this.materialTissue;
-        this.cylinderLeft.load(this.baseUrl + 'assets/No2-CylinderLeft.obj').subscribe(
-          (object3d) => {
-            this.scene.add(object3d);
-            this.meshes.push(object3d);
-          },
-          () => {
-            this.cylinderLeft = new NotLoadedObject();
-            console.warn(LiverEngine3dService.name, 'createScene', 'cylinderLeft is not shown');
-          },
+        this.subscriptions.add(
+          this.cylinderLeft.load(this.baseUrl + 'assets/No2-CylinderLeft.obj').subscribe(
+            (object3d) => {
+              this.scene.add(object3d);
+              this.meshes.push(object3d);
+            },
+            () => {
+              this.cylinderLeft = new NotLoadedObject();
+              console.warn(LiverEngine3dService.name, 'createScene', 'cylinderLeft is not shown');
+            },
+          ),
         );
       },
     );
@@ -280,22 +297,24 @@ export class LiverEngine3dService implements OnDestroy {
         this.cylinderLeftCylinder.directionVector = new Vector3(0, -1, 0);
         this.cylinderLeftCylinder.position = originOffset;
         this.cylinderLeftCylinder.material = this.materialLiver2;
-        this.cylinderLeftCylinder
-          .load(this.baseUrl + 'assets/No2-CylinderLeftCylinder.obj')
-          .subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.cylinderLeftCylinder = new NotLoadedObject();
-              console.warn(
-                LiverEngine3dService.name,
-                'createScene',
-                'cylinderLeftCylinder is not shown',
-              );
-            },
-          );
+        this.subscriptions.add(
+          this.cylinderLeftCylinder
+            .load(this.baseUrl + 'assets/No2-CylinderLeftCylinder.obj')
+            .subscribe(
+              (object3d) => {
+                this.scene.add(object3d);
+                this.meshes.push(object3d);
+              },
+              () => {
+                this.cylinderLeftCylinder = new NotLoadedObject();
+                console.warn(
+                  LiverEngine3dService.name,
+                  'createScene',
+                  'cylinderLeftCylinder is not shown',
+                );
+              },
+            ),
+        );
       },
     );
 
@@ -307,22 +326,24 @@ export class LiverEngine3dService implements OnDestroy {
         this.cylinderLeftInsertCenter.directionVector = new Vector3(0, -1, 0);
         this.cylinderLeftInsertCenter.position = originOffset;
         this.cylinderLeftInsertCenter.material = this.materialLiver;
-        this.cylinderLeftInsertCenter
-          .load(this.baseUrl + 'assets/No2-CylinderLeftInsertCenter.obj')
-          .subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.cylinderLeftInsertCenter = new NotLoadedObject();
-              console.warn(
-                LiverEngine3dService.name,
-                'createScene',
-                'cylinderLeftInsertCenter is not shown',
-              );
-            },
-          );
+        this.subscriptions.add(
+          this.cylinderLeftInsertCenter
+            .load(this.baseUrl + 'assets/No2-CylinderLeftInsertCenter.obj')
+            .subscribe(
+              (object3d) => {
+                this.scene.add(object3d);
+                this.meshes.push(object3d);
+              },
+              () => {
+                this.cylinderLeftInsertCenter = new NotLoadedObject();
+                console.warn(
+                  LiverEngine3dService.name,
+                  'createScene',
+                  'cylinderLeftInsertCenter is not shown',
+                );
+              },
+            ),
+        );
       },
     );
 
@@ -334,22 +355,24 @@ export class LiverEngine3dService implements OnDestroy {
         this.cylinderLeftInsertBack.directionVector = new Vector3(0, -1, 0);
         this.cylinderLeftInsertBack.position = originOffset;
         this.cylinderLeftInsertBack.material = this.materialTissue;
-        this.cylinderLeftInsertBack
-          .load(this.baseUrl + 'assets/No2-CylinderLeftInsertBack.obj')
-          .subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.cylinderLeftInsertBack = new NotLoadedObject();
-              console.warn(
-                LiverEngine3dService.name,
-                'createScene',
-                'cylinderLeftInsertBack is not shown',
-              );
-            },
-          );
+        this.subscriptions.add(
+          this.cylinderLeftInsertBack
+            .load(this.baseUrl + 'assets/No2-CylinderLeftInsertBack.obj')
+            .subscribe(
+              (object3d) => {
+                this.scene.add(object3d);
+                this.meshes.push(object3d);
+              },
+              () => {
+                this.cylinderLeftInsertBack = new NotLoadedObject();
+                console.warn(
+                  LiverEngine3dService.name,
+                  'createScene',
+                  'cylinderLeftInsertBack is not shown',
+                );
+              },
+            ),
+        );
       },
     );
 
@@ -361,22 +384,24 @@ export class LiverEngine3dService implements OnDestroy {
         this.cylinderLeftMarkers.directionVector = new Vector3(0, -1, 0);
         this.cylinderLeftMarkers.position = originOffset;
         this.cylinderLeftMarkers.material = this.materialMarker;
-        this.cylinderLeftMarkers
-          .load(this.baseUrl + 'assets/No2-CylinderLeftMarkers.obj')
-          .subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.cylinderLeftMarkers = new NotLoadedObject();
-              console.warn(
-                LiverEngine3dService.name,
-                'createScene',
-                'cylinderLeftMarkers is not shown',
-              );
-            },
-          );
+        this.subscriptions.add(
+          this.cylinderLeftMarkers
+            .load(this.baseUrl + 'assets/No2-CylinderLeftMarkers.obj')
+            .subscribe(
+              (object3d) => {
+                this.scene.add(object3d);
+                this.meshes.push(object3d);
+              },
+              () => {
+                this.cylinderLeftMarkers = new NotLoadedObject();
+                console.warn(
+                  LiverEngine3dService.name,
+                  'createScene',
+                  'cylinderLeftMarkers is not shown',
+                );
+              },
+            ),
+        );
       },
     );
 
@@ -388,15 +413,17 @@ export class LiverEngine3dService implements OnDestroy {
         this.cylinderRight.directionVector = new Vector3(0, -1, 0);
         this.cylinderRight.position = originOffset;
         this.cylinderRight.material = this.materialTissue;
-        this.cylinderRight.load(this.baseUrl + 'assets/No2-CylinderRight.obj').subscribe(
-          (object3d) => {
-            this.scene.add(object3d);
-            this.meshes.push(object3d);
-          },
-          () => {
-            this.cylinderRight = new NotLoadedObject();
-            console.warn(LiverEngine3dService.name, 'createScene', 'cylinderRight is not shown');
-          },
+        this.subscriptions.add(
+          this.cylinderRight.load(this.baseUrl + 'assets/No2-CylinderRight.obj').subscribe(
+            (object3d) => {
+              this.scene.add(object3d);
+              this.meshes.push(object3d);
+            },
+            () => {
+              this.cylinderRight = new NotLoadedObject();
+              console.warn(LiverEngine3dService.name, 'createScene', 'cylinderRight is not shown');
+            },
+          ),
         );
       },
     );
@@ -409,22 +436,24 @@ export class LiverEngine3dService implements OnDestroy {
         this.cylinderRightCylinderCenter.directionVector = new Vector3(0, -1, 0);
         this.cylinderRightCylinderCenter.position = originOffset;
         this.cylinderRightCylinderCenter.material = this.materialSecondTarget;
-        this.cylinderRightCylinderCenter
-          .load(this.baseUrl + 'assets/No2-CylinderRightCylinderCenter.obj')
-          .subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.cylinderRightCylinderCenter = new NotLoadedObject();
-              console.warn(
-                LiverEngine3dService.name,
-                'createScene',
-                'cylinderRightCylinderCenter is not shown',
-              );
-            },
-          );
+        this.subscriptions.add(
+          this.cylinderRightCylinderCenter
+            .load(this.baseUrl + 'assets/No2-CylinderRightCylinderCenter.obj')
+            .subscribe(
+              (object3d) => {
+                this.scene.add(object3d);
+                this.meshes.push(object3d);
+              },
+              () => {
+                this.cylinderRightCylinderCenter = new NotLoadedObject();
+                console.warn(
+                  LiverEngine3dService.name,
+                  'createScene',
+                  'cylinderRightCylinderCenter is not shown',
+                );
+              },
+            ),
+        );
       },
     );
 
@@ -436,22 +465,24 @@ export class LiverEngine3dService implements OnDestroy {
         this.cylinderRightCylinderBack.directionVector = new Vector3(0, -1, 0);
         this.cylinderRightCylinderBack.position = originOffset;
         this.cylinderRightCylinderBack.material = this.materialTissue;
-        this.cylinderRightCylinderBack
-          .load(this.baseUrl + 'assets/No2-CylinderRightCylinderBack.obj')
-          .subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.cylinderRightCylinderBack = new NotLoadedObject();
-              console.warn(
-                LiverEngine3dService.name,
-                'createScene',
-                'cylinderRightCylinderBack is not shown',
-              );
-            },
-          );
+        this.subscriptions.add(
+          this.cylinderRightCylinderBack
+            .load(this.baseUrl + 'assets/No2-CylinderRightCylinderBack.obj')
+            .subscribe(
+              (object3d) => {
+                this.scene.add(object3d);
+                this.meshes.push(object3d);
+              },
+              () => {
+                this.cylinderRightCylinderBack = new NotLoadedObject();
+                console.warn(
+                  LiverEngine3dService.name,
+                  'createScene',
+                  'cylinderRightCylinderBack is not shown',
+                );
+              },
+            ),
+        );
       },
     );
 
@@ -463,22 +494,24 @@ export class LiverEngine3dService implements OnDestroy {
         this.cylinderRightInsertCenter.directionVector = new Vector3(0, -1, 0);
         this.cylinderRightInsertCenter.position = originOffset;
         this.cylinderRightInsertCenter.material = this.materialLiver;
-        this.cylinderRightInsertCenter
-          .load(this.baseUrl + 'assets/No2-CylinderRightInsertCenter.obj')
-          .subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.cylinderRightInsertCenter = new NotLoadedObject();
-              console.warn(
-                LiverEngine3dService.name,
-                'createScene',
-                'cylinderRightInsertCenter is not shown',
-              );
-            },
-          );
+        this.subscriptions.add(
+          this.cylinderRightInsertCenter
+            .load(this.baseUrl + 'assets/No2-CylinderRightInsertCenter.obj')
+            .subscribe(
+              (object3d) => {
+                this.scene.add(object3d);
+                this.meshes.push(object3d);
+              },
+              () => {
+                this.cylinderRightInsertCenter = new NotLoadedObject();
+                console.warn(
+                  LiverEngine3dService.name,
+                  'createScene',
+                  'cylinderRightInsertCenter is not shown',
+                );
+              },
+            ),
+        );
       },
     );
 
@@ -490,22 +523,24 @@ export class LiverEngine3dService implements OnDestroy {
         this.cylinderRightInsertBack.directionVector = new Vector3(0, -1, 0);
         this.cylinderRightInsertBack.position = originOffset;
         this.cylinderRightInsertBack.material = this.materialTissue;
-        this.cylinderRightInsertBack
-          .load(this.baseUrl + 'assets/No2-CylinderRightInsertBack.obj')
-          .subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.cylinderRightInsertBack = new NotLoadedObject();
-              console.warn(
-                LiverEngine3dService.name,
-                'createScene',
-                'cylinderRightInsertBack is not shown',
-              );
-            },
-          );
+        this.subscriptions.add(
+          this.cylinderRightInsertBack
+            .load(this.baseUrl + 'assets/No2-CylinderRightInsertBack.obj')
+            .subscribe(
+              (object3d) => {
+                this.scene.add(object3d);
+                this.meshes.push(object3d);
+              },
+              () => {
+                this.cylinderRightInsertBack = new NotLoadedObject();
+                console.warn(
+                  LiverEngine3dService.name,
+                  'createScene',
+                  'cylinderRightInsertBack is not shown',
+                );
+              },
+            ),
+        );
       },
     );
   }

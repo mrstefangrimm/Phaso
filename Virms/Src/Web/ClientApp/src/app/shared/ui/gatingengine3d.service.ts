@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { Vector3 } from 'three';
 import { ElementRef, Inject, Injectable, NgZone, OnDestroy } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { LoadableObject, LoadedObject, NotLoadedObject } from './loadedobject.model';
 
 @Injectable({ providedIn: 'root' })
@@ -20,6 +21,7 @@ export class GatingEngine3dService implements OnDestroy {
   private readonly onDomContentLoaded = () => this.render();
 
   private mesh: any | undefined = undefined;
+  private subscriptions = new Subscription();
 
   gatingPlatform: LoadableObject;
 
@@ -36,6 +38,8 @@ export class GatingEngine3dService implements OnDestroy {
       cancelAnimationFrame(this.frameId);
     }
     this.frameId = null;
+    this.subscriptions.unsubscribe();
+    this.subscriptions = new Subscription();
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
     window.removeEventListener('resize', this.onResize);
     this.scene?.remove(this.mesh);
@@ -94,15 +98,21 @@ export class GatingEngine3dService implements OnDestroy {
         this.gatingPlatform.directionVector = new Vector3(0, -1, 0);
         this.gatingPlatform.position = worldOffset;
         this.gatingPlatform.material = materialGatingPanel;
-        this.gatingPlatform.load(this.baseUrl + 'assets/Cmn-GatingPlatform.obj').subscribe(
-          (object3d) => {
-            this.scene.add(object3d);
-            this.mesh = object3d;
-          },
-          () => {
-            this.gatingPlatform = new NotLoadedObject();
-            console.warn(GatingEngine3dService.name, 'createScene', 'gatingPlatform is not shown');
-          },
+        this.subscriptions.add(
+          this.gatingPlatform.load(this.baseUrl + 'assets/Cmn-GatingPlatform.obj').subscribe(
+            (object3d) => {
+              this.scene.add(object3d);
+              this.mesh = object3d;
+            },
+            () => {
+              this.gatingPlatform = new NotLoadedObject();
+              console.warn(
+                GatingEngine3dService.name,
+                'createScene',
+                'gatingPlatform is not shown',
+              );
+            },
+          ),
         );
       },
     );

@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { Vector3 } from 'three';
 import { ElementRef, Inject, Injectable, NgZone, OnDestroy } from '@angular/core';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Subscription } from 'rxjs';
 import { LoadableObject, LoadedObject, NotLoadedObject } from '../shared/ui/loadedobject.model';
 import { ThreeObject } from '../shared/ui/threeobject.model';
 
@@ -21,6 +22,7 @@ export class MarkerEngine3dService implements OnDestroy {
   private readonly onDomContentLoaded = () => this.render();
 
   private meshes: THREE.Object3D[] = [];
+  private subscriptions = new Subscription();
 
   private backGround: THREE.Color | null = null;
   private backGroundXray: THREE.Color | null = null;
@@ -60,10 +62,13 @@ export class MarkerEngine3dService implements OnDestroy {
       cancelAnimationFrame(this.frameId);
     }
     this.frameId = null;
+    this.subscriptions.unsubscribe();
+    this.subscriptions = new Subscription();
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
     window.removeEventListener('resize', this.onResize);
     this.controls?.dispose();
     this.meshes.forEach((m) => this.scene?.remove(m));
+    this.meshes = [];
     this.materialTissue?.dispose();
     this.materialTissueBodyXray?.dispose();
     this.materialTissueCylinderXray?.dispose();
@@ -166,10 +171,12 @@ export class MarkerEngine3dService implements OnDestroy {
     this.body.position = new Vector3(0, 0, 0);
     this.body.geometry = new THREE.BoxGeometry(118, 142, 96);
     this.body.material = this.materialTissue;
-    this.body.build().subscribe((object3d) => {
-      this.scene.add(object3d);
-      this.meshes.push(object3d);
-    });
+    this.subscriptions.add(
+      this.body.build().subscribe((object3d) => {
+        this.scene.add(object3d);
+        this.meshes.push(object3d);
+      }),
+    );
 
     this.cylinderLeftUpper = new ThreeObject();
     this.cylinderLeftUpper.fromWorldToLocalOrigin = new Vector3(-25, 25, 0);
@@ -177,10 +184,12 @@ export class MarkerEngine3dService implements OnDestroy {
     this.cylinderLeftUpper.geometry = new THREE.CylinderGeometry(15, 15, 96, 32);
     this.cylinderLeftUpper.geometry.rotateX(Math.PI / 2);
     this.cylinderLeftUpper.material = this.materialTissue;
-    this.cylinderLeftUpper.build().subscribe((object3d) => {
-      this.scene.add(object3d);
-      this.meshes.push(object3d);
-    });
+    this.subscriptions.add(
+      this.cylinderLeftUpper.build().subscribe((object3d) => {
+        this.scene.add(object3d);
+        this.meshes.push(object3d);
+      }),
+    );
 
     this.markerLeftUpper = new ThreeObject();
     this.markerLeftUpper.fromWorldToLocalOrigin = new Vector3(-25, 25, 0);
@@ -188,10 +197,12 @@ export class MarkerEngine3dService implements OnDestroy {
     this.markerLeftUpper.geometry = new THREE.CylinderGeometry(1, 1, 8, 32);
     this.markerLeftUpper.geometry.rotateX(Math.PI / 2);
     this.markerLeftUpper.material = this.materialMarker;
-    this.markerLeftUpper.build().subscribe((object3d) => {
-      this.scene.add(object3d);
-      this.meshes.push(object3d);
-    });
+    this.subscriptions.add(
+      this.markerLeftUpper.build().subscribe((object3d) => {
+        this.scene.add(object3d);
+        this.meshes.push(object3d);
+      }),
+    );
 
     this.cylinderLeftLower = new ThreeObject();
     this.cylinderLeftLower.fromWorldToLocalOrigin = new Vector3(-25, -25, 0);
@@ -199,10 +210,12 @@ export class MarkerEngine3dService implements OnDestroy {
     this.cylinderLeftLower.geometry = new THREE.CylinderGeometry(15, 15, 96, 32);
     this.cylinderLeftLower.geometry.rotateX(Math.PI / 2);
     this.cylinderLeftLower.material = this.materialTissue;
-    this.cylinderLeftLower.build().subscribe((object3d) => {
-      this.scene.add(object3d);
-      this.meshes.push(object3d);
-    });
+    this.subscriptions.add(
+      this.cylinderLeftLower.build().subscribe((object3d) => {
+        this.scene.add(object3d);
+        this.meshes.push(object3d);
+      }),
+    );
 
     this.markerLeftLower = new ThreeObject();
     this.markerLeftLower.fromWorldToLocalOrigin = new Vector3(-25, -25, 0);
@@ -210,10 +223,12 @@ export class MarkerEngine3dService implements OnDestroy {
     this.markerLeftLower.geometry = new THREE.CylinderGeometry(1, 1, 8, 32);
     this.markerLeftLower.geometry.rotateX(Math.PI / 2);
     this.markerLeftLower.material = this.materialMarker;
-    this.markerLeftLower.build().subscribe((object3d) => {
-      this.scene.add(object3d);
-      this.meshes.push(object3d);
-    });
+    this.subscriptions.add(
+      this.markerLeftLower.build().subscribe((object3d) => {
+        this.scene.add(object3d);
+        this.meshes.push(object3d);
+      }),
+    );
 
     this.cylinderRightUpper = new ThreeObject();
     this.cylinderRightUpper.fromWorldToLocalOrigin = new Vector3(25, 25, 0);
@@ -221,10 +236,12 @@ export class MarkerEngine3dService implements OnDestroy {
     this.cylinderRightUpper.geometry = new THREE.CylinderGeometry(15, 15, 96, 32);
     this.cylinderRightUpper.geometry.rotateX(Math.PI / 2);
     this.cylinderRightUpper.material = this.materialTissue;
-    this.cylinderRightUpper.build().subscribe((object3d) => {
-      this.scene.add(object3d);
-      this.meshes.push(object3d);
-    });
+    this.subscriptions.add(
+      this.cylinderRightUpper.build().subscribe((object3d) => {
+        this.scene.add(object3d);
+        this.meshes.push(object3d);
+      }),
+    );
 
     this.markerRightUpper = new ThreeObject();
     this.markerRightUpper.fromWorldToLocalOrigin = new Vector3(25, 25, 0);
@@ -232,10 +249,12 @@ export class MarkerEngine3dService implements OnDestroy {
     this.markerRightUpper.geometry = new THREE.CylinderGeometry(1, 1, 8, 32);
     this.markerRightUpper.geometry.rotateX(Math.PI / 2);
     this.markerRightUpper.material = this.materialMarker;
-    this.markerRightUpper.build().subscribe((object3d) => {
-      this.scene.add(object3d);
-      this.meshes.push(object3d);
-    });
+    this.subscriptions.add(
+      this.markerRightUpper.build().subscribe((object3d) => {
+        this.scene.add(object3d);
+        this.meshes.push(object3d);
+      }),
+    );
 
     this.cylinderRightLower = new ThreeObject();
     this.cylinderRightLower.fromWorldToLocalOrigin = new Vector3(25, -25, 0);
@@ -243,10 +262,12 @@ export class MarkerEngine3dService implements OnDestroy {
     this.cylinderRightLower.geometry = new THREE.CylinderGeometry(15, 15, 96, 32);
     this.cylinderRightLower.geometry.rotateX(Math.PI / 2);
     this.cylinderRightLower.material = this.materialTissue;
-    this.cylinderRightLower.build().subscribe((object3d) => {
-      this.scene.add(object3d);
-      this.meshes.push(object3d);
-    });
+    this.subscriptions.add(
+      this.cylinderRightLower.build().subscribe((object3d) => {
+        this.scene.add(object3d);
+        this.meshes.push(object3d);
+      }),
+    );
 
     this.markerRightLower = new ThreeObject();
     this.markerRightLower.fromWorldToLocalOrigin = new Vector3(25, -25, 0);
@@ -254,10 +275,12 @@ export class MarkerEngine3dService implements OnDestroy {
     this.markerRightLower.geometry = new THREE.CylinderGeometry(1, 1, 8, 32);
     this.markerRightLower.geometry.rotateX(Math.PI / 2);
     this.markerRightLower.material = this.materialMarker;
-    this.markerRightLower.build().subscribe((object3d) => {
-      this.scene.add(object3d);
-      this.meshes.push(object3d);
-    });
+    this.subscriptions.add(
+      this.markerRightLower.build().subscribe((object3d) => {
+        this.scene.add(object3d);
+        this.meshes.push(object3d);
+      }),
+    );
 
     const cadDirection = new Vector3(0, -1, 0);
 
@@ -269,15 +292,21 @@ export class MarkerEngine3dService implements OnDestroy {
         this.bodyRigidMarkers.directionVector = cadDirection;
         this.bodyRigidMarkers.position = new Vector3(0, 0, 0);
         this.bodyRigidMarkers.material = this.materialGraphite;
-        this.bodyRigidMarkers.load(this.baseUrl + 'assets/Gris5A-BodyRigidMarkers.obj').subscribe(
-          (object3d) => {
-            this.scene.add(object3d);
-            this.meshes.push(object3d);
-          },
-          () => {
-            this.bodyRigidMarkers = new NotLoadedObject();
-            console.warn(MarkerEngine3dService.name, 'createScene', 'rigid markers are not shown');
-          },
+        this.subscriptions.add(
+          this.bodyRigidMarkers.load(this.baseUrl + 'assets/Gris5A-BodyRigidMarkers.obj').subscribe(
+            (object3d) => {
+              this.scene.add(object3d);
+              this.meshes.push(object3d);
+            },
+            () => {
+              this.bodyRigidMarkers = new NotLoadedObject();
+              console.warn(
+                MarkerEngine3dService.name,
+                'createScene',
+                'rigid markers are not shown',
+              );
+            },
+          ),
         );
       },
     );

@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 import { Vector3 } from 'three';
 import { ElementRef, Inject, Injectable, NgZone, OnDestroy } from '@angular/core';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Subscription } from 'rxjs';
 import { LoadableObject, LoadedObject, NotLoadedObject } from '../shared/ui/loadedobject.model';
 
 @Injectable({ providedIn: 'root' })
@@ -21,6 +22,7 @@ export class LungEngine3dService implements OnDestroy {
   private readonly onDomContentLoaded = () => this.render();
 
   private meshes: THREE.Object3D[] = [];
+  private subscriptions = new Subscription();
 
   private backGround: THREE.Color | null = null;
   private backGroundXray: THREE.Color | null = null;
@@ -64,10 +66,13 @@ export class LungEngine3dService implements OnDestroy {
       cancelAnimationFrame(this.frameId);
     }
     this.frameId = null;
+    this.subscriptions.unsubscribe();
+    this.subscriptions = new Subscription();
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
     window.removeEventListener('resize', this.onResize);
     this.controls?.dispose();
     this.meshes.forEach((m) => this.scene?.remove(m));
+    this.meshes = [];
     this.materialTissue?.dispose();
     this.materialTissueXray?.dispose();
     this.materialLeftLungInsertXray?.dispose();
@@ -209,15 +214,17 @@ export class LungEngine3dService implements OnDestroy {
         this.chest.directionVector = new Vector3(0, -1, 0);
         this.chest.position = originOffset;
         this.chest.material = this.materialTissue;
-        this.chest.load(this.baseUrl + 'assets/No3-ChestPositive.obj').subscribe(
-          (object3d) => {
-            this.scene.add(object3d);
-            this.meshes.push(object3d);
-          },
-          () => {
-            this.chest = new NotLoadedObject();
-            console.warn(LungEngine3dService.name, 'createScene', 'chest is not shown');
-          },
+        this.subscriptions.add(
+          this.chest.load(this.baseUrl + 'assets/No3-ChestPositive.obj').subscribe(
+            (object3d) => {
+              this.scene.add(object3d);
+              this.meshes.push(object3d);
+            },
+            () => {
+              this.chest = new NotLoadedObject();
+              console.warn(LungEngine3dService.name, 'createScene', 'chest is not shown');
+            },
+          ),
         );
       },
     );
@@ -230,15 +237,17 @@ export class LungEngine3dService implements OnDestroy {
         this.skeleton.directionVector = new Vector3(0, -1, 0);
         this.skeleton.position = originOffset;
         this.skeleton.material = this.materialSkeleton;
-        this.skeleton.load(this.baseUrl + 'assets/No3-Skeleton.obj').subscribe(
-          (object3d) => {
-            this.scene.add(object3d);
-            this.meshes.push(object3d);
-          },
-          () => {
-            this.skeleton = new NotLoadedObject();
-            console.warn(LungEngine3dService.name, 'createScene', 'skeleton is not shown');
-          },
+        this.subscriptions.add(
+          this.skeleton.load(this.baseUrl + 'assets/No3-Skeleton.obj').subscribe(
+            (object3d) => {
+              this.scene.add(object3d);
+              this.meshes.push(object3d);
+            },
+            () => {
+              this.skeleton = new NotLoadedObject();
+              console.warn(LungEngine3dService.name, 'createScene', 'skeleton is not shown');
+            },
+          ),
         );
       },
     );
@@ -251,15 +260,17 @@ export class LungEngine3dService implements OnDestroy {
         this.lungRight.directionVector = new Vector3(0, -1, 0);
         this.lungRight.position = originOffset;
         this.lungRight.material = this.materialLungs;
-        this.lungRight.load(this.baseUrl + 'assets/No3-LungRight.obj').subscribe(
-          (object3d) => {
-            this.scene.add(object3d);
-            this.meshes.push(object3d);
-          },
-          () => {
-            this.lungRight = new NotLoadedObject();
-            console.warn(LungEngine3dService.name, 'createScene', 'lung right is not shown');
-          },
+        this.subscriptions.add(
+          this.lungRight.load(this.baseUrl + 'assets/No3-LungRight.obj').subscribe(
+            (object3d) => {
+              this.scene.add(object3d);
+              this.meshes.push(object3d);
+            },
+            () => {
+              this.lungRight = new NotLoadedObject();
+              console.warn(LungEngine3dService.name, 'createScene', 'lung right is not shown');
+            },
+          ),
         );
       },
     );
@@ -272,15 +283,17 @@ export class LungEngine3dService implements OnDestroy {
         this.lungLeft.directionVector = new Vector3(0, -1, 0);
         this.lungLeft.position = originOffset;
         this.lungLeft.material = this.materialLungs;
-        this.lungLeft.load(this.baseUrl + 'assets/No3-LungLeft.obj').subscribe(
-          (object3d) => {
-            this.scene.add(object3d);
-            this.meshes.push(object3d);
-          },
-          () => {
-            this.lungLeft = new NotLoadedObject();
-            console.warn(LungEngine3dService.name, 'createScene', 'lung left is not shown');
-          },
+        this.subscriptions.add(
+          this.lungLeft.load(this.baseUrl + 'assets/No3-LungLeft.obj').subscribe(
+            (object3d) => {
+              this.scene.add(object3d);
+              this.meshes.push(object3d);
+            },
+            () => {
+              this.lungLeft = new NotLoadedObject();
+              console.warn(LungEngine3dService.name, 'createScene', 'lung left is not shown');
+            },
+          ),
         );
       },
     );
@@ -293,15 +306,21 @@ export class LungEngine3dService implements OnDestroy {
         this.lungLeftInsert.directionVector = new Vector3(0, -1, 0);
         this.lungLeftInsert.position = originOffset;
         this.lungLeftInsert.material = this.materialTissue;
-        this.lungLeftInsert.load(this.baseUrl + 'assets/No3-LungLeftInsert.obj').subscribe(
-          (object3d) => {
-            this.scene.add(object3d);
-            this.meshes.push(object3d);
-          },
-          () => {
-            this.lungLeftInsert = new NotLoadedObject();
-            console.warn(LungEngine3dService.name, 'createScene', 'lung left insert is not shown');
-          },
+        this.subscriptions.add(
+          this.lungLeftInsert.load(this.baseUrl + 'assets/No3-LungLeftInsert.obj').subscribe(
+            (object3d) => {
+              this.scene.add(object3d);
+              this.meshes.push(object3d);
+            },
+            () => {
+              this.lungLeftInsert = new NotLoadedObject();
+              console.warn(
+                LungEngine3dService.name,
+                'createScene',
+                'lung left insert is not shown',
+              );
+            },
+          ),
         );
       },
     );
@@ -314,15 +333,17 @@ export class LungEngine3dService implements OnDestroy {
         this.upperCylinder.directionVector = new Vector3(0, -1, 0);
         this.upperCylinder.position = originOffset;
         this.upperCylinder.material = this.materialLungs;
-        this.upperCylinder.load(this.baseUrl + 'assets/No3-LungLeftUpperCylinder.obj').subscribe(
-          (object3d) => {
-            this.scene.add(object3d);
-            this.meshes.push(object3d);
-          },
-          () => {
-            this.upperCylinder = new NotLoadedObject();
-            console.warn(LungEngine3dService.name, 'createScene', 'upper cylinder is not shown');
-          },
+        this.subscriptions.add(
+          this.upperCylinder.load(this.baseUrl + 'assets/No3-LungLeftUpperCylinder.obj').subscribe(
+            (object3d) => {
+              this.scene.add(object3d);
+              this.meshes.push(object3d);
+            },
+            () => {
+              this.upperCylinder = new NotLoadedObject();
+              console.warn(LungEngine3dService.name, 'createScene', 'upper cylinder is not shown');
+            },
+          ),
         );
       },
     );
@@ -335,15 +356,17 @@ export class LungEngine3dService implements OnDestroy {
         this.target.directionVector = new Vector3(0, -1, 0);
         this.target.position = originOffset;
         this.target.material = this.materialTarget;
-        this.target.load(this.baseUrl + 'assets/No3-LungLeftUpperCylinderInsert.obj').subscribe(
-          (object3d) => {
-            this.scene.add(object3d);
-            this.meshes.push(object3d);
-          },
-          () => {
-            this.target = new NotLoadedObject();
-            console.warn(LungEngine3dService.name, 'createScene', 'primary target is not shown');
-          },
+        this.subscriptions.add(
+          this.target.load(this.baseUrl + 'assets/No3-LungLeftUpperCylinderInsert.obj').subscribe(
+            (object3d) => {
+              this.scene.add(object3d);
+              this.meshes.push(object3d);
+            },
+            () => {
+              this.target = new NotLoadedObject();
+              console.warn(LungEngine3dService.name, 'createScene', 'primary target is not shown');
+            },
+          ),
         );
       },
     );
@@ -356,15 +379,17 @@ export class LungEngine3dService implements OnDestroy {
         this.lowerCylinder.directionVector = new Vector3(0, -1, 0);
         this.lowerCylinder.position = originOffset;
         this.lowerCylinder.material = this.materialLungs;
-        this.lowerCylinder.load(this.baseUrl + 'assets/No3-LungLeftLowerCylinder.obj').subscribe(
-          (object3d) => {
-            this.scene.add(object3d);
-            this.meshes.push(object3d);
-          },
-          () => {
-            this.lowerCylinder = new NotLoadedObject();
-            console.warn(LungEngine3dService.name, 'createScene', 'lower cylinder is not shown');
-          },
+        this.subscriptions.add(
+          this.lowerCylinder.load(this.baseUrl + 'assets/No3-LungLeftLowerCylinder.obj').subscribe(
+            (object3d) => {
+              this.scene.add(object3d);
+              this.meshes.push(object3d);
+            },
+            () => {
+              this.lowerCylinder = new NotLoadedObject();
+              console.warn(LungEngine3dService.name, 'createScene', 'lower cylinder is not shown');
+            },
+          ),
         );
       },
     );
@@ -377,22 +402,24 @@ export class LungEngine3dService implements OnDestroy {
         this.secondTarget.directionVector = new Vector3(0, -1, 0);
         this.secondTarget.position = originOffset;
         this.secondTarget.material = this.materialTarget;
-        this.secondTarget
-          .load(this.baseUrl + 'assets/No3-LungLeftLowerCylinderInsert.obj')
-          .subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.secondTarget = new NotLoadedObject();
-              console.warn(
-                LungEngine3dService.name,
-                'createScene',
-                'secondary target is not shown',
-              );
-            },
-          );
+        this.subscriptions.add(
+          this.secondTarget
+            .load(this.baseUrl + 'assets/No3-LungLeftLowerCylinderInsert.obj')
+            .subscribe(
+              (object3d) => {
+                this.scene.add(object3d);
+                this.meshes.push(object3d);
+              },
+              () => {
+                this.secondTarget = new NotLoadedObject();
+                console.warn(
+                  LungEngine3dService.name,
+                  'createScene',
+                  'secondary target is not shown',
+                );
+              },
+            ),
+        );
       },
     );
   }
