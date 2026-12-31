@@ -17,6 +17,9 @@ export class GatingEngine3dService implements OnDestroy {
   private light: THREE.AmbientLight
   private frameId: number = null
 
+  private readonly onResize = () => this.resize()
+  private readonly onDomContentLoaded = () => this.render()
+
   private mesh: any | undefined = undefined
 
   gatingPlatform: LoadableObject
@@ -33,8 +36,11 @@ export class GatingEngine3dService implements OnDestroy {
       cancelAnimationFrame(this.frameId)
     }
     this.frameId = null
-    this.scene.remove(this.mesh)
-    this.gatingPlatform.dispose()
+    window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded)
+    window.removeEventListener('resize', this.onResize)
+    this.scene?.remove(this.mesh)
+    this.gatingPlatform?.dispose()
+    this.renderer?.dispose()
   }
 
   createScene(canvas: ElementRef<HTMLCanvasElement>) {
@@ -108,13 +114,9 @@ export class GatingEngine3dService implements OnDestroy {
         this.render()
       }
       else {
-        window.addEventListener('DOMContentLoaded', () => {
-          this.render()
-        })
+        window.addEventListener('DOMContentLoaded', this.onDomContentLoaded)
       }
-      window.addEventListener('resize', () => {
-        this.resize()
-      })
+      window.addEventListener('resize', this.onResize)
     })
   }
 

@@ -16,7 +16,11 @@ export class LungEngine3dService implements OnDestroy {
   private renderer: THREE.WebGLRenderer
   private camera: THREE.PerspectiveCamera
   private scene: THREE.Scene
+  private controls: OrbitControls
   private frameId: number = null
+
+  private readonly onResize = () => this.resize()
+  private readonly onDomContentLoaded = () => this.render()
 
   private meshes = []
 
@@ -61,25 +65,29 @@ export class LungEngine3dService implements OnDestroy {
       cancelAnimationFrame(this.frameId)
     }
     this.frameId = null
-    this.meshes.forEach(m => this.scene.remove(m))
-    this.materialTissue.dispose()
-    this.materialTissueXray.dispose()
-    this.materialLeftLungInsertXray.dispose()
-    this.materialSkeleton.dispose()
-    this.materialSkeletonXray.dispose()
-    this.materialLungs.dispose()
-    this.materialLungsXray.dispose()
-    this.materialTarget.dispose()
-    this.materialTargetXray.dispose()
-    this.chest.dispose()
-    this.skeleton.dispose()
-    this.lungRight.dispose()
-    this.lungLeft.dispose()
-    this.lungLeftInsert.dispose()
-    this.upperCylinder.dispose()
-    this.lowerCylinder.dispose()
-    this.target.dispose()
-    this.secondTarget.dispose()
+    window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded)
+    window.removeEventListener('resize', this.onResize)
+    this.controls?.dispose()
+    this.meshes.forEach(m => this.scene?.remove(m))
+    this.materialTissue?.dispose()
+    this.materialTissueXray?.dispose()
+    this.materialLeftLungInsertXray?.dispose()
+    this.materialSkeleton?.dispose()
+    this.materialSkeletonXray?.dispose()
+    this.materialLungs?.dispose()
+    this.materialLungsXray?.dispose()
+    this.materialTarget?.dispose()
+    this.materialTargetXray?.dispose()
+    this.chest?.dispose()
+    this.skeleton?.dispose()
+    this.lungRight?.dispose()
+    this.lungLeft?.dispose()
+    this.lungLeftInsert?.dispose()
+    this.upperCylinder?.dispose()
+    this.lowerCylinder?.dispose()
+    this.target?.dispose()
+    this.secondTarget?.dispose()
+    this.renderer?.dispose()
   }
 
   createScene(canvas: ElementRef<HTMLCanvasElement>, width: number, height: number) {
@@ -108,9 +116,9 @@ export class LungEngine3dService implements OnDestroy {
     this.camera.position.set(300, 300, 500)
     this.scene.add(this.camera)
 
-    const controls = new OrbitControls(this.camera, this.renderer.domElement)
-    controls.minDistance = 0
-    controls.maxDistance = 2000
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement)
+    this.controls.minDistance = 0
+    this.controls.maxDistance = 2000
 
     //var axesHelper = new THREE.AxesHelper(600)
     //this.scene.add(axesHelper)
@@ -354,13 +362,9 @@ export class LungEngine3dService implements OnDestroy {
         this.render()
       }
       else {
-        window.addEventListener('DOMContentLoaded', () => {
-          this.render()
-        })
+        window.addEventListener('DOMContentLoaded', this.onDomContentLoaded)
       }
-      window.addEventListener('resize', () => {
-        this.resize()
-      })
+      window.addEventListener('resize', this.onResize)
     })
   }
 

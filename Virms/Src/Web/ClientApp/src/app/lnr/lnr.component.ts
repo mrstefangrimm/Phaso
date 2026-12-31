@@ -78,10 +78,11 @@ export class LnrComponent implements OnInit, OnDestroy {
     this.engine3d.setSize(w, h)
   }
 
-  onLngChanged(event) {
-    console.debug(event.value)
+  onLngChanged(event: HTMLInputElement) {
+    const value = Number(event.value)
+    console.debug(value)
 
-    const alpha = event.value / 255 * Math.PI
+    const alpha = value / 255 * Math.PI
 
     const magicNum = -49.2
     const magicAng = 0.307
@@ -102,7 +103,7 @@ export class LnrComponent implements OnInit, OnDestroy {
     this.engine3d.groupRotationSilver.setLng(lng)
     this.engine3d.groupExtensionArm.setLng(lng)
 
-    const rtnServoArm = (event.value - 127) / 80
+    const rtnServoArm = alpha - Math.PI / 2
     this.engine3d.groupServoArmGold.rotate(-rtnServoArm, new Vector3(0, 0, 1))
     this.engine3d.groupServoArmSilver.rotate(-rtnServoArm, new Vector3(0, 0, 1))
     this.engine3d.groupServoArmAnthracite.rotate(-rtnServoArm, new Vector3(0, 0, 1))
@@ -111,10 +112,11 @@ export class LnrComponent implements OnInit, OnDestroy {
     this.engine3d.groupExtensionArm.rotate(beta, new Vector3(0, 0, 1))
   }
 
-  onRtnChanged(event) {
-    console.debug(event.value)
+  onRtnChanged(event: HTMLInputElement) {
+    const value = Number(event.value)
+    console.debug(value)
 
-    const rtn = (event.value - 127) / 80
+    const rtn = (value - 127) / 80
     this.engine3d.groupRotationWhite.setRtn(rtn)
     this.engine3d.groupRotationWood.setRtn(rtn)
     this.engine3d.groupRotationBlue.setRtn(rtn)

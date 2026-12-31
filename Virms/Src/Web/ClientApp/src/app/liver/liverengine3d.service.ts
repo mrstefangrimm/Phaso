@@ -16,7 +16,11 @@ export class LiverEngine3dService implements OnDestroy {
   private renderer: THREE.WebGLRenderer
   private camera: THREE.PerspectiveCamera
   private scene: THREE.Scene
+  private controls: OrbitControls
   private frameId: number = null
+
+  private readonly onResize = () => this.resize()
+  private readonly onDomContentLoaded = () => this.render()
 
   private meshes = []
 
@@ -62,30 +66,34 @@ export class LiverEngine3dService implements OnDestroy {
       cancelAnimationFrame(this.frameId)
     }
     this.frameId = null
-    this.meshes.forEach(m => this.scene.remove(m))
-    this.materialLiver.dispose()
-    this.materialLiver2.dispose()
-    this.materialLiverXray.dispose()
-    this.materialLiverXray2.dispose()
-    this.materialSecondTarget.dispose()
-    this.materialSecondTargetXray.dispose()
-    this.materialMarker.dispose()
-    this.materialMarkerXray.dispose()
-    this.materialTissue.dispose()
-    this.materialTissueXray.dispose()
-    this.body.dispose()
-    this.bodyInsertCenter.dispose()
-    this.bodyInsertBack.dispose()
-    this.cylinderLeft.dispose()
-    this.cylinderLeftCylinder.dispose()
-    this.cylinderLeftInsertCenter.dispose()
-    this.cylinderLeftInsertBack.dispose()
-    this.cylinderLeftMarkers.dispose()
-    this.cylinderRight.dispose()
-    this.cylinderRightCylinderCenter.dispose()
-    this.cylinderRightCylinderBack.dispose()
-    this.cylinderRightInsertCenter.dispose()
-    this.cylinderRightInsertBack.dispose()
+    window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded)
+    window.removeEventListener('resize', this.onResize)
+    this.controls?.dispose()
+    this.meshes.forEach(m => this.scene?.remove(m))
+    this.materialLiver?.dispose()
+    this.materialLiver2?.dispose()
+    this.materialLiverXray?.dispose()
+    this.materialLiverXray2?.dispose()
+    this.materialSecondTarget?.dispose()
+    this.materialSecondTargetXray?.dispose()
+    this.materialMarker?.dispose()
+    this.materialMarkerXray?.dispose()
+    this.materialTissue?.dispose()
+    this.materialTissueXray?.dispose()
+    this.body?.dispose()
+    this.bodyInsertCenter?.dispose()
+    this.bodyInsertBack?.dispose()
+    this.cylinderLeft?.dispose()
+    this.cylinderLeftCylinder?.dispose()
+    this.cylinderLeftInsertCenter?.dispose()
+    this.cylinderLeftInsertBack?.dispose()
+    this.cylinderLeftMarkers?.dispose()
+    this.cylinderRight?.dispose()
+    this.cylinderRightCylinderCenter?.dispose()
+    this.cylinderRightCylinderBack?.dispose()
+    this.cylinderRightInsertCenter?.dispose()
+    this.cylinderRightInsertBack?.dispose()
+    this.renderer?.dispose()
   }
 
   createScene(canvas: ElementRef<HTMLCanvasElement>, width: number, height: number) {
@@ -114,9 +122,9 @@ export class LiverEngine3dService implements OnDestroy {
     this.camera.position.set(-100, 100, 130)
     this.scene.add(this.camera)
 
-    const controls = new OrbitControls(this.camera, this.renderer.domElement)
-    controls.minDistance = 0
-    controls.maxDistance = 2000
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement)
+    this.controls.minDistance = 0
+    this.controls.maxDistance = 2000
 
     //var axesHelper = new THREE.AxesHelper(600)
     //this.scene.add(axesHelper)
@@ -413,13 +421,9 @@ export class LiverEngine3dService implements OnDestroy {
         this.render()
       }
       else {
-        window.addEventListener('DOMContentLoaded', () => {
-          this.render()
-        })
+        window.addEventListener('DOMContentLoaded', this.onDomContentLoaded)
       }
-      window.addEventListener('resize', () => {
-        this.resize()
-      })
+      window.addEventListener('resize', this.onResize)
     })
   }
 

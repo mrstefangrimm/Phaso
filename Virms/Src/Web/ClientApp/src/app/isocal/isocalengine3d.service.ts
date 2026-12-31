@@ -19,6 +19,9 @@ export class IsocalEngine3dService implements OnDestroy {
   private frameId: number = null
   private orbit: OrbitControls
 
+  private readonly onResize = () => this.resize()
+  private readonly onDomContentLoaded = () => this.render()
+
   private meshes = []
 
   private backGround: THREE.Color
@@ -52,21 +55,25 @@ export class IsocalEngine3dService implements OnDestroy {
       cancelAnimationFrame(this.frameId)
     }
     this.frameId = null
-    this.meshes.forEach(m => this.scene.remove(m))
-    this.materialDrum.dispose()
-    this.materialDrumXray.dispose()
-    this.materialMarkers.dispose()
-    this.materialMarkersXray.dispose()
-    this.materialCouch.dispose()
-    this.materialCouchXray.dispose()
-    this.drum.dispose()
-    this.markers.dispose()
-    this.couch.dispose()
-    this.detector.dispose()
-    this.x1.dispose()
-    this.x2.dispose()
-    this.y1.dispose()
-    this.y2.dispose()
+    window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded)
+    window.removeEventListener('resize', this.onResize)
+    this.orbit?.dispose()
+    this.meshes.forEach(m => this.scene?.remove(m))
+    this.materialDrum?.dispose()
+    this.materialDrumXray?.dispose()
+    this.materialMarkers?.dispose()
+    this.materialMarkersXray?.dispose()
+    this.materialCouch?.dispose()
+    this.materialCouchXray?.dispose()
+    this.drum?.dispose()
+    this.markers?.dispose()
+    this.couch?.dispose()
+    this.detector?.dispose()
+    this.x1?.dispose()
+    this.x2?.dispose()
+    this.y1?.dispose()
+    this.y2?.dispose()
+    this.renderer?.dispose()
   }
 
   createScene(canvas: ElementRef<HTMLCanvasElement>, width: number, height: number) {
@@ -276,13 +283,9 @@ export class IsocalEngine3dService implements OnDestroy {
         this.render()
       }
       else {
-        window.addEventListener('DOMContentLoaded', () => {
-          this.render()
-        })
+        window.addEventListener('DOMContentLoaded', this.onDomContentLoaded)
       }
-      window.addEventListener('resize', () => {
-        this.resize()
-      })
+      window.addEventListener('resize', this.onResize)
     })
   }
 

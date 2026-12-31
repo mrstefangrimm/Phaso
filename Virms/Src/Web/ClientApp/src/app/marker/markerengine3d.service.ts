@@ -16,7 +16,11 @@ export class MarkerEngine3dService implements OnDestroy {
   private renderer: THREE.WebGLRenderer
   private camera: THREE.PerspectiveCamera
   private scene: THREE.Scene
+  private controls: OrbitControls
   private frameId: number = null
+
+  private readonly onResize = () => this.resize()
+  private readonly onDomContentLoaded = () => this.render()
 
   private meshes = []
 
@@ -57,22 +61,26 @@ export class MarkerEngine3dService implements OnDestroy {
       cancelAnimationFrame(this.frameId)
     }
     this.frameId = null
-    this.meshes.forEach(m => this.scene.remove(m))
-    this.materialTissue.dispose()
-    this.materialTissueBodyXray.dispose()
-    this.materialTissueCylinderXray.dispose()
-    this.materialMarker.dispose()
-    this.materialMarkerXray.dispose()
-    this.materialGraphite.dispose()
-    this.materialGraphiteXray.dispose()
-    this.cylinderLeftUpper.dispose()
-    this.markerLeftUpper.dispose()
-    this.cylinderLeftLower.dispose()
-    this.markerLeftLower.dispose()
-    this.cylinderRightUpper.dispose()
-    this.markerRightUpper.dispose()
-    this.cylinderRightLower.dispose()
-    this.markerRightLower.dispose()
+    window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded)
+    window.removeEventListener('resize', this.onResize)
+    this.controls?.dispose()
+    this.meshes.forEach(m => this.scene?.remove(m))
+    this.materialTissue?.dispose()
+    this.materialTissueBodyXray?.dispose()
+    this.materialTissueCylinderXray?.dispose()
+    this.materialMarker?.dispose()
+    this.materialMarkerXray?.dispose()
+    this.materialGraphite?.dispose()
+    this.materialGraphiteXray?.dispose()
+    this.cylinderLeftUpper?.dispose()
+    this.markerLeftUpper?.dispose()
+    this.cylinderLeftLower?.dispose()
+    this.markerLeftLower?.dispose()
+    this.cylinderRightUpper?.dispose()
+    this.markerRightUpper?.dispose()
+    this.cylinderRightLower?.dispose()
+    this.markerRightLower?.dispose()
+    this.renderer?.dispose()
   }
 
   createScene(canvas: ElementRef<HTMLCanvasElement>, width: number, height: number) {
@@ -101,9 +109,9 @@ export class MarkerEngine3dService implements OnDestroy {
     this.camera.position.set(300, 300, -300)
     this.scene.add(this.camera)
 
-    const controls = new OrbitControls(this.camera, this.renderer.domElement)
-    controls.minDistance = 0
-    controls.maxDistance = 2000
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement)
+    this.controls.minDistance = 0
+    this.controls.maxDistance = 2000
 
     //var axesHelper = new THREE.AxesHelper(50)
     //this.scene.add(axesHelper)
@@ -302,13 +310,9 @@ export class MarkerEngine3dService implements OnDestroy {
         this.render()
       }
       else {
-        window.addEventListener('DOMContentLoaded', () => {
-          this.render()
-        })
+        window.addEventListener('DOMContentLoaded', this.onDomContentLoaded)
       }
-      window.addEventListener('resize', () => {
-        this.resize()
-      })
+      window.addEventListener('resize', this.onResize)
     })
   }
 
