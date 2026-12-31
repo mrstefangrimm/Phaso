@@ -38,6 +38,8 @@ const providers = [
 
 if (environment.production) {
   enableProdMode();
+  console.debug = () => {};
+  console.info = () => {};
 }
 
 bootstrapApplication(AppComponent, {
