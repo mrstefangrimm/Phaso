@@ -5,12 +5,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { BASE_URL, PROD_MODE } from '../tokens';
 
 @Injectable({ providedIn: 'root' })
 export class TocService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = inject<string>('BASE_URL' as any);
-  private readonly isProduction = inject<boolean>('PROD_MODE' as any);
+  private readonly baseUrl = inject(BASE_URL);
+  private readonly isProduction = inject(PROD_MODE);
 
   getTableOfContent(): Observable<TocResponse> {
     if (this.isProduction) {

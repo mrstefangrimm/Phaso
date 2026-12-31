@@ -9,8 +9,7 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 describe('IsocalComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [IsocalComponent],
-      imports: [MatSidenavModule],
+      imports: [MatSidenavModule, IsocalComponent],
       providers: [
         provideZonelessChangeDetection(),
         IsocalService,

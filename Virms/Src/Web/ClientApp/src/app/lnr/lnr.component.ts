@@ -7,6 +7,11 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Vector3 } from 'three';
 import { LnrService } from './lnr.service';
 import { LnrEngine3dService } from './lnrengine3d.service';
+import { MatSidenavContainer, MatSidenav, MatSidenavContent } from '@angular/material/sidenav';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatSlider, MatSliderThumb } from '@angular/material/slider';
+import { MatCheckbox } from '@angular/material/checkbox';
 
 @Component({
   selector: 'app-lnr',
@@ -16,7 +21,17 @@ import { LnrEngine3dService } from './lnrengine3d.service';
     '(window:resize)': 'onResize($event)',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
+  imports: [
+    MatSidenavContainer,
+    MatSidenav,
+    MatButton,
+    MatIconButton,
+    MatIcon,
+    MatSlider,
+    MatSliderThumb,
+    MatSidenavContent,
+    MatCheckbox,
+  ],
 })
 export class LnrComponent implements OnInit, OnDestroy {
   context = inject(LnrService);

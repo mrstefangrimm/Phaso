@@ -7,11 +7,12 @@ import { Vector3 } from 'three';
 import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { LoadableObject, LoadedObject, NotLoadedObject } from './loadedobject.model';
+import { BASE_URL } from '../tokens';
 
 @Injectable({ providedIn: 'root' })
 export class GatingEngine3dService implements OnDestroy {
   private ngZone = inject(NgZone);
-  private readonly baseUrl = inject<string>('BASE_URL' as any);
+  private readonly baseUrl = inject(BASE_URL);
 
   private canvas: HTMLCanvasElement;
   private renderer: THREE.WebGLRenderer;
@@ -23,7 +24,7 @@ export class GatingEngine3dService implements OnDestroy {
   private readonly onResize = () => this.resize();
   private readonly onDomContentLoaded = () => this.render();
 
-  private mesh: any | undefined = undefined;
+  private mesh: THREE.Object3D | undefined = undefined;
   private subscriptions = new Subscription();
 
   gatingPlatform: LoadableObject;
@@ -42,7 +43,9 @@ export class GatingEngine3dService implements OnDestroy {
     this.subscriptions = new Subscription();
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
     window.removeEventListener('resize', this.onResize);
-    this.scene?.remove(this.mesh);
+    if (this.mesh) {
+      this.scene?.remove(this.mesh);
+    }
     this.gatingPlatform?.dispose();
     this.renderer?.dispose();
   }

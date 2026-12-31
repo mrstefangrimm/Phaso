@@ -5,17 +5,17 @@ import { LungService } from './lung.service';
 import { LungEngine3dService } from './lungengine3d.service';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MatSidenavModule } from '@angular/material/sidenav';
+import { BASE_URL, PROD_MODE } from '../shared/tokens';
 import { GatingEngine3dService } from '../shared/ui/gatingengine3d.service';
 
 describe('LungComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [LungComponent],
-      imports: [MatSidenavModule],
+      imports: [MatSidenavModule, LungComponent],
       providers: [
         provideZonelessChangeDetection(),
-        { provide: 'BASE_URL', useValue: '/api' },
-        { provide: 'PROD_MODE', useValue: '/api' },
+        { provide: BASE_URL, useValue: '/api' },
+        { provide: PROD_MODE, useValue: false },
         LungService,
         {
           provide: LungEngine3dService,

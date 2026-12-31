@@ -9,8 +9,7 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 describe('LnrComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [LnrComponent],
-      imports: [MatSidenavModule],
+      imports: [MatSidenavModule, LnrComponent],
       providers: [
         provideZonelessChangeDetection(),
         LnrService,

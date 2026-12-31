@@ -7,11 +7,12 @@ import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Subscription } from 'rxjs';
 import { LoadableObject, LoadedObject, NotLoadedObject } from '../shared/ui/loadedobject.model';
+import { BASE_URL } from '../shared/tokens';
 
 @Injectable({ providedIn: 'root' })
 export class LnrEngine3dService implements OnDestroy {
   private ngZone = inject(NgZone);
-  private readonly baseUrl = inject<string>('BASE_URL' as any);
+  private readonly baseUrl = inject(BASE_URL);
 
   private canvas: HTMLCanvasElement;
   private renderer: THREE.WebGLRenderer;

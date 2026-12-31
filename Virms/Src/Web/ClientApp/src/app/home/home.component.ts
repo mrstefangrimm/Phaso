@@ -4,13 +4,30 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '../../environments/environment';
+import { MatSidenavContainer, MatSidenav, MatSidenavContent } from '@angular/material/sidenav';
+import { MatButton } from '@angular/material/button';
+import { MarkerComponent } from '../marker/marker.component';
+import { LiverComponent } from '../liver/liver.component';
+import { LungComponent } from '../lung/lung.component';
+import { IsocalComponent } from '../isocal/isocal.component';
+import { LnrComponent } from '../lnr/lnr.component';
 
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
+  imports: [
+    MatSidenavContainer,
+    MatSidenav,
+    MatButton,
+    MatSidenavContent,
+    MarkerComponent,
+    LiverComponent,
+    LungComponent,
+    IsocalComponent,
+    LnrComponent,
+  ],
 })
 export class HomeComponent implements OnInit {
   private router = inject(Router);

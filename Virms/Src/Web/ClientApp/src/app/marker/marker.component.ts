@@ -21,6 +21,13 @@ import {
 import { MarkerService } from './marker.service';
 import { MarkerEngine3dService } from './markerengine3d.service';
 import { MotionsystemComponentBaseModel } from '../shared/ui/motionsystemcomponentbase.model';
+import { MatSidenavContainer, MatSidenav, MatSidenavContent } from '@angular/material/sidenav';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatSlider, MatSliderThumb } from '@angular/material/slider';
+import { MatFormField, MatLabel } from '@angular/material/input';
+import { MatSelect, MatOption } from '@angular/material/select';
+import { MatCheckbox } from '@angular/material/checkbox';
 
 @Component({
   selector: 'app-marker',
@@ -30,7 +37,21 @@ import { MotionsystemComponentBaseModel } from '../shared/ui/motionsystemcompone
     '(window:resize)': 'onResize($event)',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
+  imports: [
+    MatSidenavContainer,
+    MatSidenav,
+    MatButton,
+    MatIconButton,
+    MatIcon,
+    MatSlider,
+    MatSliderThumb,
+    MatFormField,
+    MatLabel,
+    MatSelect,
+    MatOption,
+    MatSidenavContent,
+    MatCheckbox,
+  ],
 })
 export class MarkerComponent extends MotionsystemComponentBaseModel implements OnInit, OnDestroy {
   context = inject(MarkerService);

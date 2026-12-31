@@ -5,17 +5,17 @@ import { LiverService } from './liver.service';
 import { LiverEngine3dService } from './liverengine3d.service';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MatSidenavModule } from '@angular/material/sidenav';
+import { BASE_URL, PROD_MODE } from '../shared/tokens';
 import { GatingEngine3dService } from '../shared/ui/gatingengine3d.service';
 
 describe('LiverComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [LiverComponent],
-      imports: [MatSidenavModule],
+      imports: [MatSidenavModule, LiverComponent],
       providers: [
         provideZonelessChangeDetection(),
-        { provide: 'BASE_URL', useValue: '/api' },
-        { provide: 'PROD_MODE', useValue: '/api' },
+        { provide: BASE_URL, useValue: '/api' },
+        { provide: PROD_MODE, useValue: false },
         LiverService,
         {
           provide: LiverEngine3dService,

@@ -89,7 +89,7 @@ export class MotionSystemsService {
     }
   }
 
-  patch(motionSystemId: number, data: MotionSystemData): Observable<any> {
+  patch(motionSystemId: number, data: MotionSystemData): Observable<unknown> {
     const doWork = () => {
       data.clientId = this.clientId;
       data.timestamp = new Date();
@@ -108,11 +108,11 @@ export class MotionSystemsService {
     motionSystemId: number,
     patternId: number,
     data: MotionPatternData,
-  ): Observable<any> {
+  ): Observable<unknown> {
     const doWork = () => {
       const request = this.apiBaseUrl + '/' + motionSystemId + '/motionpatterns/' + patternId;
       console.info(request, data);
-      return this.http.patch<any>(request, data);
+      return this.http.patch<unknown>(request, data);
     };
     if (this.apiBaseUrl) {
       return doWork();
@@ -121,7 +121,7 @@ export class MotionSystemsService {
     }
   }
 
-  private getApiBaseUrlFromToc(): Observable<any> {
+  private getApiBaseUrlFromToc(): Observable<boolean> {
     return new Observable<boolean>((subscriber) => {
       this.tocService.getTableOfContent().subscribe(
         (result) => {
