@@ -34,9 +34,7 @@ export class LiverEngine3dService implements OnDestroy {
   private backGround: THREE.Color | null = null;
   private backGroundXray: THREE.Color | null = null;
   private materialLiver: THREE.Material;
-  private materialLiver2: THREE.Material;
   private materialLiverXray: THREE.Material;
-  private materialLiverXray2: THREE.Material;
   private materialSecondTarget: THREE.Material;
   private materialSecondTargetXray: THREE.Material;
   private materialMarker: THREE.Material;
@@ -121,68 +119,66 @@ export class LiverEngine3dService implements OnDestroy {
     //var axesHelper = new THREE.AxesHelper(600)
     //this.scene.add(axesHelper)
 
-    const hemiLight = new THREE.HemisphereLight();
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x8d6e53, 0.9);
     this.scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfff6ea, 1.4);
+    dirLight.position.set(200, 300, -250);
+    this.scene.add(dirLight);
 
     this.backGround = null;
     this.backGroundXray = new THREE.Color(0x000000);
     this.materialLiver = new THREE.MeshBasicMaterial({
       color: 0xee0000,
-      opacity: 0.1,
+      opacity: 0.25,
       transparent: true,
     });
     this.materialLiverXray = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      opacity: 0.4,
+      color: 0xb0b0b0,
+      opacity: 0.3,
       transparent: true,
-    });
-    this.materialLiver2 = new THREE.MeshBasicMaterial({
-      color: 0xdd0000,
-      opacity: 0.1,
-      transparent: true,
-    });
-    this.materialLiverXray2 = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      opacity: 0.1,
-      transparent: true,
+      depthWrite: false,
     });
     this.materialSecondTarget = new THREE.MeshBasicMaterial({
       color: 0x0000ee,
-      opacity: 0.2,
+      opacity: 0.35,
       transparent: true,
     });
     this.materialSecondTargetXray = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      opacity: 0.6,
+      color: 0xe0e0e0,
+      opacity: 0.5,
       transparent: true,
+      depthWrite: false,
     });
-    this.materialMarker = new THREE.MeshBasicMaterial({ color: 0xffff00, transparent: false });
-    this.materialMarkerXray = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: false });
+    this.materialMarker = new THREE.MeshStandardMaterial({
+      color: 0xffd740,
+      metalness: 0.55,
+      roughness: 0.25,
+      emissive: 0x7a5400,
+      transparent: false,
+    });
+    this.materialMarkerXray = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: false,
+    });
     this.materialTissue = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
       metalness: 0,
-      roughness: 0,
-      alphaTest: 0.5,
+      roughness: 0.9,
+      specularIntensity: 0,
       depthWrite: false,
-      transmission: 0.8,
-      opacity: 1,
+      opacity: 0.22,
       transparent: true,
     });
-    this.materialTissueXray = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
-      metalness: 0,
-      roughness: 0,
-      alphaTest: 0.5,
-      depthWrite: false,
-      transmission: 0.4,
-      opacity: 1,
+    this.materialTissueXray = new THREE.MeshBasicMaterial({
+      color: 0x707070,
+      opacity: 0.16,
       transparent: true,
+      depthWrite: false,
     });
     this.materials = [
       this.materialLiver,
-      this.materialLiver2,
       this.materialLiverXray,
-      this.materialLiverXray2,
       this.materialSecondTarget,
       this.materialSecondTargetXray,
       this.materialMarker,
@@ -241,8 +237,8 @@ export class LiverEngine3dService implements OnDestroy {
         current: this.cylinderLeftCylinder,
         origin: zeroOrigin,
         position: originOffset,
-        material: this.materialLiver2,
-        xrayMaterial: this.materialLiverXray2,
+        material: this.materialLiver,
+        xrayMaterial: this.materialLiverXray,
         assetUrl: this.baseUrl + 'assets/No2-CylinderLeftCylinder.obj',
         label: 'cylinderLeftCylinder',
         assign: (obj) => (this.cylinderLeftCylinder = obj),

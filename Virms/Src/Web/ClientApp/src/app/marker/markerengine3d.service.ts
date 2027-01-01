@@ -134,17 +134,28 @@ export class MarkerEngine3dService implements OnDestroy {
 
     this.backGround = null;
     this.backGroundXray = new THREE.Color(0x000000);
-    this.materialMarker = new THREE.MeshBasicMaterial({ color: 0xffff00, transparent: false });
-    this.materialMarkerXray = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: false });
-    this.materialGraphite = new THREE.MeshBasicMaterial({
-      color: 0xaaaaaa,
-      opacity: 0.6,
+    this.materialMarker = new THREE.MeshStandardMaterial({
+      color: 0xffd740,
+      metalness: 0.55,
+      roughness: 0.25,
+      emissive: 0x7a5400,
+      transparent: false,
+    });
+    this.materialMarkerXray = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: false,
+    });
+    this.materialGraphite = new THREE.MeshStandardMaterial({
+      color: 0x3b3d42,
+      metalness: 0.45,
+      roughness: 0.42,
       transparent: false,
     });
     this.materialGraphiteXray = new THREE.MeshBasicMaterial({
-      color: 0x999999,
-      opacity: 0.6,
-      transparent: false,
+      color: 0xb0b0b0,
+      opacity: 0.82,
+      transparent: true,
+      depthWrite: false,
     });
 
     this.woodTexture = this.createWoodTexture();
@@ -154,29 +165,25 @@ export class MarkerEngine3dService implements OnDestroy {
       bumpMap: this.woodTexture,
       bumpScale: 0.35,
       metalness: 0,
-      roughness: 0.72,
-      clearcoat: 0.08,
-      clearcoatRoughness: 0.65,
+      roughness: 0.92,
+      specularIntensity: 0,
       depthWrite: false,
-      opacity: 0.72,
+      opacity: 0.45,
       transparent: true,
     });
 
     this.materialTissueBodyXray = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      opacity: 0.8,
+      color: 0x787878,
+      opacity: 0.55,
       transparent: true,
+      depthWrite: false,
     });
 
-    this.materialTissueCylinderXray = new THREE.MeshPhysicalMaterial({
-      color: 0x555555,
-      metalness: 0,
-      roughness: 0,
-      alphaTest: 0.5,
-      depthWrite: false,
-      transmission: 0.7,
-      opacity: 0.7,
+    this.materialTissueCylinderXray = new THREE.MeshBasicMaterial({
+      color: 0x484848,
+      opacity: 0.35,
       transparent: true,
+      depthWrite: false,
     });
 
     this.body = new ThreeObject();

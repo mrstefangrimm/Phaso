@@ -131,70 +131,58 @@ export class LungEngine3dService implements OnDestroy {
       opacity: 0.6,
       transparent: true,
     });
-    this.materialSkeletonXray = new THREE.MeshPhysicalMaterial({
-      color: 0xfdfdfd,
-      metalness: 0,
-      roughness: 0,
-      alphaTest: 0.5,
+    this.materialSkeletonXray = new THREE.MeshBasicMaterial({
+      color: 0xf5f5f5,
+      opacity: 0.78,
+      transparent: true,
       depthWrite: false,
-      transmission: 0,
-      opacity: 0.6,
-      transparent: false,
     });
     this.materialTarget = new THREE.MeshBasicMaterial({
       color: 0xff0000,
-      opacity: 0.2,
+      opacity: 0.35,
       transparent: true,
     });
     this.materialTargetXray = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      opacity: 0.4,
+      color: 0xe0e0e0,
+      opacity: 0.5,
       transparent: true,
+      depthWrite: false,
     });
     this.materialTissue = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
       metalness: 0,
-      roughness: 0,
-      alphaTest: 0.5,
+      roughness: 0.9,
+      specularIntensity: 0,
       depthWrite: false,
-      transmission: 0.7,
-      opacity: 1,
+      opacity: 0.35,
       transparent: true,
     });
-    this.materialTissueXray = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
-      metalness: 0,
-      roughness: 0,
-      alphaTest: 0.5,
-      depthWrite: false,
-      transmission: 0.1,
-      opacity: 0.6,
+    this.materialTissueXray = new THREE.MeshBasicMaterial({
+      color: 0xe0e0e0,
+      opacity: 0.5,
       transparent: true,
+      depthWrite: false,
     });
     this.materialLeftLungInsertXray = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      opacity: 0.4,
+      color: 0xe0e0e0,
+      opacity: 0.5,
       transparent: true,
+      depthWrite: false,
     });
     this.materialLungs = new THREE.MeshPhysicalMaterial({
       color: 0x0000ff,
       metalness: 0,
-      roughness: 0,
-      alphaTest: 0.5,
+      roughness: 0.9,
+      specularIntensity: 0,
       depthWrite: false,
-      transmission: 0.6,
-      opacity: 1,
+      opacity: 0.1,
       transparent: true,
     });
-    this.materialLungsXray = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
-      metalness: 0,
-      roughness: 0,
-      alphaTest: 0.5,
-      depthWrite: false,
-      transmission: 0,
-      opacity: 0.4,
+    this.materialLungsXray = new THREE.MeshBasicMaterial({
+      color: 0x404040,
+      opacity: 0.08,
       transparent: true,
+      depthWrite: false,
     });
     this.materials = [
       this.materialTissue,
