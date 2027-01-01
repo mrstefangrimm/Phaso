@@ -42,9 +42,6 @@ export class IsocalComponent implements OnInit, OnDestroy {
     viewChild.required<ElementRef<HTMLCanvasElement>>('rendererCanvas');
   private readonly sidenavContainer = viewChild(MatSidenavContainer);
 
-  rendererWidth: number;
-  rendererHeight: number;
-
   private shownAsXray = false;
 
   constructor() {
@@ -61,8 +58,6 @@ export class IsocalComponent implements OnInit, OnDestroy {
     const sideNavSpace = this.context.sideNavOpen ? 220 : 150;
     const w = Math.max(250, window.innerWidth - sideNavSpace);
     const h = Math.max(250, window.innerHeight - 100);
-    this.rendererWidth = w;
-    this.rendererHeight = h;
 
     this.engine3d.createScene(this.rendererCanvas(), w, h);
     this.engine3d.animate();
@@ -81,8 +76,6 @@ export class IsocalComponent implements OnInit, OnDestroy {
     const sideNavSpace = this.context.sideNavOpen ? 220 : 150;
     const w = Math.max(250, window.innerWidth - sideNavSpace);
     const h = Math.max(250, window.innerHeight - 100);
-    this.rendererWidth = w;
-    this.rendererHeight = h;
 
     this.engine3d.setSize(w, h);
   }
@@ -95,8 +88,6 @@ export class IsocalComponent implements OnInit, OnDestroy {
     const sideNavSpace = this.context.sideNavOpen ? 220 : 150;
     const w = Math.max(250, window.innerWidth - sideNavSpace);
     const h = Math.max(250, window.innerHeight - 100);
-    this.rendererWidth = w;
-    this.rendererHeight = h;
 
     this.engine3d.setSize(w, h);
   }

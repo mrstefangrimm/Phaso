@@ -200,13 +200,7 @@ Licensed under the GPL. See LICENSE file in the project root for full license in
       <mat-sidenav-content>
         <div class="stack-horz">
           <div class="content">
-            <canvas
-              #rendererCanvas
-              id="renderCanvas"
-              [width]="rendererWidth"
-              [height]="rendererHeight"
-            >
-            </canvas>
+            <canvas #rendererCanvas id="renderCanvas"> </canvas>
           </div>
           <div class="content">
             @if (synced === true) {

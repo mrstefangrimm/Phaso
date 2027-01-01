@@ -63,9 +63,6 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
   private readonly rendererCanvas =
     viewChild.required<ElementRef<HTMLCanvasElement>>('rendererCanvas');
 
-  rendererWidth: number;
-  rendererHeight: number;
-
   private readonly gatingRendererCanvas =
     viewChild.required<ElementRef<HTMLCanvasElement>>('gatingRendererCanvas');
   private readonly sidenavContainer = viewChild(MatSidenavContainer);
@@ -100,8 +97,6 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
     console.debug(MarkerComponent.name, window.innerWidth, window.innerHeight);
     const sideNavSpace = this.context.sideNavOpen ? 390 : 140;
     const dim = Math.max(250, Math.min(window.innerWidth - sideNavSpace, window.innerHeight - 100));
-    this.rendererWidth = dim;
-    this.rendererHeight = dim;
 
     this.engine3d.createScene(this.rendererCanvas(), dim, dim);
     this.engine3d.animate();
@@ -131,8 +126,6 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
 
     const sideNavSpace = this.context.sideNavOpen ? 390 : 140;
     const dim = Math.max(250, Math.min(win.innerWidth - sideNavSpace, win.innerHeight - 100));
-    this.rendererWidth = dim;
-    this.rendererHeight = dim;
 
     this.engine3d.setSize(dim, dim);
   }
@@ -144,8 +137,6 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
 
     const sideNavSpace = this.context.sideNavOpen ? 390 : 140;
     const dim = Math.max(250, Math.min(window.innerWidth - sideNavSpace, window.innerHeight - 100));
-    this.rendererWidth = dim;
-    this.rendererHeight = dim;
 
     this.engine3d.setSize(dim, dim);
   }
