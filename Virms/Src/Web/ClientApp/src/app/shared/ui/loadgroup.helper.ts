@@ -3,7 +3,6 @@
 //
 import * as THREE from 'three';
 import { Vector3 } from 'three';
-import { Subscription } from 'rxjs';
 import { LoadableObject, LoadedObject, NotLoadedObject } from 'threeobject';
 
 export interface GroupEntry {
@@ -25,56 +24,51 @@ export interface GroupLoadConfig {
 }
 
 /** Reuses an already-loaded group or loads it from `assetUrl` and registers it for disposal/xray toggling. */
-export function loadOrReuseGroup(
+export async function loadOrReuseGroup(
   scene: THREE.Scene,
   meshes: THREE.Object3D[],
   groups: GroupEntry[],
-  subscriptions: Subscription,
+  isDestroyed: () => boolean,
   serviceName: string,
   config: GroupLoadConfig,
   onLoaded?: () => void,
-): void {
-  LoadedObject.tryAdd(config.current).subscribe({
-    next: (existing) => {
-      scene.add(existing);
-      if (config.current) {
-        groups.push({
-          object: config.current,
-          material: config.material,
-          xrayMaterial: config.xrayMaterial,
-        });
+): Promise<void> {
+  try {
+    const existing = await LoadedObject.tryAdd(config.current);
+    if (isDestroyed()) {
+      return;
+    }
+    scene.add(existing);
+    if (config.current) {
+      groups.push({
+        object: config.current,
+        material: config.material,
+        xrayMaterial: config.xrayMaterial,
+      });
+    }
+    onLoaded?.();
+  } catch {
+    const model = LoadedObject.createFromSketchup(config.origin, config.position, config.material);
+    config.assign(model);
+    try {
+      const object3d = await (config.visible === false
+        ? model.loadInvisible(config.assetUrl)
+        : model.load(config.assetUrl));
+      if (isDestroyed()) {
+        model.dispose();
+        return;
       }
+      scene.add(object3d);
+      meshes.push(object3d);
+      groups.push({
+        object: model,
+        material: config.material,
+        xrayMaterial: config.xrayMaterial,
+      });
       onLoaded?.();
-    },
-    error: () => {
-      const model = LoadedObject.createFromSketchup(
-        config.origin,
-        config.position,
-        config.material,
-      );
-      config.assign(model);
-      const load$ =
-        config.visible === false
-          ? model.loadInvisible(config.assetUrl)
-          : model.load(config.assetUrl);
-      subscriptions.add(
-        load$.subscribe({
-          next: (object3d) => {
-            scene.add(object3d);
-            meshes.push(object3d);
-            groups.push({
-              object: model,
-              material: config.material,
-              xrayMaterial: config.xrayMaterial,
-            });
-            onLoaded?.();
-          },
-          error: () => {
-            config.assign(new NotLoadedObject());
-            console.warn(serviceName, 'createScene', `${config.label} is not shown`);
-          },
-        }),
-      );
-    },
-  });
+    } catch {
+      config.assign(new NotLoadedObject());
+      console.warn(serviceName, 'createScene', `${config.label} is not shown`);
+    }
+  }
 }

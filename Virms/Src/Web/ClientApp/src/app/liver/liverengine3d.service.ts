@@ -6,7 +6,6 @@ import * as THREE from 'three';
 import { Vector3 } from 'three';
 import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Subscription } from 'rxjs';
 import { LoadableObject } from 'threeobject';
 import { BASE_URL } from '../shared/tokens';
 import { GroupEntry, GroupLoadConfig, loadOrReuseGroup } from '../shared/ui/loadgroup.helper';
@@ -30,7 +29,7 @@ export class LiverEngine3dService implements OnDestroy {
   private meshes: THREE.Object3D[] = [];
   private groups: GroupEntry[] = [];
   private materials: THREE.Material[] = [];
-  private subscriptions = new Subscription();
+  private destroyed = false;
 
   private backGround: THREE.Color | null = null;
   private backGroundXray: THREE.Color | null = null;
@@ -68,13 +67,12 @@ export class LiverEngine3dService implements OnDestroy {
 
   ngOnDestroy() {
     console.info(LiverEngine3dService.name, 'ngOnDestroy');
+    this.destroyed = true;
     if (this.frameId != null) {
       cancelAnimationFrame(this.frameId);
     }
     this.frameId = null;
     this.renderScheduled = false;
-    this.subscriptions.unsubscribe();
-    this.subscriptions = new Subscription();
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
     this.controls?.removeEventListener('change', this.onControlsChange);
     this.controls?.dispose();
@@ -89,6 +87,7 @@ export class LiverEngine3dService implements OnDestroy {
 
   createScene(canvas: ElementRef<HTMLCanvasElement>, width: number, height: number) {
     console.info(LiverEngine3dService.name, 'createScene');
+    this.destroyed = false;
 
     // The first step is to get the reference of the canvas element from our HTML document
     this.canvas = canvas.nativeElement;
@@ -331,11 +330,11 @@ export class LiverEngine3dService implements OnDestroy {
     ];
 
     for (const cfg of groupConfigs) {
-      loadOrReuseGroup(
+      void loadOrReuseGroup(
         this.scene,
         this.meshes,
         this.groups,
-        this.subscriptions,
+        () => this.destroyed,
         LiverEngine3dService.name,
         cfg,
         () => this.requestRender(),

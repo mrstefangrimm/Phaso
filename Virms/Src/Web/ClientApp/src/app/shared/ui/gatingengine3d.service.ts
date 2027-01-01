@@ -5,7 +5,6 @@
 import * as THREE from 'three';
 import { Vector3 } from 'three';
 import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
-import { Subscription } from 'rxjs';
 import { LoadableObject, LoadedObject, NotLoadedObject } from 'threeobject';
 import { BASE_URL } from '../tokens';
 
@@ -26,7 +25,7 @@ export class GatingEngine3dService implements OnDestroy {
   private readonly onDomContentLoaded = () => this.requestRender();
 
   private mesh: THREE.Object3D | undefined = undefined;
-  private subscriptions = new Subscription();
+  private destroyed = false;
 
   gatingPlatform: LoadableObject;
 
@@ -36,13 +35,12 @@ export class GatingEngine3dService implements OnDestroy {
 
   ngOnDestroy() {
     console.info(GatingEngine3dService.name, 'ngOnDestroy');
+    this.destroyed = true;
     if (this.frameId != null) {
       cancelAnimationFrame(this.frameId);
     }
     this.frameId = null;
     this.renderScheduled = false;
-    this.subscriptions.unsubscribe();
-    this.subscriptions = new Subscription();
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
     window.removeEventListener('resize', this.onResize);
     if (this.mesh) {
@@ -54,6 +52,7 @@ export class GatingEngine3dService implements OnDestroy {
 
   createScene(canvas: ElementRef<HTMLCanvasElement>) {
     console.info(GatingEngine3dService.name, 'createScene');
+    this.destroyed = false;
 
     // The first step is to get the reference of the canvas element from our HTML document
     this.canvas = canvas.nativeElement;
@@ -96,33 +95,43 @@ export class GatingEngine3dService implements OnDestroy {
 
     const worldOffset = new Vector3(0, 0, 0);
 
-    LoadedObject.tryAdd(this.gatingPlatform).subscribe(
-      (existing) => {
-        this.scene.add(existing);
-        this.requestRender();
-      },
-      () => {
-        this.gatingPlatform = new LoadedObject();
-        this.gatingPlatform.origin = new Vector3(0, 0, 0);
-        this.gatingPlatform.directionVector = new Vector3(0, -1, 0);
-        this.gatingPlatform.position = worldOffset;
-        this.gatingPlatform.material = materialGatingPanel;
-        this.subscriptions.add(
-          this.gatingPlatform.load(this.baseUrl + 'assets/Cmn-GatingPlatform.obj').subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.mesh = object3d;
-              this.requestRender();
-            },
-            () => {
-              this.gatingPlatform = new NotLoadedObject();
-              // prettier-ignore
-              console.warn(GatingEngine3dService.name, 'createScene', 'gatingPlatform is not shown');
-            },
-          ),
+    void this.loadGatingPlatform(worldOffset, materialGatingPanel);
+  }
+
+  private async loadGatingPlatform(
+    worldOffset: Vector3,
+    materialGatingPanel: THREE.Material,
+  ): Promise<void> {
+    try {
+      const existing = await LoadedObject.tryAdd(this.gatingPlatform);
+      if (this.destroyed) {
+        return;
+      }
+      this.scene.add(existing);
+      this.requestRender();
+    } catch {
+      this.gatingPlatform = new LoadedObject();
+      this.gatingPlatform.origin = new Vector3(0, 0, 0);
+      this.gatingPlatform.directionVector = new Vector3(0, -1, 0);
+      this.gatingPlatform.position = worldOffset;
+      this.gatingPlatform.material = materialGatingPanel;
+      try {
+        const object3d = await this.gatingPlatform.load(
+          this.baseUrl + 'assets/Cmn-GatingPlatform.obj',
         );
-      },
-    );
+        if (this.destroyed) {
+          this.gatingPlatform.dispose();
+          return;
+        }
+        this.scene.add(object3d);
+        this.mesh = object3d;
+        this.requestRender();
+      } catch {
+        this.gatingPlatform = new NotLoadedObject();
+        // prettier-ignore
+        console.warn(GatingEngine3dService.name, 'createScene', 'gatingPlatform is not shown');
+      }
+    }
   }
 
   animate() {

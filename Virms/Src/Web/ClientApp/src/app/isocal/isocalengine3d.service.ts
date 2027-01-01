@@ -5,7 +5,6 @@ import * as THREE from 'three';
 import { Vector3 } from 'three';
 import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Subscription } from 'rxjs';
 import { LoadableObject, LoadedObject, NotLoadedObject, ThreeObject } from 'threeobject';
 import { BASE_URL } from '../shared/tokens';
 
@@ -26,7 +25,7 @@ export class IsocalEngine3dService implements OnDestroy {
   private readonly onControlsChange = () => this.requestRender();
 
   private meshes: THREE.Object3D[] = [];
-  private subscriptions = new Subscription();
+  private destroyed = false;
 
   private backGround: THREE.Color | null = null;
   private backGroundXray: THREE.Color | null = null;
@@ -53,13 +52,12 @@ export class IsocalEngine3dService implements OnDestroy {
 
   ngOnDestroy() {
     console.info(IsocalEngine3dService.name, 'ngOnDestroy');
+    this.destroyed = true;
     if (this.frameId != null) {
       cancelAnimationFrame(this.frameId);
     }
     this.frameId = null;
     this.renderScheduled = false;
-    this.subscriptions.unsubscribe();
-    this.subscriptions = new Subscription();
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
     this.orbit?.removeEventListener('change', this.onControlsChange);
     this.orbit?.dispose();
@@ -84,6 +82,7 @@ export class IsocalEngine3dService implements OnDestroy {
 
   createScene(canvas: ElementRef<HTMLCanvasElement>, width: number, height: number) {
     console.info(IsocalEngine3dService.name, 'createScene');
+    this.destroyed = false;
 
     // The first step is to get the reference of the canvas element from our HTML document
     this.canvas = canvas.nativeElement;
@@ -178,132 +177,108 @@ export class IsocalEngine3dService implements OnDestroy {
     this.detector.position = new Vector3(0, -600, 0);
     this.detector.geometry = new THREE.BoxGeometry(430, 100, 430);
     this.detector.material = materialDetector;
-    this.subscriptions.add(
-      this.detector.build().subscribe((object3d) => {
-        this.scene.add(object3d);
-        this.requestRender();
-        this.meshes.push(object3d);
-      }),
-    );
+    void this.buildThreeObject(this.detector);
 
     this.x1 = new ThreeObject();
     this.x1.fromWorldToLocalOrigin = new Vector3(0, 0, 0);
     this.x1.position = new Vector3(0, 570, -110);
     this.x1.geometry = new THREE.BoxGeometry(200, 10, 100);
     this.x1.material = materialCollimator;
-    this.subscriptions.add(
-      this.x1.build().subscribe((object3d) => {
-        this.scene.add(object3d);
-        this.requestRender();
-        this.meshes.push(object3d);
-      }),
-    );
+    void this.buildThreeObject(this.x1);
     this.x2 = new ThreeObject();
     this.x2.fromWorldToLocalOrigin = new Vector3(0, 0, 0);
     this.x2.position = new Vector3(0, 570, 110);
     this.x2.geometry = new THREE.BoxGeometry(200, 10, 100);
     this.x2.material = materialCollimator;
-    this.subscriptions.add(
-      this.x2.build().subscribe((object3d) => {
-        this.scene.add(object3d);
-        this.requestRender();
-        this.meshes.push(object3d);
-      }),
-    );
+    void this.buildThreeObject(this.x2);
     this.y1 = new ThreeObject();
     this.y1.fromWorldToLocalOrigin = new Vector3(0, 0, 0);
     this.y1.position = new Vector3(-110, 570, 0);
     this.y1.geometry = new THREE.BoxGeometry(100, 10, 200);
     this.y1.material = materialCollimator;
-    this.subscriptions.add(
-      this.y1.build().subscribe((object3d) => {
-        this.scene.add(object3d);
-        this.requestRender();
-        this.meshes.push(object3d);
-      }),
-    );
+    void this.buildThreeObject(this.y1);
     this.y2 = new ThreeObject();
     this.y2.fromWorldToLocalOrigin = new Vector3(0, 0, 0);
     this.y2.position = new Vector3(110, 570, 0);
     this.y2.geometry = new THREE.BoxGeometry(100, 10, 200);
     this.y2.material = materialCollimator;
-    this.subscriptions.add(
-      this.y2.build().subscribe((object3d) => {
+    void this.buildThreeObject(this.y2);
+
+    void this.loadOrReuse(
+      this.drum,
+      new Vector3(0, 0, 0),
+      originOffset,
+      this.materialDrum,
+      'assets/Isocal-Drum.obj',
+      'drum',
+      (obj) => (this.drum = obj),
+    );
+    void this.loadOrReuse(
+      this.markers,
+      new Vector3(0, 0, 0),
+      originOffset,
+      this.materialMarkers,
+      'assets/Isocal-Markers.obj',
+      'markers',
+      (obj) => (this.markers = obj),
+    );
+    void this.loadOrReuse(
+      this.couch,
+      new Vector3(0, 200, -115),
+      new Vector3(0, -115, -200),
+      this.materialCouch,
+      'assets/Isocal-Couch.obj',
+      'couch',
+      (obj) => (this.couch = obj),
+    );
+  }
+
+  private async buildThreeObject(target: ThreeObject): Promise<void> {
+    const object3d = await target.build();
+    if (this.destroyed) {
+      return;
+    }
+    this.scene.add(object3d);
+    this.requestRender();
+    this.meshes.push(object3d);
+  }
+
+  private async loadOrReuse(
+    current: LoadableObject,
+    origin: Vector3,
+    position: Vector3,
+    material: THREE.Material,
+    assetPath: string,
+    label: string,
+    assign: (obj: LoadableObject) => void,
+  ): Promise<void> {
+    try {
+      const existing = await LoadedObject.tryAdd(current);
+      if (this.destroyed) {
+        return;
+      }
+      this.scene.add(existing);
+    } catch {
+      const model = new LoadedObject();
+      model.origin = origin;
+      model.directionVector = new Vector3(0, -1, 0);
+      model.position = position;
+      model.material = material;
+      assign(model);
+      try {
+        const object3d = await model.load(this.baseUrl + assetPath);
+        if (this.destroyed) {
+          model.dispose();
+          return;
+        }
         this.scene.add(object3d);
         this.requestRender();
         this.meshes.push(object3d);
-      }),
-    );
-
-    LoadedObject.tryAdd(this.drum).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.drum = new LoadedObject();
-        this.drum.origin = new Vector3(0, 0, 0);
-        this.drum.directionVector = new Vector3(0, -1, 0);
-        this.drum.position = originOffset;
-        this.drum.material = this.materialDrum;
-        this.subscriptions.add(
-          this.drum.load(this.baseUrl + 'assets/Isocal-Drum.obj').subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.requestRender();
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.drum = new NotLoadedObject();
-              console.warn(IsocalEngine3dService.name, 'createScene', 'drum is not shown');
-            },
-          ),
-        );
-      },
-    );
-    LoadedObject.tryAdd(this.markers).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.markers = new LoadedObject();
-        this.markers.origin = new Vector3(0, 0, 0);
-        this.markers.directionVector = new Vector3(0, -1, 0);
-        this.markers.position = originOffset;
-        this.markers.material = this.materialMarkers;
-        this.subscriptions.add(
-          this.markers.load(this.baseUrl + 'assets/Isocal-Markers.obj').subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.requestRender();
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.markers = new NotLoadedObject();
-              console.warn(IsocalEngine3dService.name, 'createScene', 'markers are not shown');
-            },
-          ),
-        );
-      },
-    );
-    LoadedObject.tryAdd(this.couch).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.couch = new LoadedObject();
-        this.couch.origin = new Vector3(0, 200, -115);
-        this.couch.directionVector = new Vector3(0, -1, 0);
-        this.couch.position = new Vector3(0, -115, -200);
-        this.couch.material = this.materialCouch;
-        this.subscriptions.add(
-          this.couch.load(this.baseUrl + 'assets/Isocal-Couch.obj').subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.requestRender();
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.couch = new NotLoadedObject();
-              console.warn(IsocalEngine3dService.name, 'createScene', 'couch is not shown');
-            },
-          ),
-        );
-      },
-    );
+      } catch {
+        assign(new NotLoadedObject());
+        console.warn(IsocalEngine3dService.name, 'createScene', `${label} is not shown`);
+      }
+    }
   }
 
   setSize(width: number, height: number) {

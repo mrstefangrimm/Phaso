@@ -5,7 +5,6 @@ import * as THREE from 'three';
 import { Vector3 } from 'three';
 import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Subscription } from 'rxjs';
 import { LoadableObject, LoadedObject, NotLoadedObject, ThreeObject } from 'threeobject';
 import { BASE_URL } from '../shared/tokens';
 
@@ -26,7 +25,7 @@ export class MarkerEngine3dService implements OnDestroy {
   private readonly onControlsChange = () => this.requestRender();
 
   private meshes: THREE.Object3D[] = [];
-  private subscriptions = new Subscription();
+  private destroyed = false;
 
   private backGround: THREE.Color | null = null;
   private backGroundXray: THREE.Color | null = null;
@@ -59,13 +58,12 @@ export class MarkerEngine3dService implements OnDestroy {
 
   ngOnDestroy() {
     console.info(MarkerEngine3dService.name, 'ngOnDestroy');
+    this.destroyed = true;
     if (this.frameId != null) {
       cancelAnimationFrame(this.frameId);
     }
     this.frameId = null;
     this.renderScheduled = false;
-    this.subscriptions.unsubscribe();
-    this.subscriptions = new Subscription();
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
     this.controls?.removeEventListener('change', this.onControlsChange);
     this.controls?.dispose();
@@ -91,6 +89,7 @@ export class MarkerEngine3dService implements OnDestroy {
 
   createScene(canvas: ElementRef<HTMLCanvasElement>, width: number, height: number) {
     console.info(MarkerEngine3dService.name, 'createScene');
+    this.destroyed = false;
 
     // The first step is to get the reference of the canvas element from our HTML document
     this.canvas = canvas.nativeElement;
@@ -175,13 +174,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.body.position = new Vector3(0, 0, 0);
     this.body.geometry = new THREE.BoxGeometry(118, 142, 96);
     this.body.material = this.materialTissue;
-    this.subscriptions.add(
-      this.body.build().subscribe((object3d) => {
-        this.scene.add(object3d);
-        this.requestRender();
-        this.meshes.push(object3d);
-      }),
-    );
+    void this.buildThreeObject(this.body);
 
     this.cylinderLeftUpper = new ThreeObject();
     this.cylinderLeftUpper.fromWorldToLocalOrigin = new Vector3(-25, 25, 0);
@@ -189,13 +182,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.cylinderLeftUpper.geometry = new THREE.CylinderGeometry(15, 15, 96, 32);
     this.cylinderLeftUpper.geometry.rotateX(Math.PI / 2);
     this.cylinderLeftUpper.material = this.materialTissue;
-    this.subscriptions.add(
-      this.cylinderLeftUpper.build().subscribe((object3d) => {
-        this.scene.add(object3d);
-        this.requestRender();
-        this.meshes.push(object3d);
-      }),
-    );
+    void this.buildThreeObject(this.cylinderLeftUpper);
 
     this.markerLeftUpper = new ThreeObject();
     this.markerLeftUpper.fromWorldToLocalOrigin = new Vector3(-25, 25, 0);
@@ -203,13 +190,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.markerLeftUpper.geometry = new THREE.CylinderGeometry(1, 1, 8, 32);
     this.markerLeftUpper.geometry.rotateX(Math.PI / 2);
     this.markerLeftUpper.material = this.materialMarker;
-    this.subscriptions.add(
-      this.markerLeftUpper.build().subscribe((object3d) => {
-        this.scene.add(object3d);
-        this.requestRender();
-        this.meshes.push(object3d);
-      }),
-    );
+    void this.buildThreeObject(this.markerLeftUpper);
 
     this.cylinderLeftLower = new ThreeObject();
     this.cylinderLeftLower.fromWorldToLocalOrigin = new Vector3(-25, -25, 0);
@@ -217,13 +198,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.cylinderLeftLower.geometry = new THREE.CylinderGeometry(15, 15, 96, 32);
     this.cylinderLeftLower.geometry.rotateX(Math.PI / 2);
     this.cylinderLeftLower.material = this.materialTissue;
-    this.subscriptions.add(
-      this.cylinderLeftLower.build().subscribe((object3d) => {
-        this.scene.add(object3d);
-        this.requestRender();
-        this.meshes.push(object3d);
-      }),
-    );
+    void this.buildThreeObject(this.cylinderLeftLower);
 
     this.markerLeftLower = new ThreeObject();
     this.markerLeftLower.fromWorldToLocalOrigin = new Vector3(-25, -25, 0);
@@ -231,13 +206,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.markerLeftLower.geometry = new THREE.CylinderGeometry(1, 1, 8, 32);
     this.markerLeftLower.geometry.rotateX(Math.PI / 2);
     this.markerLeftLower.material = this.materialMarker;
-    this.subscriptions.add(
-      this.markerLeftLower.build().subscribe((object3d) => {
-        this.scene.add(object3d);
-        this.requestRender();
-        this.meshes.push(object3d);
-      }),
-    );
+    void this.buildThreeObject(this.markerLeftLower);
 
     this.cylinderRightUpper = new ThreeObject();
     this.cylinderRightUpper.fromWorldToLocalOrigin = new Vector3(25, 25, 0);
@@ -245,13 +214,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.cylinderRightUpper.geometry = new THREE.CylinderGeometry(15, 15, 96, 32);
     this.cylinderRightUpper.geometry.rotateX(Math.PI / 2);
     this.cylinderRightUpper.material = this.materialTissue;
-    this.subscriptions.add(
-      this.cylinderRightUpper.build().subscribe((object3d) => {
-        this.scene.add(object3d);
-        this.requestRender();
-        this.meshes.push(object3d);
-      }),
-    );
+    void this.buildThreeObject(this.cylinderRightUpper);
 
     this.markerRightUpper = new ThreeObject();
     this.markerRightUpper.fromWorldToLocalOrigin = new Vector3(25, 25, 0);
@@ -259,13 +222,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.markerRightUpper.geometry = new THREE.CylinderGeometry(1, 1, 8, 32);
     this.markerRightUpper.geometry.rotateX(Math.PI / 2);
     this.markerRightUpper.material = this.materialMarker;
-    this.subscriptions.add(
-      this.markerRightUpper.build().subscribe((object3d) => {
-        this.scene.add(object3d);
-        this.requestRender();
-        this.meshes.push(object3d);
-      }),
-    );
+    void this.buildThreeObject(this.markerRightUpper);
 
     this.cylinderRightLower = new ThreeObject();
     this.cylinderRightLower.fromWorldToLocalOrigin = new Vector3(25, -25, 0);
@@ -273,13 +230,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.cylinderRightLower.geometry = new THREE.CylinderGeometry(15, 15, 96, 32);
     this.cylinderRightLower.geometry.rotateX(Math.PI / 2);
     this.cylinderRightLower.material = this.materialTissue;
-    this.subscriptions.add(
-      this.cylinderRightLower.build().subscribe((object3d) => {
-        this.scene.add(object3d);
-        this.requestRender();
-        this.meshes.push(object3d);
-      }),
-    );
+    void this.buildThreeObject(this.cylinderRightLower);
 
     this.markerRightLower = new ThreeObject();
     this.markerRightLower.fromWorldToLocalOrigin = new Vector3(25, -25, 0);
@@ -287,40 +238,52 @@ export class MarkerEngine3dService implements OnDestroy {
     this.markerRightLower.geometry = new THREE.CylinderGeometry(1, 1, 8, 32);
     this.markerRightLower.geometry.rotateX(Math.PI / 2);
     this.markerRightLower.material = this.materialMarker;
-    this.subscriptions.add(
-      this.markerRightLower.build().subscribe((object3d) => {
+    void this.buildThreeObject(this.markerRightLower);
+
+    const cadDirection = new Vector3(0, -1, 0);
+    void this.loadBodyRigidMarkers(cadDirection);
+  }
+
+  private async buildThreeObject(target: ThreeObject): Promise<void> {
+    const object3d = await target.build();
+    if (this.destroyed) {
+      return;
+    }
+    this.scene.add(object3d);
+    this.requestRender();
+    this.meshes.push(object3d);
+  }
+
+  private async loadBodyRigidMarkers(cadDirection: Vector3): Promise<void> {
+    try {
+      const existing = await LoadedObject.tryAdd(this.bodyRigidMarkers);
+      if (this.destroyed) {
+        return;
+      }
+      this.scene.add(existing);
+    } catch {
+      this.bodyRigidMarkers = new LoadedObject();
+      this.bodyRigidMarkers.origin = new Vector3(0, 0, 0);
+      this.bodyRigidMarkers.directionVector = cadDirection;
+      this.bodyRigidMarkers.position = new Vector3(0, 0, 0);
+      this.bodyRigidMarkers.material = this.materialGraphite;
+      try {
+        const object3d = await this.bodyRigidMarkers.load(
+          this.baseUrl + 'assets/Gris5A-BodyRigidMarkers.obj',
+        );
+        if (this.destroyed) {
+          this.bodyRigidMarkers.dispose();
+          return;
+        }
         this.scene.add(object3d);
         this.requestRender();
         this.meshes.push(object3d);
-      }),
-    );
-
-    const cadDirection = new Vector3(0, -1, 0);
-
-    LoadedObject.tryAdd(this.bodyRigidMarkers).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.bodyRigidMarkers = new LoadedObject();
-        this.bodyRigidMarkers.origin = new Vector3(0, 0, 0);
-        this.bodyRigidMarkers.directionVector = cadDirection;
-        this.bodyRigidMarkers.position = new Vector3(0, 0, 0);
-        this.bodyRigidMarkers.material = this.materialGraphite;
-        this.subscriptions.add(
-          this.bodyRigidMarkers.load(this.baseUrl + 'assets/Gris5A-BodyRigidMarkers.obj').subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.requestRender();
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.bodyRigidMarkers = new NotLoadedObject();
-              // prettier-ignore
-              console.warn(MarkerEngine3dService.name, 'createScene', 'rigid markers are not shown');
-            },
-          ),
-        );
-      },
-    );
+      } catch {
+        this.bodyRigidMarkers = new NotLoadedObject();
+        // prettier-ignore
+        console.warn(MarkerEngine3dService.name, 'createScene', 'rigid markers are not shown');
+      }
+    }
 
     //LoadedObject.tryAdd(this.target).subscribe(existing => this.scene.add(existing),
     //  () => {
