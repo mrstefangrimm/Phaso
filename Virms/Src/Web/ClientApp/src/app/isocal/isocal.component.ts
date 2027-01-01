@@ -63,7 +63,7 @@ export class IsocalComponent implements OnInit, OnDestroy {
     this.engine3d.createScene(this.rendererCanvas(), w, h);
     this.engine3d.animate();
 
-    this.setVisibilies();
+    this.setVisibilities();
   }
 
   ngOnDestroy() {
@@ -186,7 +186,7 @@ export class IsocalComponent implements OnInit, OnDestroy {
     this.context.showAsXray = checked;
   }
 
-  private setVisibilies() {
+  private setVisibilities() {
     this.engine3d.setXray(this.context.showAsXray);
   }
 }

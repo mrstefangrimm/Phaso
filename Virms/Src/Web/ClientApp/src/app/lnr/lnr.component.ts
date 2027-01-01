@@ -61,7 +61,7 @@ export class LnrComponent implements OnInit, OnDestroy {
     this.engine3d.createScene(this.rendererCanvas(), w, h);
     this.engine3d.animate();
 
-    this.setVisibilies();
+    this.setVisibilities();
   }
 
   ngOnDestroy() {
@@ -154,7 +154,7 @@ export class LnrComponent implements OnInit, OnDestroy {
     this.engine3d.requestRender();
   }
 
-  private setVisibilies() {
+  private setVisibilities() {
     this.engine3d.setTransparent(this.context.showAsTransparent);
     this.engine3d.groupStaticCoverBlue.setVisible(this.context.showCover);
     this.engine3d.groupStaticCoverSilver.setVisible(this.context.showCover);

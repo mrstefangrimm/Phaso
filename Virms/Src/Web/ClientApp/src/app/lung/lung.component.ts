@@ -101,7 +101,7 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     this.gatingEngine3d.animate();
 
     this.onInit('third-live.jpg');
-    this.setVisibilies();
+    this.setVisibilities();
   }
 
   ngOnDestroy() {
@@ -136,7 +136,7 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
 
   @HostListener('window:beforeunload', ['$event'])
   @HostListener('window:pagehide', ['$event'])
-  WindowBeforeUnoad(_$event: Event) {
+  WindowBeforeUnload(_$event: Event) {
     //$event.preventDefault()
     this.onDestroy();
   }
@@ -357,7 +357,7 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     this.engine3d.requestRender();
   }
 
-  private setVisibilies() {
+  private setVisibilities() {
     this.engine3d.setXray(this.context.showAsXray);
     this.engine3d.chest.setVisible(this.context.showChest);
     this.engine3d.lungLeftInsert.setVisible(this.context.showChest);

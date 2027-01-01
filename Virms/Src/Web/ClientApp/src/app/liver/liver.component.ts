@@ -101,7 +101,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     this.gatingEngine3d.animate();
 
     this.onInit('second-live.jpg');
-    this.setVisibilies();
+    this.setVisibilities();
   }
 
   ngOnDestroy() {
@@ -139,7 +139,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
 
   @HostListener('window:beforeunload', ['$event'])
   @HostListener('window:pagehide', ['$event'])
-  WindowBeforeUnoad(_$event: Event) {
+  WindowBeforeUnload(_$event: Event) {
     //$event.preventDefault()
     this.onDestroy();
   }
@@ -389,7 +389,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     this.engine3d.requestRender();
   }
 
-  private setVisibilies() {
+  private setVisibilities() {
     this.engine3d.setXray(this.context.showAsXray);
     this.engine3d.body.setVisible(this.context.showBody);
     this.engine3d.bodyInsertCenter.setVisible(this.context.showBody);
