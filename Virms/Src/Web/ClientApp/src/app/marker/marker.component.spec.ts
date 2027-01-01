@@ -27,6 +27,7 @@ describe('MarkerComponent', () => {
               useValue: {
                 createScene: vi.fn(),
                 animate: vi.fn(),
+                requestRender: vi.fn(),
                 setTransparent: vi.fn(),
                 ngOnDestroy: vi.fn(),
               },
@@ -36,6 +37,7 @@ describe('MarkerComponent', () => {
               useValue: {
                 createScene: vi.fn(),
                 animate: vi.fn(),
+                requestRender: vi.fn(),
                 setTransparent: vi.fn(),
                 ngOnDestroy: vi.fn(),
               },

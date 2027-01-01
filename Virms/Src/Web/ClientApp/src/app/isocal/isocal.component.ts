@@ -101,6 +101,7 @@ export class IsocalComponent implements OnInit, OnDestroy {
 
     const pos = (value * 110) / 37;
     this.engine3d.x1.setPosZ(pos);
+    this.engine3d.requestRender();
   }
 
   onX2Changed(event: { value: unknown }) {
@@ -109,6 +110,7 @@ export class IsocalComponent implements OnInit, OnDestroy {
 
     const pos = (value * 110) / 37;
     this.engine3d.x2.setPosZ(-pos);
+    this.engine3d.requestRender();
   }
 
   onY1Changed(event: { value: unknown }) {
@@ -117,6 +119,7 @@ export class IsocalComponent implements OnInit, OnDestroy {
 
     const pos = (value * 110) / 37;
     this.engine3d.y1.setPosX(pos);
+    this.engine3d.requestRender();
   }
 
   onY2Changed(event: { value: unknown }) {
@@ -125,6 +128,7 @@ export class IsocalComponent implements OnInit, OnDestroy {
 
     const pos = (value * 110) / 37;
     this.engine3d.y2.setPosX(-pos);
+    this.engine3d.requestRender();
   }
 
   onCollRtnChanged(event: { value: unknown }) {
@@ -136,6 +140,7 @@ export class IsocalComponent implements OnInit, OnDestroy {
     this.engine3d.x2.setRtnY(rtn);
     this.engine3d.y1.setRtnY(rtn);
     this.engine3d.y2.setRtnY(rtn);
+    this.engine3d.requestRender();
   }
 
   onGantryRtnChanged(event: { value: unknown }) {
@@ -157,6 +162,7 @@ export class IsocalComponent implements OnInit, OnDestroy {
       this.engine3d.y1.setRtnZ(rtn);
       this.engine3d.y2.setRtnZ(rtn);
     }
+    this.engine3d.requestRender();
   }
 
   onCouchLngChanged(event: { value: unknown }) {
@@ -168,6 +174,7 @@ export class IsocalComponent implements OnInit, OnDestroy {
     this.engine3d.couch.setLng(-translation);
     this.engine3d.drum.setLng(-translation);
     this.engine3d.markers.setLng(-translation);
+    this.engine3d.requestRender();
   }
 
   onXrayChecked(checked: boolean) {

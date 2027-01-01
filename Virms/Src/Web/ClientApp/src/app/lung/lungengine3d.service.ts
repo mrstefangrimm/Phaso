@@ -22,9 +22,11 @@ export class LungEngine3dService implements OnDestroy {
   private scene: THREE.Scene;
   private controls: OrbitControls;
   private frameId: number | null = null;
+  private renderScheduled = false;
 
   private readonly onResize = () => this.resize();
-  private readonly onDomContentLoaded = () => this.render();
+  private readonly onDomContentLoaded = () => this.requestRender();
+  private readonly onControlsChange = () => this.requestRender();
 
   private meshes: THREE.Object3D[] = [];
   private groups: GroupEntry[] = [];
@@ -70,10 +72,12 @@ export class LungEngine3dService implements OnDestroy {
       cancelAnimationFrame(this.frameId);
     }
     this.frameId = null;
+    this.renderScheduled = false;
     this.subscriptions.unsubscribe();
     this.subscriptions = new Subscription();
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
     window.removeEventListener('resize', this.onResize);
+    this.controls?.removeEventListener('change', this.onControlsChange);
     this.controls?.dispose();
     this.meshes.forEach((m) => this.scene?.remove(m));
     this.meshes = [];
@@ -113,6 +117,7 @@ export class LungEngine3dService implements OnDestroy {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.minDistance = 0;
     this.controls.maxDistance = 2000;
+    this.controls.addEventListener('change', this.onControlsChange);
 
     //var axesHelper = new THREE.AxesHelper(600)
     //this.scene.add(axesHelper)
@@ -311,12 +316,14 @@ export class LungEngine3dService implements OnDestroy {
         this.subscriptions,
         LungEngine3dService.name,
         cfg,
+        () => this.requestRender(),
       );
     }
   }
 
   setSize(width: number, height: number) {
     this.renderer.setSize(width, height, true);
+    this.requestRender();
   }
 
   animate() {
@@ -325,7 +332,7 @@ export class LungEngine3dService implements OnDestroy {
     // Run outside angular zones, because it could trigger heavy changeDetection cycles.
     this.ngZone.runOutsideAngular(() => {
       if (document.readyState !== 'loading') {
-        this.render();
+        this.requestRender();
       } else {
         window.addEventListener('DOMContentLoaded', this.onDomContentLoaded);
       }
@@ -333,12 +340,18 @@ export class LungEngine3dService implements OnDestroy {
     });
   }
 
-  private render() {
-    this.frameId = requestAnimationFrame(() => {
-      this.render();
+  requestRender() {
+    if (this.renderScheduled || !this.renderer || !this.scene || !this.camera) {
+      return;
+    }
+    this.renderScheduled = true;
+    this.ngZone.runOutsideAngular(() => {
+      this.frameId = requestAnimationFrame(() => {
+        this.renderScheduled = false;
+        this.frameId = null;
+        this.renderer.render(this.scene, this.camera);
+      });
     });
-
-    this.renderer.render(this.scene, this.camera);
   }
 
   private resize() {
@@ -349,6 +362,7 @@ export class LungEngine3dService implements OnDestroy {
     this.camera.updateProjectionMatrix();
 
     this.renderer.setSize(w, h);
+    this.requestRender();
   }
 
   setXray(xray: boolean) {
@@ -357,5 +371,6 @@ export class LungEngine3dService implements OnDestroy {
     for (const { object, material, xrayMaterial } of this.groups) {
       object.setMaterial(xray ? xrayMaterial : material);
     }
+    this.requestRender();
   }
 }

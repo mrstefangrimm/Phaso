@@ -32,6 +32,7 @@ export function loadOrReuseGroup(
   subscriptions: Subscription,
   serviceName: string,
   config: GroupLoadConfig,
+  onLoaded?: () => void,
 ): void {
   LoadedObject.tryAdd(config.current).subscribe({
     next: (existing) => {
@@ -43,6 +44,7 @@ export function loadOrReuseGroup(
           xrayMaterial: config.xrayMaterial,
         });
       }
+      onLoaded?.();
     },
     error: () => {
       const model = LoadedObject.createFromSketchup(
@@ -65,6 +67,7 @@ export function loadOrReuseGroup(
               material: config.material,
               xrayMaterial: config.xrayMaterial,
             });
+            onLoaded?.();
           },
           error: () => {
             config.assign(new NotLoadedObject());

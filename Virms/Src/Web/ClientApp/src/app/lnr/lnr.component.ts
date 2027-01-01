@@ -125,6 +125,7 @@ export class LnrComponent implements OnInit, OnDestroy {
     this.engine3d.groupServoArmBlue.rotate(-rtnServoArm, new Vector3(0, 0, 1));
 
     this.engine3d.groupExtensionArm.rotate(beta, new Vector3(0, 0, 1));
+    this.engine3d.requestRender();
   }
 
   onRtnChanged(event: HTMLInputElement) {
@@ -136,6 +137,7 @@ export class LnrComponent implements OnInit, OnDestroy {
     this.engine3d.groupRotationWood.setRtn(rtn);
     this.engine3d.groupRotationBlue.setRtn(rtn);
     this.engine3d.groupRotationSilver.setRtn(rtn);
+    this.engine3d.requestRender();
   }
 
   onTransparentChecked(checked: boolean) {
@@ -147,11 +149,13 @@ export class LnrComponent implements OnInit, OnDestroy {
     this.engine3d.groupStaticCoverBlue.setVisible(checked);
     this.engine3d.groupStaticCoverSilver.setVisible(checked);
     this.context.showCover = checked;
+    this.engine3d.requestRender();
   }
 
   private setVisibilies() {
     this.engine3d.setTransparent(this.context.showAsTransparent);
     this.engine3d.groupStaticCoverBlue.setVisible(this.context.showCover);
     this.engine3d.groupStaticCoverSilver.setVisible(this.context.showCover);
+    this.engine3d.requestRender();
   }
 }

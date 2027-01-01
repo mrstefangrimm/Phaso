@@ -146,22 +146,26 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
         const lng = (this.upperLng - 127) / 10;
         this.engine3d.upperCylinder.setLng(lng);
         this.engine3d.target.setLng(lng);
+    this.engine3d.requestRender();
 
         this.upperRtn = data.axes[ServoNumber.UPRTN].position;
         const rtn = (this.upperRtn - 127) / 100;
         this.engine3d.upperCylinder.setRtn(rtn);
         this.engine3d.target.setRtn(rtn);
+    this.engine3d.requestRender();
       }
       {
         this.lowerLng = data.axes[ServoNumber.LOLNG].position;
         const lng = (this.lowerLng - 127) / 10;
         this.engine3d.lowerCylinder.setLng(lng);
         this.engine3d.secondTarget.setLng(lng);
+    this.engine3d.requestRender();
 
         this.lowerRtn = data.axes[ServoNumber.LORTN].position;
         const rtn = (this.lowerRtn - 127) / 100;
         this.engine3d.lowerCylinder.setRtn(rtn);
         this.engine3d.secondTarget.setRtn(rtn);
+    this.engine3d.requestRender();
       }
       {
         this.gatingLng = data.axes[ServoNumber.GALNG].position;
@@ -171,7 +175,9 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
         this.gatingRtn = data.axes[ServoNumber.GARTN].position;
         const rtn = (this.gatingRtn - 127) / 100;
         this.gatingEngine3d.gatingPlatform.rotate(rtn, new Vector3(0, 0, 1));
+        this.gatingEngine3d.requestRender();
       }
+      this.engine3d.requestRender();
     }
   }
 
@@ -224,6 +230,7 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     const lng = (value - 127) / 10;
     this.engine3d.upperCylinder.setLng(lng);
     this.engine3d.target.setLng(lng);
+    this.engine3d.requestRender();
 
     if (this.inUseByMe) {
       const servoPos = new ServoPosition();
@@ -240,6 +247,7 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     const rtn = (value - 127) / 100;
     this.engine3d.upperCylinder.setRtn(rtn);
     this.engine3d.target.setRtn(rtn);
+    this.engine3d.requestRender();
 
     if (this.inUseByMe) {
       const servoPos = new ServoPosition();
@@ -256,6 +264,7 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     const lng = (value - 127) / 10;
     this.engine3d.lowerCylinder.setLng(lng);
     this.engine3d.secondTarget.setLng(lng);
+    this.engine3d.requestRender();
 
     if (this.inUseByMe) {
       const servoPos = new ServoPosition();
@@ -272,6 +281,7 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     const rtn = (value - 127) / 100;
     this.engine3d.lowerCylinder.setRtn(rtn);
     this.engine3d.secondTarget.setRtn(rtn);
+    this.engine3d.requestRender();
 
     if (this.inUseByMe) {
       const servoPos = new ServoPosition();
@@ -287,6 +297,7 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     const value = Number(event.value);
     const lng = (value - 127) / 10;
     this.gatingEngine3d.gatingPlatform.translate(new Vector3(0, lng * 2, 0));
+    this.gatingEngine3d.requestRender();
 
     if (this.inUseByMe) {
       const servoPos = new ServoPosition();
@@ -302,6 +313,7 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     const value = Number(event.value);
     const rtn = (value - 127) / 100;
     this.gatingEngine3d.gatingPlatform.rotate(rtn, new Vector3(0, 0, 1));
+    this.gatingEngine3d.requestRender();
 
     if (this.inUseByMe) {
       const servoPos = new ServoPosition();
@@ -323,11 +335,13 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     this.engine3d.lungLeftInsert.setVisible(checked);
     this.engine3d.skeleton.setVisible(checked);
     this.context.showChest = checked;
+    this.engine3d.requestRender();
   }
 
   onRightLungChecked(checked: boolean) {
     this.engine3d.lungRight.setVisible(checked);
     this.context.showRightLung = checked;
+    this.engine3d.requestRender();
   }
 
   onLeftLungChecked(checked: boolean) {
@@ -335,12 +349,14 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     this.engine3d.upperCylinder.setVisible(checked);
     this.engine3d.lowerCylinder.setVisible(checked);
     this.context.showLeftLung = checked;
+    this.engine3d.requestRender();
   }
 
   onTargetsChecked(checked: boolean) {
     this.engine3d.target.setVisible(checked);
     this.engine3d.secondTarget.setVisible(checked);
     this.context.showTargets = checked;
+    this.engine3d.requestRender();
   }
 
   private setVisibilies() {
@@ -354,6 +370,7 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     this.engine3d.lowerCylinder.setVisible(this.context.showLeftLung);
     this.engine3d.target.setVisible(this.context.showTargets);
     this.engine3d.secondTarget.setVisible(this.context.showTargets);
+    this.engine3d.requestRender();
   }
 }
 

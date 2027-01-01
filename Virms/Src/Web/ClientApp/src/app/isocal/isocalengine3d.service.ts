@@ -19,10 +19,12 @@ export class IsocalEngine3dService implements OnDestroy {
   private camera: THREE.PerspectiveCamera;
   private scene: THREE.Scene;
   private frameId: number | null = null;
+  private renderScheduled = false;
   private orbit: OrbitControls;
 
   private readonly onResize = () => this.resize();
-  private readonly onDomContentLoaded = () => this.render();
+  private readonly onDomContentLoaded = () => this.requestRender();
+  private readonly onControlsChange = () => this.requestRender();
 
   private meshes: THREE.Object3D[] = [];
   private subscriptions = new Subscription();
@@ -56,10 +58,12 @@ export class IsocalEngine3dService implements OnDestroy {
       cancelAnimationFrame(this.frameId);
     }
     this.frameId = null;
+    this.renderScheduled = false;
     this.subscriptions.unsubscribe();
     this.subscriptions = new Subscription();
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
     window.removeEventListener('resize', this.onResize);
+    this.orbit?.removeEventListener('change', this.onControlsChange);
     this.orbit?.dispose();
     this.meshes.forEach((m) => this.scene?.remove(m));
     this.meshes = [];
@@ -109,6 +113,7 @@ export class IsocalEngine3dService implements OnDestroy {
     this.orbit = new OrbitControls(this.camera, this.renderer.domElement);
     this.orbit.minDistance = 0;
     this.orbit.maxDistance = 2500;
+    this.orbit.addEventListener('change', this.onControlsChange);
 
     //var axesHelper = new THREE.AxesHelper(600)
     //this.scene.add(axesHelper).
@@ -177,6 +182,7 @@ export class IsocalEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.detector.build().subscribe((object3d) => {
         this.scene.add(object3d);
+              this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -189,6 +195,7 @@ export class IsocalEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.x1.build().subscribe((object3d) => {
         this.scene.add(object3d);
+              this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -200,6 +207,7 @@ export class IsocalEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.x2.build().subscribe((object3d) => {
         this.scene.add(object3d);
+              this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -211,6 +219,7 @@ export class IsocalEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.y1.build().subscribe((object3d) => {
         this.scene.add(object3d);
+              this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -222,6 +231,7 @@ export class IsocalEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.y2.build().subscribe((object3d) => {
         this.scene.add(object3d);
+              this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -238,6 +248,7 @@ export class IsocalEngine3dService implements OnDestroy {
           this.drum.load(this.baseUrl + 'assets/Isocal-Drum.obj').subscribe(
             (object3d) => {
               this.scene.add(object3d);
+              this.requestRender();
               this.meshes.push(object3d);
             },
             () => {
@@ -260,6 +271,7 @@ export class IsocalEngine3dService implements OnDestroy {
           this.markers.load(this.baseUrl + 'assets/Isocal-Markers.obj').subscribe(
             (object3d) => {
               this.scene.add(object3d);
+              this.requestRender();
               this.meshes.push(object3d);
             },
             () => {
@@ -282,6 +294,7 @@ export class IsocalEngine3dService implements OnDestroy {
           this.couch.load(this.baseUrl + 'assets/Isocal-Couch.obj').subscribe(
             (object3d) => {
               this.scene.add(object3d);
+              this.requestRender();
               this.meshes.push(object3d);
             },
             () => {
@@ -296,6 +309,7 @@ export class IsocalEngine3dService implements OnDestroy {
 
   setSize(width: number, height: number) {
     this.renderer.setSize(width, height, true);
+    this.requestRender();
   }
 
   animate() {
@@ -304,7 +318,7 @@ export class IsocalEngine3dService implements OnDestroy {
     // Run outside angular zones, because it could trigger heavy changeDetection cycles.
     this.ngZone.runOutsideAngular(() => {
       if (document.readyState !== 'loading') {
-        this.render();
+        this.requestRender();
       } else {
         window.addEventListener('DOMContentLoaded', this.onDomContentLoaded);
       }
@@ -312,18 +326,18 @@ export class IsocalEngine3dService implements OnDestroy {
     });
   }
 
-  private render() {
-    this.frameId = requestAnimationFrame(() => {
-      this.render();
+  requestRender() {
+    if (this.renderScheduled || !this.renderer || !this.scene || !this.camera) {
+      return;
+    }
+    this.renderScheduled = true;
+    this.ngZone.runOutsideAngular(() => {
+      this.frameId = requestAnimationFrame(() => {
+        this.renderScheduled = false;
+        this.frameId = null;
+        this.renderer.render(this.scene, this.camera);
+      });
     });
-
-    //const delta = this.camera.position.x - this.currentX
-    //this.currentX = this.camera.position.x
-    //var rotX = Math.atan(delta / 300)
-    //console.info(this.camera.position.x, delta, -rotX)
-    //this.detector.rotateY(rotX)
-
-    this.renderer.render(this.scene, this.camera);
   }
 
   private resize() {
@@ -334,6 +348,7 @@ export class IsocalEngine3dService implements OnDestroy {
     this.camera.updateProjectionMatrix();
 
     this.renderer.setSize(w, h);
+    this.requestRender();
   }
 
   setXray(xray: boolean) {
@@ -354,5 +369,6 @@ export class IsocalEngine3dService implements OnDestroy {
       this.markers.setMaterial(this.materialMarkers);
       this.couch.setMaterial(this.materialCouch);
     }
+    this.requestRender();
   }
 }

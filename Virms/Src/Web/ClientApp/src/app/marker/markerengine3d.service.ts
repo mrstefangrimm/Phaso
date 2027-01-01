@@ -20,9 +20,11 @@ export class MarkerEngine3dService implements OnDestroy {
   private scene: THREE.Scene;
   private controls: OrbitControls;
   private frameId: number | null = null;
+  private renderScheduled = false;
 
   private readonly onResize = () => this.resize();
-  private readonly onDomContentLoaded = () => this.render();
+  private readonly onDomContentLoaded = () => this.requestRender();
+  private readonly onControlsChange = () => this.requestRender();
 
   private meshes: THREE.Object3D[] = [];
   private subscriptions = new Subscription();
@@ -62,10 +64,12 @@ export class MarkerEngine3dService implements OnDestroy {
       cancelAnimationFrame(this.frameId);
     }
     this.frameId = null;
+    this.renderScheduled = false;
     this.subscriptions.unsubscribe();
     this.subscriptions = new Subscription();
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
     window.removeEventListener('resize', this.onResize);
+    this.controls?.removeEventListener('change', this.onControlsChange);
     this.controls?.dispose();
     this.meshes.forEach((m) => this.scene?.remove(m));
     this.meshes = [];
@@ -116,6 +120,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.minDistance = 0;
     this.controls.maxDistance = 2000;
+    this.controls.addEventListener('change', this.onControlsChange);
 
     //var axesHelper = new THREE.AxesHelper(50)
     //this.scene.add(axesHelper)
@@ -174,6 +179,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.body.build().subscribe((object3d) => {
         this.scene.add(object3d);
+              this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -187,6 +193,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.cylinderLeftUpper.build().subscribe((object3d) => {
         this.scene.add(object3d);
+              this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -200,6 +207,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.markerLeftUpper.build().subscribe((object3d) => {
         this.scene.add(object3d);
+              this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -213,6 +221,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.cylinderLeftLower.build().subscribe((object3d) => {
         this.scene.add(object3d);
+              this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -226,6 +235,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.markerLeftLower.build().subscribe((object3d) => {
         this.scene.add(object3d);
+              this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -239,6 +249,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.cylinderRightUpper.build().subscribe((object3d) => {
         this.scene.add(object3d);
+              this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -252,6 +263,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.markerRightUpper.build().subscribe((object3d) => {
         this.scene.add(object3d);
+              this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -265,6 +277,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.cylinderRightLower.build().subscribe((object3d) => {
         this.scene.add(object3d);
+              this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -278,6 +291,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.markerRightLower.build().subscribe((object3d) => {
         this.scene.add(object3d);
+              this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -296,6 +310,7 @@ export class MarkerEngine3dService implements OnDestroy {
           this.bodyRigidMarkers.load(this.baseUrl + 'assets/Gris5A-BodyRigidMarkers.obj').subscribe(
             (object3d) => {
               this.scene.add(object3d);
+              this.requestRender();
               this.meshes.push(object3d);
             },
             () => {
@@ -332,6 +347,7 @@ export class MarkerEngine3dService implements OnDestroy {
 
   setSize(width: number, height: number) {
     this.renderer.setSize(width, height, true);
+    this.requestRender();
   }
 
   animate() {
@@ -340,7 +356,7 @@ export class MarkerEngine3dService implements OnDestroy {
     // Run outside angular zones, because it could trigger heavy changeDetection cycles.
     this.ngZone.runOutsideAngular(() => {
       if (document.readyState !== 'loading') {
-        this.render();
+        this.requestRender();
       } else {
         window.addEventListener('DOMContentLoaded', this.onDomContentLoaded);
       }
@@ -348,12 +364,18 @@ export class MarkerEngine3dService implements OnDestroy {
     });
   }
 
-  private render() {
-    this.frameId = requestAnimationFrame(() => {
-      this.render();
+  requestRender() {
+    if (this.renderScheduled || !this.renderer || !this.scene || !this.camera) {
+      return;
+    }
+    this.renderScheduled = true;
+    this.ngZone.runOutsideAngular(() => {
+      this.frameId = requestAnimationFrame(() => {
+        this.renderScheduled = false;
+        this.frameId = null;
+        this.renderer.render(this.scene, this.camera);
+      });
     });
-
-    this.renderer.render(this.scene, this.camera);
   }
 
   private resize() {
@@ -364,6 +386,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.camera.updateProjectionMatrix();
 
     this.renderer.setSize(w, h);
+    this.requestRender();
   }
 
   setXray(xray: boolean) {
@@ -399,5 +422,6 @@ export class MarkerEngine3dService implements OnDestroy {
       this.markerRightUpper.setMaterial(this.materialMarker);
       this.markerRightLower.setMaterial(this.materialMarker);
     }
+    this.requestRender();
   }
 }

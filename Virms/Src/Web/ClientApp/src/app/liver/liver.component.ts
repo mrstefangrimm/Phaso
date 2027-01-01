@@ -152,6 +152,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
         this.engine3d.cylinderLeftInsertCenter.setLng(lng);
         this.engine3d.cylinderLeftInsertBack.setLng(lng);
         this.engine3d.cylinderLeftMarkers.setLng(lng);
+    this.engine3d.requestRender();
 
         this.leftRtn = data.axes[ServoNumber.LRTN].position;
         const rtn = (this.leftRtn - 127) / 100;
@@ -160,6 +161,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
         this.engine3d.cylinderLeftInsertCenter.setRtn(rtn);
         this.engine3d.cylinderLeftInsertBack.setRtn(rtn);
         this.engine3d.cylinderLeftMarkers.setRtn(rtn);
+    this.engine3d.requestRender();
       }
       {
         this.rightLng = data.axes[ServoNumber.RLNG].position;
@@ -169,6 +171,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
         this.engine3d.cylinderRightCylinderBack.setLng(lng);
         this.engine3d.cylinderRightInsertCenter.setLng(lng);
         this.engine3d.cylinderRightInsertBack.setLng(lng);
+    this.engine3d.requestRender();
 
         this.rightRtn = data.axes[ServoNumber.RRTN].position;
         const rtn = (this.rightRtn - 127) / 100;
@@ -177,6 +180,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
         this.engine3d.cylinderRightCylinderBack.setRtn(rtn);
         this.engine3d.cylinderRightInsertCenter.setRtn(rtn);
         this.engine3d.cylinderRightInsertBack.setRtn(rtn);
+    this.engine3d.requestRender();
       }
       {
         this.gatingLng = data.axes[ServoNumber.GALNG].position;
@@ -186,7 +190,9 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
         this.gatingRtn = data.axes[ServoNumber.GARTN].position;
         const rtn = (this.gatingRtn - 127) / 100;
         this.gatingEngine3d.gatingPlatform.rotate(rtn, new Vector3(0, 0, 1));
+        this.gatingEngine3d.requestRender();
       }
+      this.engine3d.requestRender();
     }
   }
 
@@ -247,6 +253,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     this.engine3d.cylinderLeftInsertCenter.setLng(lng);
     this.engine3d.cylinderLeftInsertBack.setLng(lng);
     this.engine3d.cylinderLeftMarkers.setLng(lng);
+    this.engine3d.requestRender();
 
     if (this.inUseByMe) {
       const servoPos = new ServoPosition();
@@ -266,6 +273,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     this.engine3d.cylinderLeftInsertCenter.setRtn(rtn);
     this.engine3d.cylinderLeftInsertBack.setRtn(rtn);
     this.engine3d.cylinderLeftMarkers.setRtn(rtn);
+    this.engine3d.requestRender();
 
     if (this.inUseByMe) {
       const servoPos = new ServoPosition();
@@ -285,6 +293,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     this.engine3d.cylinderRightCylinderBack.setLng(lng);
     this.engine3d.cylinderRightInsertCenter.setLng(lng);
     this.engine3d.cylinderRightInsertBack.setLng(lng);
+    this.engine3d.requestRender();
 
     if (this.inUseByMe) {
       const servoPos = new ServoPosition();
@@ -304,6 +313,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     this.engine3d.cylinderRightCylinderBack.setRtn(rtn);
     this.engine3d.cylinderRightInsertCenter.setRtn(rtn);
     this.engine3d.cylinderRightInsertBack.setRtn(rtn);
+    this.engine3d.requestRender();
 
     if (this.inUseByMe) {
       const servoPos = new ServoPosition();
@@ -319,6 +329,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     const value = Number(event.value);
     const lng = (value - 127) / 10;
     this.gatingEngine3d.gatingPlatform.translate(new Vector3(0, lng * 2, 0));
+    this.gatingEngine3d.requestRender();
 
     if (this.inUseByMe) {
       const servoPos = new ServoPosition();
@@ -334,6 +345,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     const value = Number(event.value);
     const rtn = (value - 127) / 100;
     this.gatingEngine3d.gatingPlatform.rotate(rtn, new Vector3(0, 0, 1));
+    this.gatingEngine3d.requestRender();
 
     if (this.inUseByMe) {
       const servoPos = new ServoPosition();
@@ -355,6 +367,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     this.engine3d.bodyInsertCenter.setVisible(checked);
     this.engine3d.bodyInsertBack.setVisible(checked);
     this.context.showBody = checked;
+    this.engine3d.requestRender();
   }
 
   onLeftCylinderChecked(checked: boolean) {
@@ -363,6 +376,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     this.engine3d.cylinderLeftInsertCenter.setVisible(checked);
     this.engine3d.cylinderLeftInsertBack.setVisible(checked);
     this.context.showLeftCylinder = checked;
+    this.engine3d.requestRender();
   }
 
   onRightCylinderChecked(checked: boolean) {
@@ -372,11 +386,13 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     this.engine3d.cylinderRightInsertCenter.setVisible(checked);
     this.engine3d.cylinderRightInsertBack.setVisible(checked);
     this.context.showRightCylinder = checked;
+    this.engine3d.requestRender();
   }
 
   onMarkersChecked(checked: boolean) {
     this.engine3d.cylinderLeftMarkers.setVisible(checked);
     this.context.showMarkers = true;
+    this.engine3d.requestRender();
   }
 
   private setVisibilies() {
@@ -394,6 +410,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     this.engine3d.cylinderRightInsertCenter.setVisible(this.context.showRightCylinder);
     this.engine3d.cylinderRightInsertBack.setVisible(this.context.showRightCylinder);
     this.engine3d.cylinderLeftMarkers.setVisible(this.context.showMarkers);
+    this.engine3d.requestRender();
   }
 }
 

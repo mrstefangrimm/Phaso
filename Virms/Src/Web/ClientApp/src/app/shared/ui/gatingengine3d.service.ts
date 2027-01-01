@@ -20,9 +20,10 @@ export class GatingEngine3dService implements OnDestroy {
   private scene: THREE.Scene;
   private light: THREE.AmbientLight;
   private frameId: number | null = null;
+  private renderScheduled = false;
 
   private readonly onResize = () => this.resize();
-  private readonly onDomContentLoaded = () => this.render();
+  private readonly onDomContentLoaded = () => this.requestRender();
 
   private mesh: THREE.Object3D | undefined = undefined;
   private subscriptions = new Subscription();
@@ -39,6 +40,7 @@ export class GatingEngine3dService implements OnDestroy {
       cancelAnimationFrame(this.frameId);
     }
     this.frameId = null;
+    this.renderScheduled = false;
     this.subscriptions.unsubscribe();
     this.subscriptions = new Subscription();
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
@@ -94,7 +96,10 @@ export class GatingEngine3dService implements OnDestroy {
     const worldOffset = new Vector3(0, 0, 0);
 
     LoadedObject.tryAdd(this.gatingPlatform).subscribe(
-      (existing) => this.scene.add(existing),
+      (existing) => {
+        this.scene.add(existing);
+        this.requestRender();
+      },
       () => {
         this.gatingPlatform = new LoadedObject();
         this.gatingPlatform.origin = new Vector3(0, 0, 0);
@@ -106,6 +111,7 @@ export class GatingEngine3dService implements OnDestroy {
             (object3d) => {
               this.scene.add(object3d);
               this.mesh = object3d;
+              this.requestRender();
             },
             () => {
               this.gatingPlatform = new NotLoadedObject();
@@ -127,7 +133,7 @@ export class GatingEngine3dService implements OnDestroy {
     // Run outside angular zones, because it could trigger heavy changeDetection cycles.
     this.ngZone.runOutsideAngular(() => {
       if (document.readyState !== 'loading') {
-        this.render();
+        this.requestRender();
       } else {
         window.addEventListener('DOMContentLoaded', this.onDomContentLoaded);
       }
@@ -135,11 +141,18 @@ export class GatingEngine3dService implements OnDestroy {
     });
   }
 
-  render() {
-    this.frameId = requestAnimationFrame(() => {
-      this.render();
+  requestRender() {
+    if (this.renderScheduled || !this.renderer || !this.scene || !this.camera) {
+      return;
+    }
+    this.renderScheduled = true;
+    this.ngZone.runOutsideAngular(() => {
+      this.frameId = requestAnimationFrame(() => {
+        this.renderScheduled = false;
+        this.frameId = null;
+        this.renderer.render(this.scene, this.camera);
+      });
     });
-    this.renderer.render(this.scene, this.camera);
   }
 
   resize() {
@@ -150,5 +163,6 @@ export class GatingEngine3dService implements OnDestroy {
     this.camera.updateProjectionMatrix();
 
     this.renderer.setSize(w, h);
+    this.requestRender();
   }
 }
