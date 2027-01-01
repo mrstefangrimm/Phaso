@@ -9,7 +9,7 @@
 
 # Build, Toolchain & SDK Rules
 
-- Target build stack: **Gradle 9.6.0**, **AGP 9.4.0** (new AGP 9 DSL), **JDK 25** (Android Studio bundled JBR) for the Gradle daemon, and **`JavaVersion.VERSION_11`** for `sourceCompatibility`/`targetCompatibility`.
+- Target build stack: **Gradle 9.6.0**, **AGP 9.5.3** (new AGP 9 DSL), **JDK 25** (Android Studio bundled JBR) for the Gradle daemon, and **`JavaVersion.VERSION_11`** for `sourceCompatibility`/`targetCompatibility`.
 - Use `google()` and `mavenCentral()` repositories only; do not use `jcenter()` or `android.enableJetifier`.
 - Declare module namespaces via `android { namespace '...' }` in `build.gradle` and omit the legacy `package` attribute from `AndroidManifest.xml`.
 - In `usbserial/build.gradle`, keep `group`, `version`, `base.archivesName`, `dependencies`, and `tasks.register(...)` at top level outside `android { ... }`, and do not declare `targetSdk` inside library `defaultConfig`.
