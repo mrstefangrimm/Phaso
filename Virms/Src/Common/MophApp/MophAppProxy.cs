@@ -85,14 +85,18 @@ namespace Virms.Common {
       _timer.AutoReset = false;
       _timer.Interval = 50;
       _timer.Elapsed += (o, e) => {
+        bool keepRunning;
         lock (_lockObject) {
           var data = _sendBuffer.Data;
           if (data.Length > 1 && _serialPort != null && _serialPort.IsOpen) {
             SerialWrite(data, 0, data.Length);
             _sendBuffer.Clear();
           }
+          keepRunning = _serialPort != null && _timer != null;
         }
-        _timer.Start();
+        if (keepRunning) {
+          _timer?.Start();
+        }
       };
     }
 
@@ -212,12 +216,23 @@ namespace Virms.Common {
       lock (_lockObject) {
         if (_serialPort != null) {
           _serialPort.DataReceived -= OnSerialPortDataReceived;
-          _serialPort.Close();
-          _serialPort.Dispose();
+          try {
+            if (_serialPort.IsOpen) {
+              _serialPort.Close();
+            }
+          }
+          catch (Exception) {
+            // intentionally left blank
+          }
+                    _serialPort.Dispose();
           _serialPort = null;
         }
+        _sendBuffer.Clear();
+        _receivedText = string.Empty;
+        _receivedCmd = string.Empty;
+        _receivingText = false;
+        State = SyncState.Desynced;
       }
-      State = SyncState.Desynced;
     }
 
     private void OnSerialPortDataReceived(object sender, SerialDataReceivedEventArgs e) {
@@ -299,8 +314,9 @@ namespace Virms.Common {
       try {
         _serialPort.Write(buffer, offset, count);
       }
-      catch (Exception e) {
-        _serialPort = null;
+      catch (Exception) {
+        _timer?.Stop();
+        SerialDisconnect();
         LogOutput?.Invoke(this, new LogOutputEventArgs { Text = "Write on Serial Port failed." });
       }
     }
