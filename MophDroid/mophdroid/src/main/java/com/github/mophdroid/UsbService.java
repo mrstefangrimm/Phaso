@@ -210,13 +210,13 @@ public class UsbService extends Service {
             }
             if (device==null) {
                 // There are no USB devices connected (but usb host were listed). Send an intent to MainActivity.
-                Intent intent = new Intent(ACTION_NO_USB);
+                Intent intent = new Intent(ACTION_NO_USB).setPackage(getPackageName());
                 sendBroadcast(intent);
             }
         } else {
             Log.d(TAG, "findSerialPortDevice() usbManager returned empty device list." );
             // There is no USB devices connected. Send an intent to MainActivity
-            Intent intent = new Intent(ACTION_NO_USB);
+            Intent intent = new Intent(ACTION_NO_USB).setPackage(getPackageName());
             sendBroadcast(intent);
         }
     }
@@ -278,22 +278,22 @@ public class UsbService extends Service {
                     //Thread.sleep(2000); // sleep some. YMMV with different chips.
                     
                     // Everything went as expected. Send an intent to MainActivity
-                    Intent intent = new Intent(ACTION_USB_READY);
+                    Intent intent = new Intent(ACTION_USB_READY).setPackage(getPackageName());
                     context.sendBroadcast(intent);
                 } else {
                     // Serial port could not be opened, maybe an I/O error or if CDC driver was chosen, it does not really fit
                     // Send an Intent to Main Activity
                     if (serialPort instanceof CDCSerialDevice) {
-                        Intent intent = new Intent(ACTION_CDC_DRIVER_NOT_WORKING);
+                        Intent intent = new Intent(ACTION_CDC_DRIVER_NOT_WORKING).setPackage(getPackageName());
                         context.sendBroadcast(intent);
                     } else {
-                        Intent intent = new Intent(ACTION_USB_DEVICE_NOT_WORKING);
+                        Intent intent = new Intent(ACTION_USB_DEVICE_NOT_WORKING).setPackage(getPackageName());
                         context.sendBroadcast(intent);
                     }
                 }
             } else {
                 // No driver for given device, even generic CDC driver could not be loaded
-                Intent intent = new Intent(ACTION_USB_NOT_SUPPORTED);
+                Intent intent = new Intent(ACTION_USB_NOT_SUPPORTED).setPackage(getPackageName());
                 context.sendBroadcast(intent);
             }
         }
