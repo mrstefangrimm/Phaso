@@ -21,6 +21,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
     '(window:resize)': 'onResize($event)',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [IsocalEngine3dService],
   imports: [
     MatSidenavContainer,
     MatSidenav,
@@ -67,7 +68,6 @@ export class IsocalComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     console.info(IsocalComponent.name, 'ngOnDestroy');
-    this.engine3d.ngOnDestroy();
   }
 
   onResize(event: Event) {

@@ -7,10 +7,11 @@ import { Vector3 } from 'three';
 import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Subscription } from 'rxjs';
-import { LoadableObject, LoadedObject, NotLoadedObject } from 'threeobject';
+import { LoadableObject } from 'threeobject';
 import { BASE_URL } from '../shared/tokens';
+import { GroupEntry, GroupLoadConfig, loadOrReuseGroup } from '../shared/ui/loadgroup.helper';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class LungEngine3dService implements OnDestroy {
   private ngZone = inject(NgZone);
   private readonly baseUrl = inject(BASE_URL);
@@ -26,6 +27,8 @@ export class LungEngine3dService implements OnDestroy {
   private readonly onDomContentLoaded = () => this.render();
 
   private meshes: THREE.Object3D[] = [];
+  private groups: GroupEntry[] = [];
+  private materials: THREE.Material[] = [];
   private subscriptions = new Subscription();
 
   private backGround: THREE.Color | null = null;
@@ -74,24 +77,10 @@ export class LungEngine3dService implements OnDestroy {
     this.controls?.dispose();
     this.meshes.forEach((m) => this.scene?.remove(m));
     this.meshes = [];
-    this.materialTissue?.dispose();
-    this.materialTissueXray?.dispose();
-    this.materialLeftLungInsertXray?.dispose();
-    this.materialSkeleton?.dispose();
-    this.materialSkeletonXray?.dispose();
-    this.materialLungs?.dispose();
-    this.materialLungsXray?.dispose();
-    this.materialTarget?.dispose();
-    this.materialTargetXray?.dispose();
-    this.chest?.dispose();
-    this.skeleton?.dispose();
-    this.lungRight?.dispose();
-    this.lungLeft?.dispose();
-    this.lungLeftInsert?.dispose();
-    this.upperCylinder?.dispose();
-    this.lowerCylinder?.dispose();
-    this.target?.dispose();
-    this.secondTarget?.dispose();
+    this.materials.forEach((m) => m.dispose());
+    this.materials = [];
+    this.groups.forEach((g) => g.object.dispose());
+    this.groups = [];
     this.renderer?.dispose();
   }
 
@@ -204,225 +193,126 @@ export class LungEngine3dService implements OnDestroy {
       opacity: 0.4,
       transparent: true,
     });
+    this.materials = [
+      this.materialTissue,
+      this.materialTissueXray,
+      this.materialLeftLungInsertXray,
+      this.materialSkeleton,
+      this.materialSkeletonXray,
+      this.materialLungs,
+      this.materialLungsXray,
+      this.materialTarget,
+      this.materialTargetXray,
+    ];
+    this.groups = [];
 
     const originOffset = new Vector3(0, 0, 0);
+    const upperOrigin = new Vector3(-35.2, 0, -45);
+    const lowerOrigin = new Vector3(-35.2, 0, 45);
 
-    LoadedObject.tryAdd(this.chest).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.chest = new LoadedObject();
-        this.chest.origin = new Vector3(0, 0, 0);
-        this.chest.directionVector = new Vector3(0, -1, 0);
-        this.chest.position = originOffset;
-        this.chest.material = this.materialTissue;
-        this.subscriptions.add(
-          this.chest.load(this.baseUrl + 'assets/No3-ChestPositive.obj').subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.chest = new NotLoadedObject();
-              console.warn(LungEngine3dService.name, 'createScene', 'chest is not shown');
-            },
-          ),
-        );
+    const groupConfigs: GroupLoadConfig[] = [
+      {
+        current: this.chest,
+        origin: originOffset,
+        position: originOffset,
+        material: this.materialTissue,
+        xrayMaterial: this.materialTissueXray,
+        assetUrl: this.baseUrl + 'assets/No3-ChestPositive.obj',
+        label: 'chest',
+        assign: (obj) => (this.chest = obj),
       },
-    );
+      {
+        current: this.skeleton,
+        origin: originOffset,
+        position: originOffset,
+        material: this.materialSkeleton,
+        xrayMaterial: this.materialSkeletonXray,
+        assetUrl: this.baseUrl + 'assets/No3-Skeleton.obj',
+        label: 'skeleton',
+        assign: (obj) => (this.skeleton = obj),
+      },
+      {
+        current: this.lungRight,
+        origin: originOffset,
+        position: originOffset,
+        material: this.materialLungs,
+        xrayMaterial: this.materialLungsXray,
+        assetUrl: this.baseUrl + 'assets/No3-LungRight.obj',
+        label: 'lung right',
+        assign: (obj) => (this.lungRight = obj),
+      },
+      {
+        current: this.lungLeft,
+        origin: originOffset,
+        position: originOffset,
+        material: this.materialLungs,
+        xrayMaterial: this.materialLungsXray,
+        assetUrl: this.baseUrl + 'assets/No3-LungLeft.obj',
+        label: 'lung left',
+        assign: (obj) => (this.lungLeft = obj),
+      },
+      {
+        current: this.lungLeftInsert,
+        origin: originOffset,
+        position: originOffset,
+        material: this.materialTissue,
+        xrayMaterial: this.materialLeftLungInsertXray,
+        assetUrl: this.baseUrl + 'assets/No3-LungLeftInsert.obj',
+        label: 'lung left insert',
+        assign: (obj) => (this.lungLeftInsert = obj),
+      },
+      {
+        current: this.upperCylinder,
+        origin: upperOrigin,
+        position: originOffset,
+        material: this.materialLungs,
+        xrayMaterial: this.materialLungsXray,
+        assetUrl: this.baseUrl + 'assets/No3-LungLeftUpperCylinder.obj',
+        label: 'upper cylinder',
+        assign: (obj) => (this.upperCylinder = obj),
+      },
+      {
+        current: this.target,
+        origin: upperOrigin,
+        position: originOffset,
+        material: this.materialTarget,
+        xrayMaterial: this.materialTargetXray,
+        assetUrl: this.baseUrl + 'assets/No3-LungLeftUpperCylinderInsert.obj',
+        label: 'primary target',
+        assign: (obj) => (this.target = obj),
+      },
+      {
+        current: this.lowerCylinder,
+        origin: lowerOrigin,
+        position: originOffset,
+        material: this.materialLungs,
+        xrayMaterial: this.materialLungsXray,
+        assetUrl: this.baseUrl + 'assets/No3-LungLeftLowerCylinder.obj',
+        label: 'lower cylinder',
+        assign: (obj) => (this.lowerCylinder = obj),
+      },
+      {
+        current: this.secondTarget,
+        origin: lowerOrigin,
+        position: originOffset,
+        material: this.materialTarget,
+        xrayMaterial: this.materialTargetXray,
+        assetUrl: this.baseUrl + 'assets/No3-LungLeftLowerCylinderInsert.obj',
+        label: 'secondary target',
+        assign: (obj) => (this.secondTarget = obj),
+      },
+    ];
 
-    LoadedObject.tryAdd(this.skeleton).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.skeleton = new LoadedObject();
-        this.skeleton.origin = new Vector3(0, 0, 0);
-        this.skeleton.directionVector = new Vector3(0, -1, 0);
-        this.skeleton.position = originOffset;
-        this.skeleton.material = this.materialSkeleton;
-        this.subscriptions.add(
-          this.skeleton.load(this.baseUrl + 'assets/No3-Skeleton.obj').subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.skeleton = new NotLoadedObject();
-              console.warn(LungEngine3dService.name, 'createScene', 'skeleton is not shown');
-            },
-          ),
-        );
-      },
-    );
-
-    LoadedObject.tryAdd(this.lungRight).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.lungRight = new LoadedObject();
-        this.lungRight.origin = new Vector3(0, 0, 0);
-        this.lungRight.directionVector = new Vector3(0, -1, 0);
-        this.lungRight.position = originOffset;
-        this.lungRight.material = this.materialLungs;
-        this.subscriptions.add(
-          this.lungRight.load(this.baseUrl + 'assets/No3-LungRight.obj').subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.lungRight = new NotLoadedObject();
-              console.warn(LungEngine3dService.name, 'createScene', 'lung right is not shown');
-            },
-          ),
-        );
-      },
-    );
-
-    LoadedObject.tryAdd(this.lungLeft).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.lungLeft = new LoadedObject();
-        this.lungLeft.origin = new Vector3(0, 0, 0);
-        this.lungLeft.directionVector = new Vector3(0, -1, 0);
-        this.lungLeft.position = originOffset;
-        this.lungLeft.material = this.materialLungs;
-        this.subscriptions.add(
-          this.lungLeft.load(this.baseUrl + 'assets/No3-LungLeft.obj').subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.lungLeft = new NotLoadedObject();
-              console.warn(LungEngine3dService.name, 'createScene', 'lung left is not shown');
-            },
-          ),
-        );
-      },
-    );
-
-    LoadedObject.tryAdd(this.lungLeftInsert).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.lungLeftInsert = new LoadedObject();
-        this.lungLeftInsert.origin = new Vector3(0, 0, 0);
-        this.lungLeftInsert.directionVector = new Vector3(0, -1, 0);
-        this.lungLeftInsert.position = originOffset;
-        this.lungLeftInsert.material = this.materialTissue;
-        this.subscriptions.add(
-          this.lungLeftInsert.load(this.baseUrl + 'assets/No3-LungLeftInsert.obj').subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.lungLeftInsert = new NotLoadedObject();
-              console.warn(
-                LungEngine3dService.name,
-                'createScene',
-                'lung left insert is not shown',
-              );
-            },
-          ),
-        );
-      },
-    );
-
-    LoadedObject.tryAdd(this.upperCylinder).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.upperCylinder = new LoadedObject();
-        this.upperCylinder.origin = new Vector3(-35.2, 0, -45);
-        this.upperCylinder.directionVector = new Vector3(0, -1, 0);
-        this.upperCylinder.position = originOffset;
-        this.upperCylinder.material = this.materialLungs;
-        this.subscriptions.add(
-          this.upperCylinder.load(this.baseUrl + 'assets/No3-LungLeftUpperCylinder.obj').subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.upperCylinder = new NotLoadedObject();
-              console.warn(LungEngine3dService.name, 'createScene', 'upper cylinder is not shown');
-            },
-          ),
-        );
-      },
-    );
-
-    LoadedObject.tryAdd(this.target).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.target = new LoadedObject();
-        this.target.origin = new Vector3(-35.2, 0, -45);
-        this.target.directionVector = new Vector3(0, -1, 0);
-        this.target.position = originOffset;
-        this.target.material = this.materialTarget;
-        this.subscriptions.add(
-          this.target.load(this.baseUrl + 'assets/No3-LungLeftUpperCylinderInsert.obj').subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.target = new NotLoadedObject();
-              console.warn(LungEngine3dService.name, 'createScene', 'primary target is not shown');
-            },
-          ),
-        );
-      },
-    );
-
-    LoadedObject.tryAdd(this.lowerCylinder).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.lowerCylinder = new LoadedObject();
-        this.lowerCylinder.origin = new Vector3(-35.2, 0, 45);
-        this.lowerCylinder.directionVector = new Vector3(0, -1, 0);
-        this.lowerCylinder.position = originOffset;
-        this.lowerCylinder.material = this.materialLungs;
-        this.subscriptions.add(
-          this.lowerCylinder.load(this.baseUrl + 'assets/No3-LungLeftLowerCylinder.obj').subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.lowerCylinder = new NotLoadedObject();
-              console.warn(LungEngine3dService.name, 'createScene', 'lower cylinder is not shown');
-            },
-          ),
-        );
-      },
-    );
-
-    LoadedObject.tryAdd(this.secondTarget).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.secondTarget = new LoadedObject();
-        this.secondTarget.origin = new Vector3(-35.2, 0, 45);
-        this.secondTarget.directionVector = new Vector3(0, -1, 0);
-        this.secondTarget.position = originOffset;
-        this.secondTarget.material = this.materialTarget;
-        this.subscriptions.add(
-          this.secondTarget
-            .load(this.baseUrl + 'assets/No3-LungLeftLowerCylinderInsert.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-                this.meshes.push(object3d);
-              },
-              () => {
-                this.secondTarget = new NotLoadedObject();
-                console.warn(
-                  LungEngine3dService.name,
-                  'createScene',
-                  'secondary target is not shown',
-                );
-              },
-            ),
-        );
-      },
-    );
+    for (const cfg of groupConfigs) {
+      loadOrReuseGroup(
+        this.scene,
+        this.meshes,
+        this.groups,
+        this.subscriptions,
+        LungEngine3dService.name,
+        cfg,
+      );
+    }
   }
 
   setSize(width: number, height: number) {
@@ -463,30 +353,9 @@ export class LungEngine3dService implements OnDestroy {
 
   setXray(xray: boolean) {
     console.info(LungEngine3dService.name, 'setXray', xray);
-    if (xray) {
-      this.scene.background = this.backGroundXray;
-
-      this.chest.setMaterial(this.materialTissueXray);
-      this.skeleton.setMaterial(this.materialSkeletonXray);
-      this.lungRight.setMaterial(this.materialLungsXray);
-      this.lungLeft.setMaterial(this.materialLungsXray);
-      this.lungLeftInsert.setMaterial(this.materialLeftLungInsertXray);
-      this.upperCylinder.setMaterial(this.materialLungsXray);
-      this.target.setMaterial(this.materialTargetXray);
-      this.lowerCylinder.setMaterial(this.materialLungsXray);
-      this.secondTarget.setMaterial(this.materialTargetXray);
-    } else {
-      this.scene.background = this.backGround;
-
-      this.chest.setMaterial(this.materialTissue);
-      this.skeleton.setMaterial(this.materialSkeleton);
-      this.lungRight.setMaterial(this.materialLungs);
-      this.lungLeft.setMaterial(this.materialLungs);
-      this.lungLeftInsert.setMaterial(this.materialTissue);
-      this.upperCylinder.setMaterial(this.materialLungs);
-      this.target.setMaterial(this.materialTarget);
-      this.lowerCylinder.setMaterial(this.materialLungs);
-      this.secondTarget.setMaterial(this.materialTarget);
+    this.scene.background = xray ? this.backGroundXray : this.backGround;
+    for (const { object, material, xrayMaterial } of this.groups) {
+      object.setMaterial(xray ? xrayMaterial : material);
     }
   }
 }

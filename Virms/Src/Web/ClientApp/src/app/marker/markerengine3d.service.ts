@@ -9,7 +9,7 @@ import { Subscription } from 'rxjs';
 import { LoadableObject, LoadedObject, NotLoadedObject, ThreeObject } from 'threeobject';
 import { BASE_URL } from '../shared/tokens';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class MarkerEngine3dService implements OnDestroy {
   private ngZone = inject(NgZone);
   private readonly baseUrl = inject(BASE_URL);

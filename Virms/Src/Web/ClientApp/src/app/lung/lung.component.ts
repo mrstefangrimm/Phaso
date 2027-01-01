@@ -37,6 +37,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
     '(window:resize)': 'onResize($event)',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [LungEngine3dService, GatingEngine3dService],
   imports: [
     MatSidenavContainer,
     MatSidenav,
@@ -105,8 +106,6 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
 
   ngOnDestroy() {
     console.info(LungComponent.name, 'ngOnDestroy');
-    this.engine3d.ngOnDestroy();
-    this.gatingEngine3d.ngOnDestroy();
     this.onDestroy();
   }
 

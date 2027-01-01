@@ -17,26 +17,33 @@ describe('LiverComponent', () => {
         { provide: BASE_URL, useValue: '/api' },
         { provide: PROD_MODE, useValue: false },
         LiverService,
-        {
-          provide: LiverEngine3dService,
-          useValue: {
-            createScene: vi.fn(),
-            animate: vi.fn(),
-            setTransparent: vi.fn(),
-            ngOnDestroy: vi.fn(),
-          },
-        },
-        {
-          provide: GatingEngine3dService,
-          useValue: {
-            createScene: vi.fn(),
-            animate: vi.fn(),
-            setTransparent: vi.fn(),
-            ngOnDestroy: vi.fn(),
-          },
-        },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(LiverComponent, {
+        set: {
+          providers: [
+            {
+              provide: LiverEngine3dService,
+              useValue: {
+                createScene: vi.fn(),
+                animate: vi.fn(),
+                setTransparent: vi.fn(),
+                ngOnDestroy: vi.fn(),
+              },
+            },
+            {
+              provide: GatingEngine3dService,
+              useValue: {
+                createScene: vi.fn(),
+                animate: vi.fn(),
+                setTransparent: vi.fn(),
+                ngOnDestroy: vi.fn(),
+              },
+            },
+          ],
+        },
+      })
+      .compileComponents();
   });
 
   it('should create the component', () => {

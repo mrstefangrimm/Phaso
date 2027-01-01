@@ -6,10 +6,11 @@ import { Vector3 } from 'three';
 import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Subscription } from 'rxjs';
-import { LoadableObject, LoadedObject, NotLoadedObject } from 'threeobject';
+import { LoadableObject } from 'threeobject';
 import { BASE_URL } from '../shared/tokens';
+import { GroupEntry, GroupLoadConfig, loadOrReuseGroup } from '../shared/ui/loadgroup.helper';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class LnrEngine3dService implements OnDestroy {
   private ngZone = inject(NgZone);
   private readonly baseUrl = inject(BASE_URL);
@@ -25,6 +26,8 @@ export class LnrEngine3dService implements OnDestroy {
   private readonly onDomContentLoaded = () => this.render();
 
   private meshes: THREE.Object3D[] = [];
+  private groups: GroupEntry[] = [];
+  private materials: THREE.Material[] = [];
   private subscriptions = new Subscription();
 
   private backGround: THREE.Color | null = null;
@@ -75,32 +78,10 @@ export class LnrEngine3dService implements OnDestroy {
     this.controls?.dispose();
     this.meshes.forEach((m) => this.scene?.remove(m));
     this.meshes = [];
-    this.materialBlue?.dispose();
-    this.materialWhite?.dispose();
-    this.materialAnthracite?.dispose();
-    this.materialSilver?.dispose();
-    this.materialGold?.dispose();
-    this.materialWood?.dispose();
-    this.materialXray?.dispose();
-    this.groupStaticCoverBlue?.dispose();
-    this.groupStaticCoverSilver?.dispose();
-    this.groupStaticBaseSilver?.dispose();
-    this.groupStaticBaseGold?.dispose();
-    this.groupStaticBaseAnthracite?.dispose();
-    this.groupStaticBaseBlue?.dispose();
-    this.groupCarriageSilver?.dispose();
-    this.groupCarriageBlue?.dispose();
-    this.groupCarriageGold?.dispose();
-    this.groupCarriageAnthracite?.dispose();
-    this.groupServoArmGold?.dispose();
-    this.groupServoArmSilver?.dispose();
-    this.groupServoArmAnthracite?.dispose();
-    this.groupServoArmBlue?.dispose();
-    this.groupRotationWhite?.dispose();
-    this.groupRotationWood?.dispose();
-    this.groupRotationBlue?.dispose();
-    this.groupRotationSilver?.dispose();
-    this.groupExtensionArm?.dispose();
+    this.materials.forEach((m) => m.dispose());
+    this.materials = [];
+    this.groups.forEach((g) => g.object.dispose());
+    this.groups = [];
     this.renderer?.dispose();
   }
 
@@ -186,442 +167,227 @@ export class LnrEngine3dService implements OnDestroy {
       opacity: 0.5,
       transparent: true,
     });
+    this.materials = [
+      this.materialBlue,
+      this.materialWhite,
+      this.materialAnthracite,
+      this.materialSilver,
+      this.materialGold,
+      this.materialWood,
+      this.materialXray,
+    ];
+    this.groups = [];
 
     const originOffset = new Vector3(0, 0, 0);
+    const servoArmOrigin = new Vector3(10.14, -46.93, 0);
+    const rotationOrigin = new Vector3(8.43, 0, -19);
+    const extensionArmOrigin = new Vector3(0.65, 2.41, 0);
 
-    LoadedObject.tryAdd(this.groupStaticCoverBlue).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupStaticCoverBlue = new LoadedObject();
-        this.groupStaticCoverBlue.origin = new Vector3(0, 0, 0);
-        this.groupStaticCoverBlue.directionVector = new Vector3(0, -1, 0);
-        this.groupStaticCoverBlue.position = originOffset;
-        this.groupStaticCoverBlue.material = this.materialBlue;
-        this.groupStaticCoverBlue
-          .loadInvisible(this.baseUrl + 'assets/LnR-VirmsGroupStaticCoverBlue.obj')
-          .subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-            },
-            () => {
-              this.groupStaticCoverBlue = new NotLoadedObject();
-              console.warn(LnrEngine3dService.name, 'createScene', 'cover is not shown');
-            },
-          );
+    const groupConfigs: GroupLoadConfig[] = [
+      {
+        current: this.groupStaticCoverBlue,
+        origin: originOffset,
+        position: originOffset,
+        material: this.materialBlue,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupStaticCoverBlue.obj',
+        visible: false,
+        label: 'cover',
+        assign: (obj) => (this.groupStaticCoverBlue = obj),
       },
-    );
-    LoadedObject.tryAdd(this.groupStaticCoverSilver).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupStaticCoverSilver = new LoadedObject();
-        this.groupStaticCoverSilver.origin = new Vector3(0, 0, 0);
-        this.groupStaticCoverSilver.directionVector = new Vector3(0, -1, 0);
-        this.groupStaticCoverSilver.position = originOffset;
-        this.groupStaticCoverSilver.material = this.materialSilver;
-        this.groupStaticCoverSilver
-          .loadInvisible(this.baseUrl + 'assets/LnR-VirmsGroupStaticCoverSilver.obj')
-          .subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-            },
-            () => {
-              this.groupStaticCoverSilver = new NotLoadedObject();
-              console.warn(LnrEngine3dService.name, 'createScene', 'cover is not shown');
-            },
-          );
+      {
+        current: this.groupStaticCoverSilver,
+        origin: originOffset,
+        position: originOffset,
+        material: this.materialSilver,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupStaticCoverSilver.obj',
+        visible: false,
+        label: 'cover',
+        assign: (obj) => (this.groupStaticCoverSilver = obj),
       },
-    );
-    LoadedObject.tryAdd(this.groupStaticBaseSilver).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupStaticBaseSilver = new LoadedObject();
-        this.groupStaticBaseSilver.origin = new Vector3(0, 0, 0);
-        this.groupStaticBaseSilver.directionVector = new Vector3(0, -1, 0);
-        this.groupStaticBaseSilver.position = originOffset;
-        this.groupStaticBaseSilver.material = this.materialSilver;
-        this.subscriptions.add(
-          this.groupStaticBaseSilver
-            .load(this.baseUrl + 'assets/LnR-VirmsGroupStaticBaseSilver.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-              },
-              () => {
-                this.groupStaticBaseSilver = new NotLoadedObject();
-                console.warn(LnrEngine3dService.name, 'createScene', 'base is not shown');
-              },
-            ),
-        );
+      {
+        current: this.groupStaticBaseSilver,
+        origin: originOffset,
+        position: originOffset,
+        material: this.materialSilver,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupStaticBaseSilver.obj',
+        label: 'base',
+        assign: (obj) => (this.groupStaticBaseSilver = obj),
       },
-    );
-    LoadedObject.tryAdd(this.groupStaticBaseGold).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupStaticBaseGold = new LoadedObject();
-        this.groupStaticBaseGold.origin = new Vector3(0, 0, 0);
-        this.groupStaticBaseGold.directionVector = new Vector3(0, -1, 0);
-        this.groupStaticBaseGold.position = originOffset;
-        this.groupStaticBaseGold.material = this.materialGold;
-        this.subscriptions.add(
-          this.groupStaticBaseGold
-            .load(this.baseUrl + 'assets/LnR-VirmsGroupStaticBaseGold.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-              },
-              () => {
-                this.groupStaticBaseGold = new NotLoadedObject();
-                console.warn(LnrEngine3dService.name, 'createScene', 'base is not shown');
-              },
-            ),
-        );
+      {
+        current: this.groupStaticBaseGold,
+        origin: originOffset,
+        position: originOffset,
+        material: this.materialGold,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupStaticBaseGold.obj',
+        label: 'base',
+        assign: (obj) => (this.groupStaticBaseGold = obj),
       },
-    );
-    LoadedObject.tryAdd(this.groupStaticBaseAnthracite).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupStaticBaseAnthracite = new LoadedObject();
-        this.groupStaticBaseAnthracite.origin = new Vector3(0, 0, 0);
-        this.groupStaticBaseAnthracite.directionVector = new Vector3(0, -1, 0);
-        this.groupStaticBaseAnthracite.position = originOffset;
-        this.groupStaticBaseAnthracite.material = this.materialAnthracite;
-        this.subscriptions.add(
-          this.groupStaticBaseAnthracite
-            .load(this.baseUrl + 'assets/LnR-VirmsGroupStaticBaseAnthracite.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-              },
-              () => {
-                this.groupStaticBaseAnthracite = new NotLoadedObject();
-                console.warn(LnrEngine3dService.name, 'createScene', 'base is not shown');
-              },
-            ),
-        );
+      {
+        current: this.groupStaticBaseAnthracite,
+        origin: originOffset,
+        position: originOffset,
+        material: this.materialAnthracite,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupStaticBaseAnthracite.obj',
+        label: 'base',
+        assign: (obj) => (this.groupStaticBaseAnthracite = obj),
       },
-    );
-    LoadedObject.tryAdd(this.groupStaticBaseBlue).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupStaticBaseBlue = new LoadedObject();
-        this.groupStaticBaseBlue.origin = new Vector3(0, 0, 0);
-        this.groupStaticBaseBlue.directionVector = new Vector3(0, -1, 0);
-        this.groupStaticBaseBlue.position = originOffset;
-        this.groupStaticBaseBlue.material = this.materialBlue;
-        this.subscriptions.add(
-          this.groupStaticBaseBlue
-            .load(this.baseUrl + 'assets/LnR-VirmsGroupStaticBaseBlue.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-              },
-              () => {
-                this.groupStaticBaseBlue = new NotLoadedObject();
-                console.warn(LnrEngine3dService.name, 'createScene', 'base not shown');
-              },
-            ),
-        );
+      {
+        current: this.groupStaticBaseBlue,
+        origin: originOffset,
+        position: originOffset,
+        material: this.materialBlue,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupStaticBaseBlue.obj',
+        label: 'base',
+        assign: (obj) => (this.groupStaticBaseBlue = obj),
       },
-    );
-    LoadedObject.tryAdd(this.groupCarriageSilver).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupCarriageSilver = new LoadedObject();
-        this.groupCarriageSilver.origin = new Vector3(0, 0, 0);
-        this.groupCarriageSilver.directionVector = new Vector3(0, -1, 0);
-        this.groupCarriageSilver.position = originOffset;
-        this.groupCarriageSilver.material = this.materialSilver;
-        this.subscriptions.add(
-          this.groupCarriageSilver
-            .load(this.baseUrl + 'assets/LnR-VirmsGroupCarriageSilver.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-              },
-              () => {
-                this.groupCarriageSilver = new NotLoadedObject();
-                console.warn(LnrEngine3dService.name, 'createScene', 'carriage is not shown');
-              },
-            ),
-        );
+      {
+        current: this.groupCarriageSilver,
+        origin: originOffset,
+        position: originOffset,
+        material: this.materialSilver,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupCarriageSilver.obj',
+        label: 'carriage',
+        assign: (obj) => (this.groupCarriageSilver = obj),
       },
-    );
-    LoadedObject.tryAdd(this.groupCarriageBlue).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupCarriageBlue = new LoadedObject();
-        this.groupCarriageBlue.origin = new Vector3(0, 0, 0);
-        this.groupCarriageBlue.directionVector = new Vector3(0, -1, 0);
-        this.groupCarriageBlue.position = originOffset;
-        this.groupCarriageBlue.material = this.materialBlue;
-        this.subscriptions.add(
-          this.groupCarriageBlue
-            .load(this.baseUrl + 'assets/LnR-VirmsGroupCarriageBlue.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-              },
-              () => {
-                this.groupCarriageBlue = new NotLoadedObject();
-                console.warn(LnrEngine3dService.name, 'createScene', 'carriage is not shown');
-              },
-            ),
-        );
+      {
+        current: this.groupCarriageBlue,
+        origin: originOffset,
+        position: originOffset,
+        material: this.materialBlue,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupCarriageBlue.obj',
+        label: 'carriage',
+        assign: (obj) => (this.groupCarriageBlue = obj),
       },
-    );
-    LoadedObject.tryAdd(this.groupCarriageGold).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupCarriageGold = new LoadedObject();
-        this.groupCarriageGold.origin = new Vector3(0, 0, 0);
-        this.groupCarriageGold.directionVector = new Vector3(0, -1, 0);
-        this.groupCarriageGold.position = originOffset;
-        this.groupCarriageGold.material = this.materialGold;
-        this.subscriptions.add(
-          this.groupCarriageGold
-            .load(this.baseUrl + 'assets/LnR-VirmsGroupCarriageGold.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-              },
-              () => {
-                this.groupCarriageGold = new NotLoadedObject();
-                console.warn(LnrEngine3dService.name, 'createScene', 'carriage is not shown');
-              },
-            ),
-        );
+      {
+        current: this.groupCarriageGold,
+        origin: originOffset,
+        position: originOffset,
+        material: this.materialGold,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupCarriageGold.obj',
+        label: 'carriage',
+        assign: (obj) => (this.groupCarriageGold = obj),
       },
-    );
-    LoadedObject.tryAdd(this.groupCarriageAnthracite).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupCarriageAnthracite = new LoadedObject();
-        this.groupCarriageAnthracite.origin = new Vector3(0, 0, 0);
-        this.groupCarriageAnthracite.directionVector = new Vector3(0, -1, 0);
-        this.groupCarriageAnthracite.position = originOffset;
-        this.groupCarriageAnthracite.material = this.materialAnthracite;
-        this.subscriptions.add(
-          this.groupCarriageAnthracite
-            .load(this.baseUrl + 'assets/LnR-VirmsGroupCarriageAnthracite.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-              },
-              () => {
-                this.groupCarriageAnthracite = new NotLoadedObject();
-                console.warn(LnrEngine3dService.name, 'createScene', 'carriage is not shown');
-              },
-            ),
-        );
+      {
+        current: this.groupCarriageAnthracite,
+        origin: originOffset,
+        position: originOffset,
+        material: this.materialAnthracite,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupCarriageAnthracite.obj',
+        label: 'carriage',
+        assign: (obj) => (this.groupCarriageAnthracite = obj),
       },
-    );
-    LoadedObject.tryAdd(this.groupServoArmGold).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupServoArmGold = new LoadedObject();
-        this.groupServoArmGold.origin = new Vector3(10.14, -46.93, 0);
-        this.groupServoArmGold.directionVector = new Vector3(0, -1, 0);
-        this.groupServoArmGold.position = originOffset;
-        this.groupServoArmGold.material = this.materialGold;
-        this.subscriptions.add(
-          this.groupServoArmGold
-            .load(this.baseUrl + 'assets/LnR-VirmsGroupServoArmGold.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-              },
-              () => {
-                this.groupServoArmGold = new NotLoadedObject();
-                console.warn(LnrEngine3dService.name, 'createScene', 'servo is not shown');
-              },
-            ),
-        );
+      {
+        current: this.groupServoArmGold,
+        origin: servoArmOrigin,
+        position: originOffset,
+        material: this.materialGold,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupServoArmGold.obj',
+        label: 'servo',
+        assign: (obj) => (this.groupServoArmGold = obj),
       },
-    );
-    LoadedObject.tryAdd(this.groupServoArmSilver).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupServoArmSilver = new LoadedObject();
-        this.groupServoArmSilver.origin = new Vector3(10.14, -46.93, 0);
-        this.groupServoArmSilver.directionVector = new Vector3(0, -1, 0);
-        this.groupServoArmSilver.position = originOffset;
-        this.groupServoArmSilver.material = this.materialSilver;
-        this.subscriptions.add(
-          this.groupServoArmSilver
-            .load(this.baseUrl + 'assets/LnR-VirmsGroupServoArmSilver.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-              },
-              () => {
-                this.groupServoArmSilver = new NotLoadedObject();
-                console.warn(LnrEngine3dService.name, 'createScene', 'servo is not shown');
-              },
-            ),
-        );
+      {
+        current: this.groupServoArmSilver,
+        origin: servoArmOrigin,
+        position: originOffset,
+        material: this.materialSilver,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupServoArmSilver.obj',
+        label: 'servo',
+        assign: (obj) => (this.groupServoArmSilver = obj),
       },
-    );
-    LoadedObject.tryAdd(this.groupServoArmAnthracite).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupServoArmAnthracite = new LoadedObject();
-        this.groupServoArmAnthracite.origin = new Vector3(10.14, -46.93, 0);
-        this.groupServoArmAnthracite.directionVector = new Vector3(0, -1, 0);
-        this.groupServoArmAnthracite.position = originOffset;
-        this.groupServoArmAnthracite.material = this.materialAnthracite;
-        this.subscriptions.add(
-          this.groupServoArmAnthracite
-            .load(this.baseUrl + 'assets/LnR-VirmsGroupServoArmAnthracite.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-              },
-              () => {
-                this.groupServoArmAnthracite = new NotLoadedObject();
-                console.warn(LnrEngine3dService.name, 'createScene', 'servo is not shown');
-              },
-            ),
-        );
+      {
+        current: this.groupServoArmAnthracite,
+        origin: servoArmOrigin,
+        position: originOffset,
+        material: this.materialAnthracite,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupServoArmAnthracite.obj',
+        label: 'servo',
+        assign: (obj) => (this.groupServoArmAnthracite = obj),
       },
-    );
-    LoadedObject.tryAdd(this.groupServoArmBlue).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupServoArmBlue = new LoadedObject();
-        this.groupServoArmBlue.origin = new Vector3(10.14, -46.93, 0);
-        this.groupServoArmBlue.directionVector = new Vector3(0, -1, 0);
-        this.groupServoArmBlue.position = originOffset;
-        this.groupServoArmBlue.material = this.materialBlue;
-        this.subscriptions.add(
-          this.groupServoArmBlue
-            .load(this.baseUrl + 'assets/LnR-VirmsGroupServoArmBlue.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-              },
-              () => {
-                this.groupServoArmBlue = new NotLoadedObject();
-                console.warn(LnrEngine3dService.name, 'createScene', 'servo is not shown');
-              },
-            ),
-        );
+      {
+        current: this.groupServoArmBlue,
+        origin: servoArmOrigin,
+        position: originOffset,
+        material: this.materialBlue,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupServoArmBlue.obj',
+        label: 'servo',
+        assign: (obj) => (this.groupServoArmBlue = obj),
       },
-    );
-    LoadedObject.tryAdd(this.groupRotationWhite).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupRotationWhite = new LoadedObject();
-        this.groupRotationWhite.origin = new Vector3(8.43, 0, -19);
-        this.groupRotationWhite.directionVector = new Vector3(0, -1, 0);
-        this.groupRotationWhite.position = originOffset;
-        this.groupRotationWhite.material = this.materialWhite;
-        this.subscriptions.add(
-          this.groupRotationWhite
-            .load(this.baseUrl + 'assets/LnR-VirmsGroupRotationWhite.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-              },
-              () => {
-                this.groupRotationWhite = new NotLoadedObject();
-                console.warn(LnrEngine3dService.name, 'createScene', 'rotation group is not shown');
-              },
-            ),
-        );
+      {
+        current: this.groupRotationWhite,
+        origin: rotationOrigin,
+        position: originOffset,
+        material: this.materialWhite,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupRotationWhite.obj',
+        label: 'rotation group',
+        assign: (obj) => (this.groupRotationWhite = obj),
       },
-    );
-    LoadedObject.tryAdd(this.groupRotationWood).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupRotationWood = new LoadedObject();
-        this.groupRotationWood.origin = new Vector3(8.43, 0, -19);
-        this.groupRotationWood.directionVector = new Vector3(0, -1, 0);
-        this.groupRotationWood.position = originOffset;
-        this.groupRotationWood.material = this.materialWood;
-        this.subscriptions.add(
-          this.groupRotationWood
-            .load(this.baseUrl + 'assets/LnR-VirmsGroupRotationWood.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-              },
-              () => {
-                this.groupRotationWood = new NotLoadedObject();
-                console.warn(LnrEngine3dService.name, 'createScene', 'rotation group is not shown');
-              },
-            ),
-        );
+      {
+        current: this.groupRotationWood,
+        origin: rotationOrigin,
+        position: originOffset,
+        material: this.materialWood,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupRotationWood.obj',
+        label: 'rotation group',
+        assign: (obj) => (this.groupRotationWood = obj),
       },
-    );
-    LoadedObject.tryAdd(this.groupRotationBlue).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupRotationBlue = new LoadedObject();
-        this.groupRotationBlue.origin = new Vector3(8.43, 0, -19);
-        this.groupRotationBlue.directionVector = new Vector3(0, -1, 0);
-        this.groupRotationBlue.position = originOffset;
-        this.groupRotationBlue.material = this.materialBlue;
-        this.subscriptions.add(
-          this.groupRotationBlue
-            .load(this.baseUrl + 'assets/LnR-VirmsGroupRotationBlue.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-              },
-              () => {
-                this.groupRotationBlue = new NotLoadedObject();
-                console.warn(LnrEngine3dService.name, 'createScene', 'rotation group is not shown');
-              },
-            ),
-        );
+      {
+        current: this.groupRotationBlue,
+        origin: rotationOrigin,
+        position: originOffset,
+        material: this.materialBlue,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupRotationBlue.obj',
+        label: 'rotation group',
+        assign: (obj) => (this.groupRotationBlue = obj),
       },
-    );
-    LoadedObject.tryAdd(this.groupRotationSilver).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupRotationSilver = new LoadedObject();
-        this.groupRotationSilver.origin = new Vector3(8.43, 0, -19);
-        this.groupRotationSilver.directionVector = new Vector3(0, -1, 0);
-        this.groupRotationSilver.position = originOffset;
-        this.groupRotationSilver.material = this.materialSilver;
-        this.subscriptions.add(
-          this.groupRotationSilver
-            .load(this.baseUrl + 'assets/LnR-VirmsGroupRotationSilver.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-              },
-              () => {
-                this.groupRotationSilver = new NotLoadedObject();
-                console.warn(LnrEngine3dService.name, 'createScene', 'rotation group is not shown');
-              },
-            ),
-        );
+      {
+        current: this.groupRotationSilver,
+        origin: rotationOrigin,
+        position: originOffset,
+        material: this.materialSilver,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupRotationSilver.obj',
+        label: 'rotation group',
+        assign: (obj) => (this.groupRotationSilver = obj),
       },
-    );
-    LoadedObject.tryAdd(this.groupExtensionArm).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.groupExtensionArm = new LoadedObject();
-        this.groupExtensionArm.origin = new Vector3(0.65, 2.41, 0);
-        this.groupExtensionArm.directionVector = new Vector3(0, -1, 0);
-        this.groupExtensionArm.position = originOffset;
-        this.groupExtensionArm.material = this.materialBlue;
-        this.subscriptions.add(
-          this.groupExtensionArm
-            .load(this.baseUrl + 'assets/LnR-VirmsGroupExtensionArm.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-              },
-              () => {
-                this.groupExtensionArm = new NotLoadedObject();
-                console.warn(LnrEngine3dService.name, 'createScene', 'extension arm is not shown');
-              },
-            ),
-        );
+      {
+        current: this.groupExtensionArm,
+        origin: extensionArmOrigin,
+        position: originOffset,
+        material: this.materialBlue,
+        xrayMaterial: this.materialXray,
+        assetUrl: this.baseUrl + 'assets/LnR-VirmsGroupExtensionArm.obj',
+        label: 'extension arm',
+        assign: (obj) => (this.groupExtensionArm = obj),
       },
-    );
+    ];
+
+    for (const cfg of groupConfigs) {
+      loadOrReuseGroup(
+        this.scene,
+        this.meshes,
+        this.groups,
+        this.subscriptions,
+        LnrEngine3dService.name,
+        cfg,
+      );
+    }
   }
 
   setSize(width: number, height: number) {
@@ -661,50 +427,9 @@ export class LnrEngine3dService implements OnDestroy {
 
   setTransparent(transparent: boolean) {
     console.info(LnrEngine3dService.name, 'setTransparent', transparent);
-    if (transparent) {
-      this.scene.background = this.backGroundXray;
-
-      this.groupStaticCoverBlue.setMaterial(this.materialXray);
-      this.groupStaticCoverSilver.setMaterial(this.materialXray);
-      this.groupStaticBaseSilver.setMaterial(this.materialXray);
-      this.groupStaticBaseGold.setMaterial(this.materialXray);
-      this.groupStaticBaseAnthracite.setMaterial(this.materialXray);
-      this.groupStaticBaseBlue.setMaterial(this.materialXray);
-      this.groupCarriageSilver.setMaterial(this.materialXray);
-      this.groupCarriageBlue.setMaterial(this.materialXray);
-      this.groupCarriageGold.setMaterial(this.materialXray);
-      this.groupCarriageAnthracite.setMaterial(this.materialXray);
-      this.groupServoArmGold.setMaterial(this.materialXray);
-      this.groupServoArmSilver.setMaterial(this.materialXray);
-      this.groupServoArmAnthracite.setMaterial(this.materialXray);
-      this.groupServoArmBlue.setMaterial(this.materialXray);
-      this.groupRotationWhite.setMaterial(this.materialXray);
-      this.groupRotationWood.setMaterial(this.materialXray);
-      this.groupRotationBlue.setMaterial(this.materialXray);
-      this.groupRotationSilver.setMaterial(this.materialXray);
-      this.groupExtensionArm.setMaterial(this.materialXray);
-    } else {
-      this.scene.background = this.backGround;
-
-      this.groupStaticCoverBlue.setMaterial(this.materialBlue);
-      this.groupStaticCoverSilver.setMaterial(this.materialSilver);
-      this.groupStaticBaseSilver.setMaterial(this.materialSilver);
-      this.groupStaticBaseGold.setMaterial(this.materialGold);
-      this.groupStaticBaseAnthracite.setMaterial(this.materialAnthracite);
-      this.groupStaticBaseBlue.setMaterial(this.materialBlue);
-      this.groupCarriageSilver.setMaterial(this.materialSilver);
-      this.groupCarriageBlue.setMaterial(this.materialBlue);
-      this.groupCarriageGold.setMaterial(this.materialGold);
-      this.groupCarriageAnthracite.setMaterial(this.materialAnthracite);
-      this.groupServoArmGold.setMaterial(this.materialGold);
-      this.groupServoArmSilver.setMaterial(this.materialSilver);
-      this.groupServoArmAnthracite.setMaterial(this.materialAnthracite);
-      this.groupServoArmBlue.setMaterial(this.materialBlue);
-      this.groupRotationWhite.setMaterial(this.materialWhite);
-      this.groupRotationWood.setMaterial(this.materialWood);
-      this.groupRotationBlue.setMaterial(this.materialBlue);
-      this.groupRotationSilver.setMaterial(this.materialSilver);
-      this.groupExtensionArm.setMaterial(this.materialBlue);
+    this.scene.background = transparent ? this.backGroundXray : this.backGround;
+    for (const { object, material, xrayMaterial } of this.groups) {
+      object.setMaterial(transparent ? xrayMaterial : material);
     }
   }
 }

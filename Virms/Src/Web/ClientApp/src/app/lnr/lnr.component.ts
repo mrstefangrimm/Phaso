@@ -21,6 +21,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
     '(window:resize)': 'onResize($event)',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [LnrEngine3dService],
   imports: [
     MatSidenavContainer,
     MatSidenav,
@@ -65,7 +66,6 @@ export class LnrComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     console.info(LnrComponent.name, 'ngOnDestroy');
-    this.engine3d.ngOnDestroy();
   }
 
   onResize(event: Event) {

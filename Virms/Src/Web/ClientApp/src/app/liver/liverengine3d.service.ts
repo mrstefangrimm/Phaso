@@ -7,10 +7,11 @@ import { Vector3 } from 'three';
 import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Subscription } from 'rxjs';
-import { LoadableObject, LoadedObject, NotLoadedObject } from 'threeobject';
+import { LoadableObject } from 'threeobject';
 import { BASE_URL } from '../shared/tokens';
+import { GroupEntry, GroupLoadConfig, loadOrReuseGroup } from '../shared/ui/loadgroup.helper';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class LiverEngine3dService implements OnDestroy {
   private ngZone = inject(NgZone);
   private readonly baseUrl = inject(BASE_URL);
@@ -26,6 +27,8 @@ export class LiverEngine3dService implements OnDestroy {
   private readonly onDomContentLoaded = () => this.render();
 
   private meshes: THREE.Object3D[] = [];
+  private groups: GroupEntry[] = [];
+  private materials: THREE.Material[] = [];
   private subscriptions = new Subscription();
 
   private backGround: THREE.Color | null = null;
@@ -75,29 +78,10 @@ export class LiverEngine3dService implements OnDestroy {
     this.controls?.dispose();
     this.meshes.forEach((m) => this.scene?.remove(m));
     this.meshes = [];
-    this.materialLiver?.dispose();
-    this.materialLiver2?.dispose();
-    this.materialLiverXray?.dispose();
-    this.materialLiverXray2?.dispose();
-    this.materialSecondTarget?.dispose();
-    this.materialSecondTargetXray?.dispose();
-    this.materialMarker?.dispose();
-    this.materialMarkerXray?.dispose();
-    this.materialTissue?.dispose();
-    this.materialTissueXray?.dispose();
-    this.body?.dispose();
-    this.bodyInsertCenter?.dispose();
-    this.bodyInsertBack?.dispose();
-    this.cylinderLeft?.dispose();
-    this.cylinderLeftCylinder?.dispose();
-    this.cylinderLeftInsertCenter?.dispose();
-    this.cylinderLeftInsertBack?.dispose();
-    this.cylinderLeftMarkers?.dispose();
-    this.cylinderRight?.dispose();
-    this.cylinderRightCylinderCenter?.dispose();
-    this.cylinderRightCylinderBack?.dispose();
-    this.cylinderRightInsertCenter?.dispose();
-    this.cylinderRightInsertBack?.dispose();
+    this.materials.forEach((m) => m.dispose());
+    this.materials = [];
+    this.groups.forEach((g) => g.object.dispose());
+    this.groups = [];
     this.renderer?.dispose();
   }
 
@@ -191,359 +175,167 @@ export class LiverEngine3dService implements OnDestroy {
       opacity: 1,
       transparent: true,
     });
+    this.materials = [
+      this.materialLiver,
+      this.materialLiver2,
+      this.materialLiverXray,
+      this.materialLiverXray2,
+      this.materialSecondTarget,
+      this.materialSecondTargetXray,
+      this.materialMarker,
+      this.materialMarkerXray,
+      this.materialTissue,
+      this.materialTissueXray,
+    ];
+    this.groups = [];
 
     const originOffset = new Vector3(-40, 0, 50);
+    const zeroOrigin = new Vector3(0, 0, 0);
+    const rightOrigin = new Vector3(-60, 0, 0);
 
-    LoadedObject.tryAdd(this.body).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.body = new LoadedObject();
-        this.body.origin = new Vector3(0, 0, 0);
-        this.body.directionVector = new Vector3(0, -1, 0);
-        this.body.position = originOffset;
-        this.body.material = this.materialTissue;
-        this.subscriptions.add(
-          this.body.load(this.baseUrl + 'assets/No2-Body.obj').subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.body = new NotLoadedObject();
-              console.warn(LiverEngine3dService.name, 'createScene', 'body is not shown');
-            },
-          ),
-        );
+    const groupConfigs: GroupLoadConfig[] = [
+      {
+        current: this.body,
+        origin: zeroOrigin,
+        position: originOffset,
+        material: this.materialTissue,
+        xrayMaterial: this.materialTissueXray,
+        assetUrl: this.baseUrl + 'assets/No2-Body.obj',
+        label: 'body',
+        assign: (obj) => (this.body = obj),
       },
-    );
+      {
+        current: this.bodyInsertCenter,
+        origin: zeroOrigin,
+        position: originOffset,
+        material: this.materialLiver,
+        xrayMaterial: this.materialLiverXray,
+        assetUrl: this.baseUrl + 'assets/No2-BodyInsertCenter.obj',
+        label: 'bodyInsertCenter',
+        assign: (obj) => (this.bodyInsertCenter = obj),
+      },
+      {
+        current: this.bodyInsertBack,
+        origin: zeroOrigin,
+        position: originOffset,
+        material: this.materialTissue,
+        xrayMaterial: this.materialTissueXray,
+        assetUrl: this.baseUrl + 'assets/No2-BodyInsertBack.obj',
+        label: 'bodyInsertBack',
+        assign: (obj) => (this.bodyInsertBack = obj),
+      },
+      {
+        current: this.cylinderLeft,
+        origin: zeroOrigin,
+        position: originOffset,
+        material: this.materialTissue,
+        xrayMaterial: this.materialTissueXray,
+        assetUrl: this.baseUrl + 'assets/No2-CylinderLeft.obj',
+        label: 'cylinderLeft',
+        assign: (obj) => (this.cylinderLeft = obj),
+      },
+      {
+        current: this.cylinderLeftCylinder,
+        origin: zeroOrigin,
+        position: originOffset,
+        material: this.materialLiver2,
+        xrayMaterial: this.materialLiverXray2,
+        assetUrl: this.baseUrl + 'assets/No2-CylinderLeftCylinder.obj',
+        label: 'cylinderLeftCylinder',
+        assign: (obj) => (this.cylinderLeftCylinder = obj),
+      },
+      {
+        current: this.cylinderLeftInsertCenter,
+        origin: zeroOrigin,
+        position: originOffset,
+        material: this.materialLiver,
+        xrayMaterial: this.materialLiverXray,
+        assetUrl: this.baseUrl + 'assets/No2-CylinderLeftInsertCenter.obj',
+        label: 'cylinderLeftInsertCenter',
+        assign: (obj) => (this.cylinderLeftInsertCenter = obj),
+      },
+      {
+        current: this.cylinderLeftInsertBack,
+        origin: zeroOrigin,
+        position: originOffset,
+        material: this.materialTissue,
+        xrayMaterial: this.materialTissueXray,
+        assetUrl: this.baseUrl + 'assets/No2-CylinderLeftInsertBack.obj',
+        label: 'cylinderLeftInsertBack',
+        assign: (obj) => (this.cylinderLeftInsertBack = obj),
+      },
+      {
+        current: this.cylinderLeftMarkers,
+        origin: zeroOrigin,
+        position: originOffset,
+        material: this.materialMarker,
+        xrayMaterial: this.materialMarkerXray,
+        assetUrl: this.baseUrl + 'assets/No2-CylinderLeftMarkers.obj',
+        label: 'cylinderLeftMarkers',
+        assign: (obj) => (this.cylinderLeftMarkers = obj),
+      },
+      {
+        current: this.cylinderRight,
+        origin: rightOrigin,
+        position: originOffset,
+        material: this.materialTissue,
+        xrayMaterial: this.materialTissueXray,
+        assetUrl: this.baseUrl + 'assets/No2-CylinderRight.obj',
+        label: 'cylinderRight',
+        assign: (obj) => (this.cylinderRight = obj),
+      },
+      {
+        current: this.cylinderRightCylinderCenter,
+        origin: rightOrigin,
+        position: originOffset,
+        material: this.materialSecondTarget,
+        xrayMaterial: this.materialSecondTargetXray,
+        assetUrl: this.baseUrl + 'assets/No2-CylinderRightCylinderCenter.obj',
+        label: 'cylinderRightCylinderCenter',
+        assign: (obj) => (this.cylinderRightCylinderCenter = obj),
+      },
+      {
+        current: this.cylinderRightCylinderBack,
+        origin: rightOrigin,
+        position: originOffset,
+        material: this.materialTissue,
+        xrayMaterial: this.materialTissueXray,
+        assetUrl: this.baseUrl + 'assets/No2-CylinderRightCylinderBack.obj',
+        label: 'cylinderRightCylinderBack',
+        assign: (obj) => (this.cylinderRightCylinderBack = obj),
+      },
+      {
+        current: this.cylinderRightInsertCenter,
+        origin: rightOrigin,
+        position: originOffset,
+        material: this.materialLiver,
+        xrayMaterial: this.materialLiverXray,
+        assetUrl: this.baseUrl + 'assets/No2-CylinderRightInsertCenter.obj',
+        label: 'cylinderRightInsertCenter',
+        assign: (obj) => (this.cylinderRightInsertCenter = obj),
+      },
+      {
+        current: this.cylinderRightInsertBack,
+        origin: rightOrigin,
+        position: originOffset,
+        material: this.materialTissue,
+        xrayMaterial: this.materialTissueXray,
+        assetUrl: this.baseUrl + 'assets/No2-CylinderRightInsertBack.obj',
+        label: 'cylinderRightInsertBack',
+        assign: (obj) => (this.cylinderRightInsertBack = obj),
+      },
+    ];
 
-    LoadedObject.tryAdd(this.bodyInsertCenter).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.bodyInsertCenter = new LoadedObject();
-        this.bodyInsertCenter.origin = new Vector3(0, 0, 0);
-        this.bodyInsertCenter.directionVector = new Vector3(0, -1, 0);
-        this.bodyInsertCenter.position = originOffset;
-        this.bodyInsertCenter.material = this.materialLiver;
-        this.subscriptions.add(
-          this.bodyInsertCenter.load(this.baseUrl + 'assets/No2-BodyInsertCenter.obj').subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.bodyInsertCenter = new NotLoadedObject();
-              console.warn(
-                LiverEngine3dService.name,
-                'createScene',
-                'bodyInsertCenter is not shown',
-              );
-            },
-          ),
-        );
-      },
-    );
-
-    LoadedObject.tryAdd(this.bodyInsertBack).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.bodyInsertBack = new LoadedObject();
-        this.bodyInsertBack.origin = new Vector3(0, 0, 0);
-        this.bodyInsertBack.directionVector = new Vector3(0, -1, 0);
-        this.bodyInsertBack.position = originOffset;
-        this.bodyInsertBack.material = this.materialTissue;
-        this.subscriptions.add(
-          this.bodyInsertBack.load(this.baseUrl + 'assets/No2-BodyInsertBack.obj').subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.bodyInsertBack = new NotLoadedObject();
-              console.warn(LiverEngine3dService.name, 'createScene', 'bodyInsertBack is not shown');
-            },
-          ),
-        );
-      },
-    );
-
-    LoadedObject.tryAdd(this.cylinderLeft).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.cylinderLeft = new LoadedObject();
-        this.cylinderLeft.origin = new Vector3(0, 0, 0);
-        this.cylinderLeft.directionVector = new Vector3(0, -1, 0);
-        this.cylinderLeft.position = originOffset;
-        this.cylinderLeft.material = this.materialTissue;
-        this.subscriptions.add(
-          this.cylinderLeft.load(this.baseUrl + 'assets/No2-CylinderLeft.obj').subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.cylinderLeft = new NotLoadedObject();
-              console.warn(LiverEngine3dService.name, 'createScene', 'cylinderLeft is not shown');
-            },
-          ),
-        );
-      },
-    );
-
-    LoadedObject.tryAdd(this.cylinderLeftCylinder).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.cylinderLeftCylinder = new LoadedObject();
-        this.cylinderLeftCylinder.origin = new Vector3(0, 0, 0);
-        this.cylinderLeftCylinder.directionVector = new Vector3(0, -1, 0);
-        this.cylinderLeftCylinder.position = originOffset;
-        this.cylinderLeftCylinder.material = this.materialLiver2;
-        this.subscriptions.add(
-          this.cylinderLeftCylinder
-            .load(this.baseUrl + 'assets/No2-CylinderLeftCylinder.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-                this.meshes.push(object3d);
-              },
-              () => {
-                this.cylinderLeftCylinder = new NotLoadedObject();
-                console.warn(
-                  LiverEngine3dService.name,
-                  'createScene',
-                  'cylinderLeftCylinder is not shown',
-                );
-              },
-            ),
-        );
-      },
-    );
-
-    LoadedObject.tryAdd(this.cylinderLeftInsertCenter).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.cylinderLeftInsertCenter = new LoadedObject();
-        this.cylinderLeftInsertCenter.origin = new Vector3(0, 0, 0);
-        this.cylinderLeftInsertCenter.directionVector = new Vector3(0, -1, 0);
-        this.cylinderLeftInsertCenter.position = originOffset;
-        this.cylinderLeftInsertCenter.material = this.materialLiver;
-        this.subscriptions.add(
-          this.cylinderLeftInsertCenter
-            .load(this.baseUrl + 'assets/No2-CylinderLeftInsertCenter.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-                this.meshes.push(object3d);
-              },
-              () => {
-                this.cylinderLeftInsertCenter = new NotLoadedObject();
-                console.warn(
-                  LiverEngine3dService.name,
-                  'createScene',
-                  'cylinderLeftInsertCenter is not shown',
-                );
-              },
-            ),
-        );
-      },
-    );
-
-    LoadedObject.tryAdd(this.cylinderLeftInsertBack).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.cylinderLeftInsertBack = new LoadedObject();
-        this.cylinderLeftInsertBack.origin = new Vector3(0, 0, 0);
-        this.cylinderLeftInsertBack.directionVector = new Vector3(0, -1, 0);
-        this.cylinderLeftInsertBack.position = originOffset;
-        this.cylinderLeftInsertBack.material = this.materialTissue;
-        this.subscriptions.add(
-          this.cylinderLeftInsertBack
-            .load(this.baseUrl + 'assets/No2-CylinderLeftInsertBack.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-                this.meshes.push(object3d);
-              },
-              () => {
-                this.cylinderLeftInsertBack = new NotLoadedObject();
-                console.warn(
-                  LiverEngine3dService.name,
-                  'createScene',
-                  'cylinderLeftInsertBack is not shown',
-                );
-              },
-            ),
-        );
-      },
-    );
-
-    LoadedObject.tryAdd(this.cylinderLeftMarkers).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.cylinderLeftMarkers = new LoadedObject();
-        this.cylinderLeftMarkers.origin = new Vector3(0, 0, 0);
-        this.cylinderLeftMarkers.directionVector = new Vector3(0, -1, 0);
-        this.cylinderLeftMarkers.position = originOffset;
-        this.cylinderLeftMarkers.material = this.materialMarker;
-        this.subscriptions.add(
-          this.cylinderLeftMarkers
-            .load(this.baseUrl + 'assets/No2-CylinderLeftMarkers.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-                this.meshes.push(object3d);
-              },
-              () => {
-                this.cylinderLeftMarkers = new NotLoadedObject();
-                console.warn(
-                  LiverEngine3dService.name,
-                  'createScene',
-                  'cylinderLeftMarkers is not shown',
-                );
-              },
-            ),
-        );
-      },
-    );
-
-    LoadedObject.tryAdd(this.cylinderRight).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.cylinderRight = new LoadedObject();
-        this.cylinderRight.origin = new Vector3(-60, 0, 0);
-        this.cylinderRight.directionVector = new Vector3(0, -1, 0);
-        this.cylinderRight.position = originOffset;
-        this.cylinderRight.material = this.materialTissue;
-        this.subscriptions.add(
-          this.cylinderRight.load(this.baseUrl + 'assets/No2-CylinderRight.obj').subscribe(
-            (object3d) => {
-              this.scene.add(object3d);
-              this.meshes.push(object3d);
-            },
-            () => {
-              this.cylinderRight = new NotLoadedObject();
-              console.warn(LiverEngine3dService.name, 'createScene', 'cylinderRight is not shown');
-            },
-          ),
-        );
-      },
-    );
-
-    LoadedObject.tryAdd(this.cylinderRightCylinderCenter).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.cylinderRightCylinderCenter = new LoadedObject();
-        this.cylinderRightCylinderCenter.origin = new Vector3(-60, 0, 0);
-        this.cylinderRightCylinderCenter.directionVector = new Vector3(0, -1, 0);
-        this.cylinderRightCylinderCenter.position = originOffset;
-        this.cylinderRightCylinderCenter.material = this.materialSecondTarget;
-        this.subscriptions.add(
-          this.cylinderRightCylinderCenter
-            .load(this.baseUrl + 'assets/No2-CylinderRightCylinderCenter.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-                this.meshes.push(object3d);
-              },
-              () => {
-                this.cylinderRightCylinderCenter = new NotLoadedObject();
-                console.warn(
-                  LiverEngine3dService.name,
-                  'createScene',
-                  'cylinderRightCylinderCenter is not shown',
-                );
-              },
-            ),
-        );
-      },
-    );
-
-    LoadedObject.tryAdd(this.cylinderRightCylinderBack).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.cylinderRightCylinderBack = new LoadedObject();
-        this.cylinderRightCylinderBack.origin = new Vector3(-60, 0, 0);
-        this.cylinderRightCylinderBack.directionVector = new Vector3(0, -1, 0);
-        this.cylinderRightCylinderBack.position = originOffset;
-        this.cylinderRightCylinderBack.material = this.materialTissue;
-        this.subscriptions.add(
-          this.cylinderRightCylinderBack
-            .load(this.baseUrl + 'assets/No2-CylinderRightCylinderBack.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-                this.meshes.push(object3d);
-              },
-              () => {
-                this.cylinderRightCylinderBack = new NotLoadedObject();
-                console.warn(
-                  LiverEngine3dService.name,
-                  'createScene',
-                  'cylinderRightCylinderBack is not shown',
-                );
-              },
-            ),
-        );
-      },
-    );
-
-    LoadedObject.tryAdd(this.cylinderRightInsertCenter).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.cylinderRightInsertCenter = new LoadedObject();
-        this.cylinderRightInsertCenter.origin = new Vector3(-60, 0, 0);
-        this.cylinderRightInsertCenter.directionVector = new Vector3(0, -1, 0);
-        this.cylinderRightInsertCenter.position = originOffset;
-        this.cylinderRightInsertCenter.material = this.materialLiver;
-        this.subscriptions.add(
-          this.cylinderRightInsertCenter
-            .load(this.baseUrl + 'assets/No2-CylinderRightInsertCenter.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-                this.meshes.push(object3d);
-              },
-              () => {
-                this.cylinderRightInsertCenter = new NotLoadedObject();
-                console.warn(
-                  LiverEngine3dService.name,
-                  'createScene',
-                  'cylinderRightInsertCenter is not shown',
-                );
-              },
-            ),
-        );
-      },
-    );
-
-    LoadedObject.tryAdd(this.cylinderRightInsertBack).subscribe(
-      (existing) => this.scene.add(existing),
-      () => {
-        this.cylinderRightInsertBack = new LoadedObject();
-        this.cylinderRightInsertBack.origin = new Vector3(-60, 0, 0);
-        this.cylinderRightInsertBack.directionVector = new Vector3(0, -1, 0);
-        this.cylinderRightInsertBack.position = originOffset;
-        this.cylinderRightInsertBack.material = this.materialTissue;
-        this.subscriptions.add(
-          this.cylinderRightInsertBack
-            .load(this.baseUrl + 'assets/No2-CylinderRightInsertBack.obj')
-            .subscribe(
-              (object3d) => {
-                this.scene.add(object3d);
-                this.meshes.push(object3d);
-              },
-              () => {
-                this.cylinderRightInsertBack = new NotLoadedObject();
-                console.warn(
-                  LiverEngine3dService.name,
-                  'createScene',
-                  'cylinderRightInsertBack is not shown',
-                );
-              },
-            ),
-        );
-      },
-    );
+    for (const cfg of groupConfigs) {
+      loadOrReuseGroup(
+        this.scene,
+        this.meshes,
+        this.groups,
+        this.subscriptions,
+        LiverEngine3dService.name,
+        cfg,
+      );
+    }
   }
 
   setSize(width: number, height: number) {
@@ -583,44 +375,9 @@ export class LiverEngine3dService implements OnDestroy {
 
   setXray(xray: boolean) {
     console.info(LiverEngine3dService.name, 'setXray', xray);
-    if (xray) {
-      this.scene.background = this.backGroundXray;
-
-      this.body.setMaterial(this.materialTissueXray);
-      this.bodyInsertBack.setMaterial(this.materialTissueXray);
-      this.cylinderLeft.setMaterial(this.materialTissueXray);
-      this.cylinderLeftInsertBack.setMaterial(this.materialTissueXray);
-      this.cylinderRight.setMaterial(this.materialTissueXray);
-      this.cylinderRightCylinderBack.setMaterial(this.materialTissueXray);
-      this.cylinderRightInsertBack.setMaterial(this.materialTissueXray);
-
-      this.bodyInsertCenter.setMaterial(this.materialLiverXray);
-      this.cylinderLeftCylinder.setMaterial(this.materialLiverXray2);
-      this.cylinderLeftInsertCenter.setMaterial(this.materialLiverXray);
-      this.cylinderRightInsertCenter.setMaterial(this.materialLiverXray);
-
-      this.cylinderRightCylinderCenter.setMaterial(this.materialSecondTargetXray);
-
-      this.cylinderLeftMarkers.setMaterial(this.materialMarkerXray);
-    } else {
-      this.scene.background = this.backGround;
-
-      this.body.setMaterial(this.materialTissue);
-      this.bodyInsertBack.setMaterial(this.materialTissue);
-      this.cylinderLeft.setMaterial(this.materialTissue);
-      this.cylinderLeftInsertBack.setMaterial(this.materialTissue);
-      this.cylinderRight.setMaterial(this.materialTissue);
-      this.cylinderRightCylinderBack.setMaterial(this.materialTissue);
-      this.cylinderRightInsertBack.setMaterial(this.materialTissue);
-
-      this.bodyInsertCenter.setMaterial(this.materialLiver);
-      this.cylinderLeftCylinder.setMaterial(this.materialLiver2);
-      this.cylinderLeftInsertCenter.setMaterial(this.materialLiver);
-      this.cylinderRightInsertCenter.setMaterial(this.materialLiver);
-
-      this.cylinderRightCylinderCenter.setMaterial(this.materialSecondTarget);
-
-      this.cylinderLeftMarkers.setMaterial(this.materialMarker);
+    this.scene.background = xray ? this.backGroundXray : this.backGround;
+    for (const { object, material, xrayMaterial } of this.groups) {
+      object.setMaterial(xray ? xrayMaterial : material);
     }
   }
 }

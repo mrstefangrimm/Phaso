@@ -17,26 +17,33 @@ describe('LungComponent', () => {
         { provide: BASE_URL, useValue: '/api' },
         { provide: PROD_MODE, useValue: false },
         LungService,
-        {
-          provide: LungEngine3dService,
-          useValue: {
-            createScene: vi.fn(),
-            animate: vi.fn(),
-            setTransparent: vi.fn(),
-            ngOnDestroy: vi.fn(),
-          },
-        },
-        {
-          provide: GatingEngine3dService,
-          useValue: {
-            createScene: vi.fn(),
-            animate: vi.fn(),
-            setTransparent: vi.fn(),
-            ngOnDestroy: vi.fn(),
-          },
-        },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(LungComponent, {
+        set: {
+          providers: [
+            {
+              provide: LungEngine3dService,
+              useValue: {
+                createScene: vi.fn(),
+                animate: vi.fn(),
+                setTransparent: vi.fn(),
+                ngOnDestroy: vi.fn(),
+              },
+            },
+            {
+              provide: GatingEngine3dService,
+              useValue: {
+                createScene: vi.fn(),
+                animate: vi.fn(),
+                setTransparent: vi.fn(),
+                ngOnDestroy: vi.fn(),
+              },
+            },
+          ],
+        },
+      })
+      .compileComponents();
   });
 
   it('should create the component', () => {

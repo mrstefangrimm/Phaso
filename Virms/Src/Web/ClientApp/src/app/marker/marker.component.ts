@@ -37,6 +37,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
     '(window:resize)': 'onResize($event)',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [MarkerEngine3dService, GatingEngine3dService],
   imports: [
     MatSidenavContainer,
     MatSidenav,
@@ -109,8 +110,6 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
 
   ngOnDestroy() {
     console.info(MarkerComponent.name, 'ngOnDestroy');
-    this.engine3d.ngOnDestroy();
-    this.gatingEngine3d.ngOnDestroy();
     this.onDestroy();
   }
 

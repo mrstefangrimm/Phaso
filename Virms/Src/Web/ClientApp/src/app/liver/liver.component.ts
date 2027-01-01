@@ -37,6 +37,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
     '(window:resize)': 'onResize($event)',
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [LiverEngine3dService, GatingEngine3dService],
   imports: [
     MatSidenavContainer,
     MatSidenav,
@@ -108,8 +109,6 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
     if (this.executingPatternId != undefined) {
       this.onStopPattern();
     }
-    this.engine3d.ngOnDestroy();
-    this.gatingEngine3d.ngOnDestroy();
     this.onDestroy();
   }
 

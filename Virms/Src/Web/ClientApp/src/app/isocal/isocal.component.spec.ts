@@ -10,20 +10,24 @@ describe('IsocalComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MatSidenavModule, IsocalComponent],
-      providers: [
-        provideZonelessChangeDetection(),
-        IsocalService,
-        {
-          provide: IsocalEngine3dService,
-          useValue: {
-            createScene: vi.fn(),
-            animate: vi.fn(),
-            setTransparent: vi.fn(),
-            ngOnDestroy: vi.fn(),
-          },
+      providers: [provideZonelessChangeDetection(), IsocalService],
+    })
+      .overrideComponent(IsocalComponent, {
+        set: {
+          providers: [
+            {
+              provide: IsocalEngine3dService,
+              useValue: {
+                createScene: vi.fn(),
+                animate: vi.fn(),
+                setTransparent: vi.fn(),
+                ngOnDestroy: vi.fn(),
+              },
+            },
+          ],
         },
-      ],
-    }).compileComponents();
+      })
+      .compileComponents();
   });
 
   it('should create the component', () => {

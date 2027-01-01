@@ -17,26 +17,33 @@ describe('MarkerComponent', () => {
         { provide: BASE_URL, useValue: '/api' },
         { provide: PROD_MODE, useValue: false },
         MarkerService,
-        {
-          provide: MarkerEngine3dService,
-          useValue: {
-            createScene: vi.fn(),
-            animate: vi.fn(),
-            setTransparent: vi.fn(),
-            ngOnDestroy: vi.fn(),
-          },
-        },
-        {
-          provide: GatingEngine3dService,
-          useValue: {
-            createScene: vi.fn(),
-            animate: vi.fn(),
-            setTransparent: vi.fn(),
-            ngOnDestroy: vi.fn(),
-          },
-        },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(MarkerComponent, {
+        set: {
+          providers: [
+            {
+              provide: MarkerEngine3dService,
+              useValue: {
+                createScene: vi.fn(),
+                animate: vi.fn(),
+                setTransparent: vi.fn(),
+                ngOnDestroy: vi.fn(),
+              },
+            },
+            {
+              provide: GatingEngine3dService,
+              useValue: {
+                createScene: vi.fn(),
+                animate: vi.fn(),
+                setTransparent: vi.fn(),
+                ngOnDestroy: vi.fn(),
+              },
+            },
+          ],
+        },
+      })
+      .compileComponents();
   });
 
   it('should create the component', () => {

@@ -9,7 +9,7 @@ import { Subscription } from 'rxjs';
 import { LoadableObject, LoadedObject, NotLoadedObject } from 'threeobject';
 import { BASE_URL } from '../tokens';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class GatingEngine3dService implements OnDestroy {
   private ngZone = inject(NgZone);
   private readonly baseUrl = inject(BASE_URL);

@@ -10,20 +10,24 @@ describe('LnrComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MatSidenavModule, LnrComponent],
-      providers: [
-        provideZonelessChangeDetection(),
-        LnrService,
-        {
-          provide: LnrEngine3dService,
-          useValue: {
-            createScene: vi.fn(),
-            animate: vi.fn(),
-            setTransparent: vi.fn(),
-            ngOnDestroy: vi.fn(),
-          },
+      providers: [provideZonelessChangeDetection(), LnrService],
+    })
+      .overrideComponent(LnrComponent, {
+        set: {
+          providers: [
+            {
+              provide: LnrEngine3dService,
+              useValue: {
+                createScene: vi.fn(),
+                animate: vi.fn(),
+                setTransparent: vi.fn(),
+                ngOnDestroy: vi.fn(),
+              },
+            },
+          ],
         },
-      ],
-    }).compileComponents();
+      })
+      .compileComponents();
   });
 
   it('should create the component', () => {
