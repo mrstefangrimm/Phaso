@@ -20,14 +20,12 @@
 class None implements IPhantom {
   
   SoftDKb _parent;
-  private int _ctrlX, _ctrlY, _stateX, _stateY;
+  private int _ctrlX, _ctrlY;
   
-  public None(SoftDKb parent, int ctrlX, int ctrlY, int stateX, int stateY) {
+  public None(SoftDKb parent, int ctrlX, int ctrlY) {
     _parent = parent;
     _ctrlX = ctrlX;
     _ctrlY = ctrlY;
-    _stateX = stateX;
-    _stateY = stateY;
   }
   
   public boolean isPresentation(int model) {

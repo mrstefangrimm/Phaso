@@ -3,7 +3,6 @@
 //
 package com.github.mophdroid;
 
-import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -13,7 +12,9 @@ import android.content.ServiceConnection;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.Message;
+import androidx.core.content.ContextCompat;
 import com.google.android.material.tabs.TabLayout;
 import androidx.viewpager.widget.ViewPager;
 import androidx.appcompat.app.AppCompatActivity;
@@ -29,12 +30,16 @@ public class MainActivity extends AppCompatActivity implements ISerialObservable
 
     private UsbService mUsbService;
     private MessageDispatcher mHandler;
-    private ArrayList<ISerialObserver> mObservers = new ArrayList<>();
+    private final ArrayList<ISerialObserver> mObservers = new ArrayList<>();
 
     private final BroadcastReceiver mUsbReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            switch (intent.getAction()) {
+            String action = intent.getAction();
+            if (action == null) {
+                return;
+            }
+            switch (action) {
                 case UsbService.ACTION_USB_PERMISSION_GRANTED: // USB PERMISSION GRANTED
                     Toast.makeText(context, "USB Ready", Toast.LENGTH_SHORT).show();
                     break;
@@ -112,14 +117,12 @@ public class MainActivity extends AppCompatActivity implements ISerialObservable
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         // Handle item selection
-        switch (item.getItemId()) {
-            case R.id.service:
-                Intent intent = new Intent(this, ServiceActivity.class);
-                startActivity(intent);
-                return true;
-            default:
-                return super.onOptionsItemSelected(item);
+        if (item.getItemId() == R.id.service) {
+            Intent intent = new Intent(this, ServiceActivity.class);
+            startActivity(intent);
+            return true;
         }
+        return super.onOptionsItemSelected(item);
     }
 
     @Override
@@ -167,7 +170,7 @@ public class MainActivity extends AppCompatActivity implements ISerialObservable
         filter.addAction(UsbService.ACTION_USB_DISCONNECTED);
         filter.addAction(UsbService.ACTION_USB_NOT_SUPPORTED);
         filter.addAction(UsbService.ACTION_USB_PERMISSION_NOT_GRANTED);
-        registerReceiver(mUsbReceiver, filter);
+        ContextCompat.registerReceiver(this, mUsbReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     private static class MessageDispatcher extends Handler {
@@ -179,6 +182,7 @@ public class MainActivity extends AppCompatActivity implements ISerialObservable
         private int mReadingPos;
 
         public MessageDispatcher(MainActivity activity) {
+            super(Looper.getMainLooper());
             mActivity = new WeakReference<>(activity);
             clear();
         }
@@ -222,7 +226,7 @@ public class MainActivity extends AppCompatActivity implements ISerialObservable
                         for (char val : data.toCharArray()) {
 
                             if (!mReceiving && val != '|') {
-                                fireLogOutput(new String(new char[]{val}));
+                                fireLogOutput(String.valueOf(val));
                             }
 
                             if (val == '|') {
@@ -241,7 +245,7 @@ public class MainActivity extends AppCompatActivity implements ISerialObservable
                                 }
                                 else if (mRecvBuffer[0] == 'M') {
                                     // TODO: Implement get version
-                                    fireLogOutput("Version : " + mRecvBuffer);
+                                    fireLogOutput("Version : " + new String(mRecvBuffer, 0, mReadingPos));
                                 }
                                 else if (mRecvBuffer[0] == 'N') {
                                     // Get device data is not supported

@@ -1,6 +1,7 @@
 package com.felhr.usbserial;
 
 
+import android.annotation.SuppressLint;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -9,6 +10,7 @@ import android.content.IntentFilter;
 import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbDeviceConnection;
 import android.hardware.usb.UsbManager;
+import android.os.Build;
 
 import com.annimon.stream.Optional;
 import com.annimon.stream.Stream;
@@ -152,7 +154,9 @@ public class SerialPortBuilder {
     }
 
     private PendingUsbPermission createUsbPermission(Context context, UsbDeviceStatus usbDeviceStatus){
-        PendingIntent mPendingIntent = PendingIntent.getBroadcast(context, 0, new Intent(ACTION_USB_PERMISSION), 0);
+        Intent permissionIntent = new Intent(ACTION_USB_PERMISSION).setPackage(context.getPackageName());
+        int flags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0;
+        PendingIntent mPendingIntent = PendingIntent.getBroadcast(context, 0, permissionIntent, flags);
         PendingUsbPermission pendingUsbPermission = new PendingUsbPermission();
         pendingUsbPermission.pendingIntent = mPendingIntent;
         pendingUsbPermission.usbDeviceStatus = usbDeviceStatus;
@@ -172,11 +176,16 @@ public class SerialPortBuilder {
         }
     }
 
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
     private void initReceiver(Context context){
         if(!broadcastRegistered) {
             IntentFilter filter = new IntentFilter();
             filter.addAction(ACTION_USB_PERMISSION);
-            context.registerReceiver(usbReceiver, filter);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.registerReceiver(usbReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+            } else {
+                context.registerReceiver(usbReceiver, filter);
+            }
             broadcastRegistered = true;
         }
     }

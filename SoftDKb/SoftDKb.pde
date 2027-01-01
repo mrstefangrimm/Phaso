@@ -159,20 +159,20 @@ void draw() {
 }
 
 void setPhantom(int model) {  
-  if (phantom != null && phantom.isPresentation(model)) {
+  if (phantom != null && phantom.isPresentation(model)) { //<>//
     return;
   }  
   if (0 < model && model < 4) {
     phantom =  new Gris5a(this, 100, 150, 700, 300);
   }
   else if (model == 4) {
-    phantom =  new No2(this, 100, 150, 700, 300);
+    phantom =  new No2(this, 700, 300);
   }
   else if (model == 5) {
-    phantom =  new No3(this, 100, 150, 700, 300);
+    phantom =  new No3(this, 700, 300);
   }
   else {
-    phantom = new None(this, 100, 150, 700, 300);
+    phantom = new None(this, 100, 150);
   }
 }
 

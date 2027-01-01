@@ -2,8 +2,7 @@
 <!-- Copyright (c) 2020 Stefan Grimm. All rights reserved.
      Licensed under the LGPL. See LICENSE file in the project root for full license information.
 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.github.mophdroid">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-feature
         android:name="android.hardware.usb.host"
@@ -16,6 +15,7 @@
         android:theme="@style/AppTheme">
         <activity
             android:name=".ServiceActivity"
+            android:exported="false"
             android:label="@string/service_activity_name"
             android:parentActivityName=".MainActivity">
             <meta-data
@@ -24,6 +24,7 @@
         </activity>
         <activity
             android:name=".MainActivity"
+            android:exported="true"
             android:label="@string/main_activity_name"
             android:theme="@style/AppTheme.ActionBar"
             android:windowSoftInputMode="stateHidden">
@@ -35,7 +36,8 @@
 
         <service
             android:name=".UsbService"
-            android:enabled="true" />
+            android:enabled="true"
+            android:exported="false" />
     </application>
 
 </manifest>

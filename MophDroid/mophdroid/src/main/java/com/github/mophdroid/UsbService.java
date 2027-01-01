@@ -13,15 +13,18 @@ import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbDeviceConnection;
 import android.hardware.usb.UsbManager;
 import android.os.Binder;
+import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.util.Log;
+
+import androidx.core.content.ContextCompat;
 
 import com.felhr.usbserial.CDCSerialDevice;
 import com.felhr.usbserial.UsbSerialDevice;
 import com.felhr.usbserial.UsbSerialInterface;
 
-import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -46,7 +49,7 @@ public class UsbService extends Service {
     private static final int BAUD_RATE = 9600; // BaudRate. Change this value if you need
     public static boolean SERVICE_CONNECTED = false;
 
-    private IBinder binder = new UsbBinder();
+    private final IBinder binder = new UsbBinder();
 
     private Context context;
     private Handler mHandler;
@@ -61,23 +64,19 @@ public class UsbService extends Service {
      *  In this particular example. byte stream is converted to String and send to UI thread to
      *  be treated there.
      */
-    private UsbSerialInterface.UsbReadCallback mCallback = new UsbSerialInterface.UsbReadCallback() {
+    private final UsbSerialInterface.UsbReadCallback mCallback = new UsbSerialInterface.UsbReadCallback() {
         @Override
         public void onReceivedData(byte[] arg0) {
-            try {
-                String data = new String(arg0, "UTF-8");
-                if (mHandler != null)
-                    mHandler.obtainMessage(MESSAGE_FROM_SERIAL_PORT, data).sendToTarget();
-            } catch (UnsupportedEncodingException e) {
-                e.printStackTrace();
-            }
+            String data = new String(arg0, StandardCharsets.UTF_8);
+            if (mHandler != null)
+                mHandler.obtainMessage(MESSAGE_FROM_SERIAL_PORT, data).sendToTarget();
         }
     };
 
     /*
      * State changes in the CTS line will be received here
      */
-    private UsbSerialInterface.UsbCTSCallback ctsCallback = new UsbSerialInterface.UsbCTSCallback() {
+    private final UsbSerialInterface.UsbCTSCallback ctsCallback = new UsbSerialInterface.UsbCTSCallback() {
         @Override
         public void onCTSChanged(boolean state) {
             if(mHandler != null)
@@ -88,7 +87,7 @@ public class UsbService extends Service {
     /*
      * State changes in the DSR line will be received here
      */
-    private UsbSerialInterface.UsbDSRCallback dsrCallback = new UsbSerialInterface.UsbDSRCallback() {
+    private final UsbSerialInterface.UsbDSRCallback dsrCallback = new UsbSerialInterface.UsbDSRCallback() {
         @Override
         public void onDSRChanged(boolean state) {
             if(mHandler != null)
@@ -102,25 +101,26 @@ public class UsbService extends Service {
     private final BroadcastReceiver usbReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context arg0, Intent arg1) {
-            if (arg1.getAction().equals(ACTION_USB_PERMISSION)) {
-                boolean granted = arg1.getExtras().getBoolean(UsbManager.EXTRA_PERMISSION_GRANTED);
+            String action = arg1.getAction();
+            if (ACTION_USB_PERMISSION.equals(action)) {
+                boolean granted = arg1.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false);
                 if (granted) // User accepted our USB connection. Try to open the device as a serial port
                 {
-                    Intent intent = new Intent(ACTION_USB_PERMISSION_GRANTED);
+                    Intent intent = new Intent(ACTION_USB_PERMISSION_GRANTED).setPackage(getPackageName());
                     arg0.sendBroadcast(intent);
                     connection = usbManager.openDevice(device);
                     new ConnectionThread().start();
                 } else // User not accepted our USB connection. Send an Intent to the Main Activity
                 {
-                    Intent intent = new Intent(ACTION_USB_PERMISSION_NOT_GRANTED);
+                    Intent intent = new Intent(ACTION_USB_PERMISSION_NOT_GRANTED).setPackage(getPackageName());
                     arg0.sendBroadcast(intent);
                 }
-            } else if (arg1.getAction().equals(ACTION_USB_ATTACHED)) {
+            } else if (ACTION_USB_ATTACHED.equals(action)) {
                 if (!serialPortConnected)
                     findSerialPortDevice(); // A USB device has been attached. Try to open it as a Serial port
-            } else if (arg1.getAction().equals(ACTION_USB_DETACHED)) {
+            } else if (ACTION_USB_DETACHED.equals(action)) {
                 // Usb device was disconnected. send an intent to the Main Activity
-                Intent intent = new Intent(ACTION_USB_DISCONNECTED);
+                Intent intent = new Intent(ACTION_USB_DISCONNECTED).setPackage(getPackageName());
                 arg0.sendBroadcast(intent);
                 if (serialPortConnected) {
                     serialPort.close();
@@ -210,13 +210,13 @@ public class UsbService extends Service {
             }
             if (device==null) {
                 // There are no USB devices connected (but usb host were listed). Send an intent to MainActivity.
-                Intent intent = new Intent(ACTION_NO_USB);
+                Intent intent = new Intent(ACTION_NO_USB).setPackage(getPackageName());
                 sendBroadcast(intent);
             }
         } else {
             Log.d(TAG, "findSerialPortDevice() usbManager returned empty device list." );
             // There is no USB devices connected. Send an intent to MainActivity
-            Intent intent = new Intent(ACTION_NO_USB);
+            Intent intent = new Intent(ACTION_NO_USB).setPackage(getPackageName());
             sendBroadcast(intent);
         }
     }
@@ -226,7 +226,7 @@ public class UsbService extends Service {
         filter.addAction(ACTION_USB_PERMISSION);
         filter.addAction(ACTION_USB_DETACHED);
         filter.addAction(ACTION_USB_ATTACHED);
-        registerReceiver(usbReceiver, filter);
+        ContextCompat.registerReceiver(this, usbReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     /*
@@ -234,7 +234,9 @@ public class UsbService extends Service {
      */
     private void requestUserPermission() {
         Log.d(TAG, String.format("requestUserPermission(%X:%X)", device.getVendorId(), device.getProductId() ) );
-        PendingIntent mPendingIntent = PendingIntent.getBroadcast(this, 0, new Intent(ACTION_USB_PERMISSION), 0);
+        Intent permissionIntent = new Intent(ACTION_USB_PERMISSION).setPackage(getPackageName());
+        int flags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0;
+        PendingIntent mPendingIntent = PendingIntent.getBroadcast(this, 0, permissionIntent, flags);
         usbManager.requestPermission(device, mPendingIntent);
     }
 
@@ -276,22 +278,22 @@ public class UsbService extends Service {
                     //Thread.sleep(2000); // sleep some. YMMV with different chips.
                     
                     // Everything went as expected. Send an intent to MainActivity
-                    Intent intent = new Intent(ACTION_USB_READY);
+                    Intent intent = new Intent(ACTION_USB_READY).setPackage(getPackageName());
                     context.sendBroadcast(intent);
                 } else {
                     // Serial port could not be opened, maybe an I/O error or if CDC driver was chosen, it does not really fit
                     // Send an Intent to Main Activity
                     if (serialPort instanceof CDCSerialDevice) {
-                        Intent intent = new Intent(ACTION_CDC_DRIVER_NOT_WORKING);
+                        Intent intent = new Intent(ACTION_CDC_DRIVER_NOT_WORKING).setPackage(getPackageName());
                         context.sendBroadcast(intent);
                     } else {
-                        Intent intent = new Intent(ACTION_USB_DEVICE_NOT_WORKING);
+                        Intent intent = new Intent(ACTION_USB_DEVICE_NOT_WORKING).setPackage(getPackageName());
                         context.sendBroadcast(intent);
                     }
                 }
             } else {
                 // No driver for given device, even generic CDC driver could not be loaded
-                Intent intent = new Intent(ACTION_USB_NOT_SUPPORTED);
+                Intent intent = new Intent(ACTION_USB_NOT_SUPPORTED).setPackage(getPackageName());
                 context.sendBroadcast(intent);
             }
         }
