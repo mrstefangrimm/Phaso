@@ -97,7 +97,7 @@ export class LnrComponent implements OnInit, OnDestroy {
 
   onLngChanged(event: HTMLInputElement) {
     const value = Number(event.value);
-    console.debug(value);
+    // console.debug(value);
 
     const alpha = (value / 255) * Math.PI;
 
@@ -132,7 +132,7 @@ export class LnrComponent implements OnInit, OnDestroy {
 
   onRtnChanged(event: HTMLInputElement) {
     const value = Number(event.value);
-    console.debug(value);
+    // console.debug(value);
 
     const rtn = (value - 127) / 80;
     this.engine3d.groupRotationWhite.setRtn(rtn);

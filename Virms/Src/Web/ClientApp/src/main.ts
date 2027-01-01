@@ -21,7 +21,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatDividerModule } from '@angular/material/divider';
 import { SharedModule } from './app/shared/shared.module';
-import { AppComponent } from './app/app.component';
+import { App } from './app/app';
 
 export function getBaseUrl() {
   return document.getElementsByTagName('base')[0].href;
@@ -42,7 +42,7 @@ if (environment.production) {
   console.info = () => {};
 }
 
-bootstrapApplication(AppComponent, {
+bootstrapApplication(App, {
   providers: [
     ...providers,
     importProvidersFrom(
