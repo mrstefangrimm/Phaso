@@ -181,7 +181,7 @@ export class IsocalEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.detector.build().subscribe((object3d) => {
         this.scene.add(object3d);
-              this.requestRender();
+        this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -194,7 +194,7 @@ export class IsocalEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.x1.build().subscribe((object3d) => {
         this.scene.add(object3d);
-              this.requestRender();
+        this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -206,7 +206,7 @@ export class IsocalEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.x2.build().subscribe((object3d) => {
         this.scene.add(object3d);
-              this.requestRender();
+        this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -218,7 +218,7 @@ export class IsocalEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.y1.build().subscribe((object3d) => {
         this.scene.add(object3d);
-              this.requestRender();
+        this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -230,7 +230,7 @@ export class IsocalEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.y2.build().subscribe((object3d) => {
         this.scene.add(object3d);
-              this.requestRender();
+        this.requestRender();
         this.meshes.push(object3d);
       }),
     );

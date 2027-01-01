@@ -178,7 +178,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.body.build().subscribe((object3d) => {
         this.scene.add(object3d);
-              this.requestRender();
+        this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -192,7 +192,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.cylinderLeftUpper.build().subscribe((object3d) => {
         this.scene.add(object3d);
-              this.requestRender();
+        this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -206,7 +206,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.markerLeftUpper.build().subscribe((object3d) => {
         this.scene.add(object3d);
-              this.requestRender();
+        this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -220,7 +220,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.cylinderLeftLower.build().subscribe((object3d) => {
         this.scene.add(object3d);
-              this.requestRender();
+        this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -234,7 +234,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.markerLeftLower.build().subscribe((object3d) => {
         this.scene.add(object3d);
-              this.requestRender();
+        this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -248,7 +248,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.cylinderRightUpper.build().subscribe((object3d) => {
         this.scene.add(object3d);
-              this.requestRender();
+        this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -262,7 +262,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.markerRightUpper.build().subscribe((object3d) => {
         this.scene.add(object3d);
-              this.requestRender();
+        this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -276,7 +276,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.cylinderRightLower.build().subscribe((object3d) => {
         this.scene.add(object3d);
-              this.requestRender();
+        this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -290,7 +290,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.subscriptions.add(
       this.markerRightLower.build().subscribe((object3d) => {
         this.scene.add(object3d);
-              this.requestRender();
+        this.requestRender();
         this.meshes.push(object3d);
       }),
     );
@@ -314,11 +314,8 @@ export class MarkerEngine3dService implements OnDestroy {
             },
             () => {
               this.bodyRigidMarkers = new NotLoadedObject();
-              console.warn(
-                MarkerEngine3dService.name,
-                'createScene',
-                'rigid markers are not shown',
-              );
+              // prettier-ignore
+              console.warn(MarkerEngine3dService.name, 'createScene', 'rigid markers are not shown');
             },
           ),
         );

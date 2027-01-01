@@ -88,12 +88,8 @@ export class MotionsystemComponentBaseModel {
       const a = +new Date();
       const b = +new Date(data.timestamp);
       if (a - b > 300000) {
-        console.warn(
-          'Kick out ',
-          data.clientId,
-          'which reserved the motion system at',
-          data.timestamp,
-        );
+        // prettier-ignore
+        console.warn('Kick out ', data.clientId, 'which reserved the motion system at', data.timestamp);
         const data2 = new MotionSystemData();
         data2.inUse = false;
         this.remoteService.patch(this.motionSystemId, data2).subscribe(

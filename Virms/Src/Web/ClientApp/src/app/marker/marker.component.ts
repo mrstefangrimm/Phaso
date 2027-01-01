@@ -152,26 +152,26 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
         const lng = (this.leftUpperLng - 127) / 10;
         this.engine3d.cylinderLeftUpper.setPosZ(lng);
         this.engine3d.markerLeftUpper.setPosZ(lng);
-    this.engine3d.requestRender();
+        this.engine3d.requestRender();
 
         this.leftUpperRtn = data.axes[ServoNumber.LURTN].position;
         const rtn = (this.leftUpperRtn - 127) / 100;
         this.engine3d.cylinderLeftUpper.setRtnZ(rtn);
         this.engine3d.markerLeftUpper.setRtnZ(rtn);
-    this.engine3d.requestRender();
+        this.engine3d.requestRender();
       }
       {
         this.leftLowerLng = data.axes[ServoNumber.LLLNG].position;
         const lng = (this.leftLowerLng - 127) / 10;
         this.engine3d.cylinderLeftLower.setPosZ(lng);
         this.engine3d.markerLeftLower.setPosZ(lng);
-    this.engine3d.requestRender();
+        this.engine3d.requestRender();
 
         this.leftLowerRtn = data.axes[ServoNumber.LLRTN].position;
         const rtn = (this.leftLowerRtn - 127) / 100;
         this.engine3d.cylinderLeftLower.setRtnZ(rtn);
         this.engine3d.markerLeftLower.setRtnZ(rtn);
-    this.engine3d.requestRender();
+        this.engine3d.requestRender();
       }
       {
         this.rightUpperLng = data.axes[ServoNumber.RULNG].position;
@@ -189,13 +189,13 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
         const lng = (this.rightLowerLng - 127) / 10;
         this.engine3d.cylinderRightLower.setPosZ(lng);
         this.engine3d.markerRightLower.setPosZ(lng);
-    this.engine3d.requestRender();
+        this.engine3d.requestRender();
 
         this.rightLowerRtn = data.axes[ServoNumber.RLRTN].position;
         const rtn = (this.rightLowerRtn - 127) / 100;
         this.engine3d.cylinderRightLower.setRtnZ(rtn);
         this.engine3d.markerRightLower.setRtnZ(rtn);
-    this.engine3d.requestRender();
+        this.engine3d.requestRender();
       }
       {
         this.gatingLng = data.axes[ServoNumber.GALNG].position;
@@ -212,12 +212,8 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
   }
 
   onStartPattern() {
-    console.info(
-      MarkerComponent.name,
-      'onStartPattern',
-      'selected pattern:',
-      this.selectedPatternId,
-    );
+    // prettier-ignore
+    console.info(MarkerComponent.name, 'onStartPattern', 'selected pattern:', this.selectedPatternId);
     if (this.inUseByMe) {
       const mp = this.patterns.find((x) => x.id === this.selectedPatternId);
       if (mp != undefined) {
@@ -236,12 +232,8 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
   }
 
   onStopPattern() {
-    console.info(
-      MarkerComponent.name,
-      'onStopPattern',
-      'executing pattern:',
-      this.executingPatternId,
-    );
+    // prettier-ignore
+    console.info(MarkerComponent.name, 'onStopPattern', 'executing pattern:', this.executingPatternId);
     const temp = this.executingPatternId;
     this.executingPatternId = undefined;
     if (this.inUseByMe) {

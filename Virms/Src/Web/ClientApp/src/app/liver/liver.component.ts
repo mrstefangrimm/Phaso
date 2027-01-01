@@ -154,7 +154,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
         this.engine3d.cylinderLeftInsertCenter.setLng(lng);
         this.engine3d.cylinderLeftInsertBack.setLng(lng);
         this.engine3d.cylinderLeftMarkers.setLng(lng);
-    this.engine3d.requestRender();
+        this.engine3d.requestRender();
 
         this.leftRtn = data.axes[ServoNumber.LRTN].position;
         const rtn = (this.leftRtn - 127) / 100;
@@ -163,7 +163,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
         this.engine3d.cylinderLeftInsertCenter.setRtn(rtn);
         this.engine3d.cylinderLeftInsertBack.setRtn(rtn);
         this.engine3d.cylinderLeftMarkers.setRtn(rtn);
-    this.engine3d.requestRender();
+        this.engine3d.requestRender();
       }
       {
         this.rightLng = data.axes[ServoNumber.RLNG].position;
@@ -173,7 +173,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
         this.engine3d.cylinderRightCylinderBack.setLng(lng);
         this.engine3d.cylinderRightInsertCenter.setLng(lng);
         this.engine3d.cylinderRightInsertBack.setLng(lng);
-    this.engine3d.requestRender();
+        this.engine3d.requestRender();
 
         this.rightRtn = data.axes[ServoNumber.RRTN].position;
         const rtn = (this.rightRtn - 127) / 100;
@@ -182,7 +182,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
         this.engine3d.cylinderRightCylinderBack.setRtn(rtn);
         this.engine3d.cylinderRightInsertCenter.setRtn(rtn);
         this.engine3d.cylinderRightInsertBack.setRtn(rtn);
-    this.engine3d.requestRender();
+        this.engine3d.requestRender();
       }
       {
         this.gatingLng = data.axes[ServoNumber.GALNG].position;
@@ -199,12 +199,8 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
   }
 
   onStartPattern() {
-    console.info(
-      LiverComponent.name,
-      'onStartPattern',
-      'selected pattern:',
-      this.selectedPatternId,
-    );
+    // prettier-ignore
+    console.info(LiverComponent.name, 'onStartPattern', 'selected pattern:', this.selectedPatternId);
     if (this.inUseByMe) {
       const mp = this.patterns.find((x) => x.id === this.selectedPatternId);
       if (mp != undefined) {
@@ -223,12 +219,8 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
   }
 
   onStopPattern() {
-    console.info(
-      LiverComponent.name,
-      'onStopPattern',
-      'executing pattern:',
-      this.executingPatternId,
-    );
+    // prettier-ignore
+    console.info(LiverComponent.name, 'onStopPattern', 'executing pattern:', this.executingPatternId);
     const temp = this.executingPatternId;
     this.executingPatternId = undefined;
     if (this.inUseByMe) {

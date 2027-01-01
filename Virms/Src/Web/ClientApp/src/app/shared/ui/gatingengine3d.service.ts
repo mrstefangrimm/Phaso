@@ -116,11 +116,8 @@ export class GatingEngine3dService implements OnDestroy {
             },
             () => {
               this.gatingPlatform = new NotLoadedObject();
-              console.warn(
-                GatingEngine3dService.name,
-                'createScene',
-                'gatingPlatform is not shown',
-              );
+              // prettier-ignore
+              console.warn(GatingEngine3dService.name, 'createScene', 'gatingPlatform is not shown');
             },
           ),
         );

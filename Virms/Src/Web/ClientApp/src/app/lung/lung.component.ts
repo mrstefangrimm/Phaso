@@ -148,26 +148,26 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
         const lng = (this.upperLng - 127) / 10;
         this.engine3d.upperCylinder.setLng(lng);
         this.engine3d.target.setLng(lng);
-    this.engine3d.requestRender();
+        this.engine3d.requestRender();
 
         this.upperRtn = data.axes[ServoNumber.UPRTN].position;
         const rtn = (this.upperRtn - 127) / 100;
         this.engine3d.upperCylinder.setRtn(rtn);
         this.engine3d.target.setRtn(rtn);
-    this.engine3d.requestRender();
+        this.engine3d.requestRender();
       }
       {
         this.lowerLng = data.axes[ServoNumber.LOLNG].position;
         const lng = (this.lowerLng - 127) / 10;
         this.engine3d.lowerCylinder.setLng(lng);
         this.engine3d.secondTarget.setLng(lng);
-    this.engine3d.requestRender();
+        this.engine3d.requestRender();
 
         this.lowerRtn = data.axes[ServoNumber.LORTN].position;
         const rtn = (this.lowerRtn - 127) / 100;
         this.engine3d.lowerCylinder.setRtn(rtn);
         this.engine3d.secondTarget.setRtn(rtn);
-    this.engine3d.requestRender();
+        this.engine3d.requestRender();
       }
       {
         this.gatingLng = data.axes[ServoNumber.GALNG].position;
@@ -203,12 +203,8 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
   }
 
   onStopPattern() {
-    console.info(
-      LungComponent.name,
-      'onStopPattern',
-      'executing pattern:',
-      this.executingPatternId,
-    );
+    // prettier-ignore
+    console.info(LungComponent.name, 'onStopPattern', 'executing pattern:', this.executingPatternId);
     const temp = this.executingPatternId;
     this.executingPatternId = undefined;
     if (this.inUseByMe) {

@@ -44,13 +44,8 @@ export class HomeComponent implements OnInit {
   }
 
   ngOnInit() {
-    console.info(
-      HomeComponent.name,
-      'ngOnInit, production: ',
-      environment.production,
-      ' default route: ',
-      environment.defaultRoute,
-    );
+    // prettier-ignore
+    console.info(HomeComponent.name, 'ngOnInit, production: ', environment.production, ' default route: ', environment.defaultRoute);
 
     if (environment.defaultRoute) {
       console.info(HomeComponent.name, 'naviate to default route', environment.defaultRoute);
