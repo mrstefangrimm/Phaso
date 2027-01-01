@@ -182,32 +182,34 @@ namespace Virms.No2.UI {
     }
 
     private void OnServoPositionChanged(object sender, MotionAxisChangedEventArgs args) {
-      foreach (var target in args.Targets) {
-        switch (target.Channel) {
-          default: break;
+      UiDispatcher.Run(() => {
+        foreach (var target in args.Targets) {
+          switch (target.Channel) {
+            default: break;
 
-          case (byte)ServoNumber.LLNG:
-            L.LNGInt = target.Value;
-            break;
-          case (byte)ServoNumber.LRTN:
-            L.RTNInt = target.Value;
-            break;
+            case (byte)ServoNumber.LLNG:
+              L.LNGInt = target.Value;
+              break;
+            case (byte)ServoNumber.LRTN:
+              L.RTNInt = target.Value;
+              break;
 
-          case (byte)ServoNumber.RLNG:
-            R.LNGInt = target.Value;
-            break;
-          case (byte)ServoNumber.RRTN:
-            R.RTNInt = target.Value;
-            break;
+            case (byte)ServoNumber.RLNG:
+              R.LNGInt = target.Value;
+              break;
+            case (byte)ServoNumber.RRTN:
+              R.RTNInt = target.Value;
+              break;
 
-          case (byte)ServoNumber.GALNG:
-            GA.LNGInt = target.Value;
-            break;
-          case (byte)ServoNumber.GARTN:
-            GA.RTNInt = target.Value;
-            break;
+            case (byte)ServoNumber.GALNG:
+              GA.LNGInt = target.Value;
+              break;
+            case (byte)ServoNumber.GARTN:
+              GA.RTNInt = target.Value;
+              break;
+          }
         }
-      }
+      });
     }
   }
 }

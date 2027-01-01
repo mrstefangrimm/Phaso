@@ -231,46 +231,48 @@ function Prog() {
     }
 
     private void OnServoPositionChanged(object sender, MotionAxisChangedEventArgs args) {
-      foreach (var target in args.Targets) {
-        switch (target.Channel) {
-          default: break;
+      UiDispatcher.Run(() => {
+        foreach (var target in args.Targets) {
+          switch (target.Channel) {
+            default: break;
 
-          case (byte)ServoNumber.LULNG:
-            LU.LNGInt = target.Value;
-            break;
-          case (byte)ServoNumber.LURTN:
-            LU.RTNInt = target.Value;
-            break;
+            case (byte)ServoNumber.LULNG:
+              LU.LNGInt = target.Value;
+              break;
+            case (byte)ServoNumber.LURTN:
+              LU.RTNInt = target.Value;
+              break;
 
-          case (byte)ServoNumber.LLLNG:
-            LL.LNGInt = target.Value;
-            break;
-          case (byte)ServoNumber.LLRTN:
-            LL.RTNInt = target.Value;
-            break;
+            case (byte)ServoNumber.LLLNG:
+              LL.LNGInt = target.Value;
+              break;
+            case (byte)ServoNumber.LLRTN:
+              LL.RTNInt = target.Value;
+              break;
 
-          case (byte)ServoNumber.RULNG:
-            RU.LNGInt = target.Value;
-            break;
-          case (byte)ServoNumber.RURTN:
-            RU.RTNInt = target.Value;
-            break;
+            case (byte)ServoNumber.RULNG:
+              RU.LNGInt = target.Value;
+              break;
+            case (byte)ServoNumber.RURTN:
+              RU.RTNInt = target.Value;
+              break;
 
-          case (byte)ServoNumber.RLLNG:
-            RL.LNGInt = target.Value;
-            break;
-          case (byte)ServoNumber.RLRTN:
-            RL.RTNInt = target.Value;
-            break;
+            case (byte)ServoNumber.RLLNG:
+              RL.LNGInt = target.Value;
+              break;
+            case (byte)ServoNumber.RLRTN:
+              RL.RTNInt = target.Value;
+              break;
 
-          case (byte)ServoNumber.GALNG:
-            GA.LNGInt = target.Value;
-            break;
-          case (byte)ServoNumber.GARTN:
-            GA.RTNInt = target.Value;
-            break;
+            case (byte)ServoNumber.GALNG:
+              GA.LNGInt = target.Value;
+              break;
+            case (byte)ServoNumber.GARTN:
+              GA.RTNInt = target.Value;
+              break;
+          }
         }
-      }      
+      });
     }
   }
 }
