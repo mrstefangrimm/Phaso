@@ -6,7 +6,7 @@ import {
   ElementRef,
   OnInit,
   OnDestroy,
-  ViewChild,
+  viewChild,
   HostListener,
   ChangeDetectionStrategy,
   inject,
@@ -59,14 +59,14 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
   private readonly engine3d = inject(MarkerEngine3dService);
   private readonly gatingEngine3d = inject(GatingEngine3dService);
 
-  @ViewChild('rendererCanvas', { static: true })
-  rendererCanvas: ElementRef<HTMLCanvasElement>;
+  private readonly rendererCanvas =
+    viewChild.required<ElementRef<HTMLCanvasElement>>('rendererCanvas');
 
   rendererWidth: number;
   rendererHeight: number;
 
-  @ViewChild('gatingRendererCanvas', { static: true })
-  gatingRendererCanvas: ElementRef<HTMLCanvasElement>;
+  private readonly gatingRendererCanvas =
+    viewChild.required<ElementRef<HTMLCanvasElement>>('gatingRendererCanvas');
 
   selectedPatternId: number;
   executingPatternId: number | undefined;
@@ -98,10 +98,10 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
     this.rendererWidth = dim;
     this.rendererHeight = dim;
 
-    this.engine3d.createScene(this.rendererCanvas, dim, dim);
+    this.engine3d.createScene(this.rendererCanvas(), dim, dim);
     this.engine3d.animate();
 
-    this.gatingEngine3d.createScene(this.gatingRendererCanvas);
+    this.gatingEngine3d.createScene(this.gatingRendererCanvas());
     this.gatingEngine3d.animate();
 
     this.onInit('first-live.jpg');
