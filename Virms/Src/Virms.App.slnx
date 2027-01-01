@@ -1,0 +1,13 @@
+<Solution>
+  <Project Path="App/App.csproj" />
+  <Project Path="Common.Plugin/Common.Plugin.csproj" />
+  <Project Path="Common/Common.csproj" />
+  <Project Path="Gris5a.Plugin/Gris5a.Plugin.csproj" />
+  <Project Path="Gris5a/Gris5a.csproj" />
+  <Project Path="Isocal.Plugin/Isocal.Plugin.csproj" />
+  <Project Path="No2.Plugin/No2.Plugin.csproj" />
+  <Project Path="No2/No2.csproj" />
+  <Project Path="No3.Plugin/No3.Plugin.csproj" />
+  <Project Path="No3/No3.csproj" />
+  <Project Path="Zero.Plugin/Zero.Plugin.csproj" />
+</Solution>

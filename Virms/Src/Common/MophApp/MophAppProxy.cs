@@ -270,7 +270,7 @@ namespace Virms.Common {
                 LatestMotorPosition[servoNo] = pos;
               }
               else if(cmd.Length > 2 && cmd[0] >= 'A' && cmd[0] <= 'F') {
-                var servoNo = cmd[0] - 'A';
+                var servoNo = cmd[0] - 'A' + 10;
                 var pos = byte.Parse(cmd.Substring(1));
                 LatestMotorPosition[servoNo] = pos;
               }
