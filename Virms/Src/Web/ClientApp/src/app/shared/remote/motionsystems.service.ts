@@ -4,7 +4,16 @@
 
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, Subscriber, switchMap } from 'rxjs';
+import {
+  Observable,
+  catchError,
+  from,
+  map,
+  of,
+  switchMap,
+  tap,
+  throwError,
+} from 'rxjs';
 import { TocService } from './toc.service';
 
 @Injectable({ providedIn: 'root' })
@@ -23,84 +32,52 @@ export class MotionSystemsService {
   liveImageUrl: string;
 
   getMotionSystems(): Observable<MotionSystemsResponse> {
-    const doWork = () => {
-      return this.http.get<MotionSystemsResponse>(this.apiBaseUrl);
-    };
-    if (this.apiBaseUrl) {
-      return doWork();
-    } else {
-      return this.getApiBaseUrlFromToc().pipe(switchMap(() => doWork()));
-    }
+    return this.ensureApiBaseUrl().pipe(
+      switchMap((baseUrl) => this.http.get<MotionSystemsResponse>(baseUrl)),
+    );
   }
 
   getMotionSystemData(alias: string): Observable<MotionSystemResponse> {
-    const doWork = (subscriber: Subscriber<MotionSystemResponse>) => {
-      this.http.get<MotionSystemsResponse>(this.apiBaseUrl).subscribe(
-        (result) => {
-          result.data.forEach((x) => {
-            if (x.data.alias.toUpperCase().indexOf(alias) > -1) {
-              subscriber.next(x);
-            }
-          });
-        },
-        (err) => {
-          console.error(err);
-          subscriber.error();
-        },
-      );
-    };
-    return new Observable<MotionSystemResponse>((subscriber) => {
-      if (this.apiBaseUrl) {
-        doWork(subscriber);
-      } else {
-        this.getApiBaseUrlFromToc().subscribe(null, null, () => {
-          doWork(subscriber);
-        });
-      }
-    });
+    return this.ensureApiBaseUrl().pipe(
+      switchMap((baseUrl) => this.http.get<MotionSystemsResponse>(baseUrl)),
+      switchMap((result) =>
+        from(result.data.filter((x) => x.data.alias.toUpperCase().includes(alias))),
+      ),
+      catchError((err) => {
+        console.error(err);
+        return throwError(() => err);
+      }),
+    );
   }
 
   getMotionSystem(id: number): Observable<MotionSystemResponse> {
-    const doWork = () => {
-      const request = this.apiBaseUrl + '/' + id;
-      //console.debug(request)
-      return this.http.get<MotionSystemResponse>(request);
-    };
-    if (this.apiBaseUrl) {
-      return doWork();
-    } else {
-      return this.getApiBaseUrlFromToc().pipe(switchMap(() => doWork()));
-    }
+    return this.ensureApiBaseUrl().pipe(
+      switchMap((baseUrl) => this.http.get<MotionSystemResponse>(`${baseUrl}/${id}`)),
+    );
   }
 
   patchServoPositions(motionSystemId: number, positions: ServoPosition[]) {
-    const doWork = () => {
-      const request = this.apiBaseUrl + '/' + motionSystemId + '/motionstep';
-      console.debug(request, positions);
-      this.http.patch(request, positions).subscribe(null, (err) => console.error(err));
-    };
-    if (this.apiBaseUrl) {
-      doWork();
-    } else {
-      this.getApiBaseUrlFromToc().subscribe(null, null, () => {
-        doWork();
-      });
-    }
+    this.ensureApiBaseUrl()
+      .pipe(
+        switchMap((baseUrl) => {
+          const request = `${baseUrl}/${motionSystemId}/motionstep`;
+          console.debug(request, positions);
+          return this.http.patch(request, positions);
+        }),
+      )
+      .subscribe({ error: (err) => console.error(err) });
   }
 
   patch(motionSystemId: number, data: MotionSystemData): Observable<unknown> {
-    const doWork = () => {
-      data.clientId = this.clientId;
-      data.timestamp = new Date();
-      const request = this.apiBaseUrl + '/' + motionSystemId;
-      console.debug(request, data);
-      return this.http.patch(request, data);
-    };
-    if (this.apiBaseUrl) {
-      return doWork();
-    } else {
-      return this.getApiBaseUrlFromToc().pipe(switchMap(() => doWork()));
-    }
+    return this.ensureApiBaseUrl().pipe(
+      switchMap((baseUrl) => {
+        data.clientId = this.clientId;
+        data.timestamp = new Date();
+        const request = `${baseUrl}/${motionSystemId}`;
+        console.debug(request, data);
+        return this.http.patch(request, data);
+      }),
+    );
   }
 
   patchMotionPattern(
@@ -108,34 +85,31 @@ export class MotionSystemsService {
     patternId: number,
     data: MotionPatternData,
   ): Observable<unknown> {
-    const doWork = () => {
-      const request = this.apiBaseUrl + '/' + motionSystemId + '/motionpatterns/' + patternId;
-      console.info(request, data);
-      return this.http.patch<unknown>(request, data);
-    };
-    if (this.apiBaseUrl) {
-      return doWork();
-    } else {
-      return this.getApiBaseUrlFromToc().pipe(switchMap(() => doWork()));
-    }
+    return this.ensureApiBaseUrl().pipe(
+      switchMap((baseUrl) => {
+        const request = `${baseUrl}/${motionSystemId}/motionpatterns/${patternId}`;
+        console.info(request, data);
+        return this.http.patch<unknown>(request, data);
+      }),
+    );
   }
 
-  private getApiBaseUrlFromToc(): Observable<boolean> {
-    return new Observable<boolean>((subscriber) => {
-      this.tocService.getTableOfContent().subscribe(
-        (result) => {
-          this.apiBaseUrl = result.hrefs['motionsystems'];
-          this.liveImageUrl = result.hrefs['liveimage'];
-          console.debug(this.apiBaseUrl);
-          subscriber.next(true);
-          subscriber.complete();
-        },
-        (err) => {
-          console.error(err);
-          subscriber.error();
-        },
-      );
-    });
+  private ensureApiBaseUrl(): Observable<string> {
+    if (this.apiBaseUrl) {
+      return of(this.apiBaseUrl);
+    }
+    return this.tocService.getTableOfContent().pipe(
+      tap((result) => {
+        this.apiBaseUrl = result.hrefs['motionsystems'];
+        this.liveImageUrl = result.hrefs['liveimage'];
+        console.debug(this.apiBaseUrl);
+      }),
+      map(() => this.apiBaseUrl),
+      catchError((err) => {
+        console.error(err);
+        return throwError(() => err);
+      }),
+    );
   }
 }
 

@@ -1,7 +1,17 @@
 // Copyright (c) 2021-2022 Stefan Grimm. All rights reserved.
 // Licensed under the GPL. See LICENSE file in the project root for full license information.
 //
-import { Observable, Subscription, timer } from 'rxjs';
+import {
+  EMPTY,
+  Observable,
+  Subscription,
+  catchError,
+  exhaustMap,
+  map,
+  switchMap,
+  tap,
+  timer,
+} from 'rxjs';
 import {
   MotionPatternResponse,
   MotionSystemData,
@@ -23,6 +33,7 @@ export class MotionsystemComponentBaseModel {
 
   liveImgRefreshTimer: Observable<number> = timer(1000, 500);
   liveImgRefreshTimerSubscription: Subscription;
+  private initSubscription: Subscription | undefined;
   linkPicture: string;
   timeStamp: number;
 
@@ -32,25 +43,29 @@ export class MotionsystemComponentBaseModel {
   ) {}
 
   onInit(liveimagename: string) {
-    this.remoteService.getMotionSystemData(this.alias).subscribe(
-      (result) => {
-        console.info(result.id, result.data.alias, result.data.name);
-        this.motionSystemId = result.id;
-
-        this.remoteService.getMotionSystem(this.motionSystemId).subscribe(
-          (_result) => {
-            this.initSystemStatusPullTimer(this.motionSystemId);
-            this.initLiveImageTimer(liveimagename);
-            this.patterns = result.motionPatterns.data;
-          },
-          (err) => console.error(err),
-        );
-      },
-      (err) => console.error(err),
-    );
+    this.initSubscription = this.remoteService
+      .getMotionSystemData(this.alias)
+      .pipe(
+        tap((result) => {
+          console.info(result.id, result.data.alias, result.data.name);
+          this.motionSystemId = result.id;
+        }),
+        switchMap((result) =>
+          this.remoteService.getMotionSystem(result.id).pipe(map(() => result)),
+        ),
+      )
+      .subscribe({
+        next: (result) => {
+          this.initSystemStatusPullTimer(this.motionSystemId);
+          this.initLiveImageTimer(liveimagename);
+          this.patterns = result.motionPatterns.data;
+        },
+        error: (err) => console.error(err),
+      });
   }
 
   onDestroy() {
+    this.initSubscription?.unsubscribe();
     if (this.liveImgRefreshTimerSubscription) this.liveImgRefreshTimerSubscription.unsubscribe();
     if (this.statusRefreshTimerSubscription) this.statusRefreshTimerSubscription.unsubscribe();
     this.onLetControl();
@@ -92,14 +107,14 @@ export class MotionsystemComponentBaseModel {
         console.warn('Kick out ', data.clientId, 'which reserved the motion system at', data.timestamp);
         const data2 = new MotionSystemData();
         data2.inUse = false;
-        this.remoteService.patch(this.motionSystemId, data2).subscribe(
-          (_result) => {
+        this.remoteService.patch(this.motionSystemId, data2).subscribe({
+          next: (_result) => {
             this.inUseByMe = false;
             this.inUseByOther = false;
             this.state = UIState.NotInControl;
           },
-          (err) => console.error(err),
-        );
+          error: (err) => console.error(err),
+        });
       }
     }
     this.updateUI(data);
@@ -127,12 +142,9 @@ export class MotionsystemComponentBaseModel {
       data.inUse = true;
       this.state = UIState.InControl;
       this.inUseByMe = true;
-      this.remoteService.patch(this.motionSystemId, data).subscribe(
-        (_result) => {
-          // Intentionally left blank
-        },
-        (err) => console.error(err),
-      );
+      this.remoteService.patch(this.motionSystemId, data).subscribe({
+        error: (err) => console.error(err),
+      });
     }
   }
 
@@ -140,26 +152,34 @@ export class MotionsystemComponentBaseModel {
     if (this.state == UIState.InControl) {
       const data = new MotionSystemData();
       data.inUse = false;
-      this.remoteService.patch(this.motionSystemId, data).subscribe(
-        (_result) => {
+      this.remoteService.patch(this.motionSystemId, data).subscribe({
+        next: (_result) => {
           this.inUseByMe = false;
           this.state = UIState.NotInControl;
         },
-        (err) => console.error(err),
-      );
+        error: (err) => console.error(err),
+      });
     }
   }
 
   private initSystemStatusPullTimer(id: number) {
-    this.statusRefreshTimerSubscription = this.statusRefreshTimer.subscribe((_seconds) => {
-      this.remoteService.getMotionSystem(id).subscribe(
-        (result) => {
+    this.statusRefreshTimerSubscription = this.statusRefreshTimer
+      .pipe(
+        exhaustMap(() =>
+          this.remoteService.getMotionSystem(id).pipe(
+            catchError((err) => {
+              console.error(err);
+              return EMPTY;
+            }),
+          ),
+        ),
+      )
+      .subscribe({
+        next: (result) => {
           //console.debug(result)
           this.updateStatus(result.data);
         },
-        (err) => console.error(err),
-      );
-    });
+      });
   }
 
   private initLiveImageTimer(name: string) {
