@@ -2,6 +2,7 @@
 // Licensed under the GPL. See LICENSE file in the project root for full license information.
 //
 namespace Virms.Common {
+  using System.Threading;
 
   public class MotionAxis {
     private readonly IMophAppProxy _proxy;
@@ -13,7 +14,7 @@ namespace Virms.Common {
     public ushort ServoNumber { get; }
     public string Alias { get; }
     public int Position {
-      get { return _proxy.LatestMotorPosition[ServoNumber]; }
+      get { return Volatile.Read(ref _proxy.LatestMotorPosition[ServoNumber]); }
     }
   }
 }

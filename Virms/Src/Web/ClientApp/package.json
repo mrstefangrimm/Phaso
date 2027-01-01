@@ -6,8 +6,22 @@
     "start": "ng serve",
     "build": "ng build",
     "test": "ng test",
-    "lint": "ng lint",
+    "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.{ts,html,css}\" \"projects/**/*.{ts,html,css}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,html,css}\" \"projects/**/*.{ts,html,css}\"",
     "e2e": "ng e2e"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "singleQuote": true,
+    "overrides": [
+      {
+        "files": "*.html",
+        "options": {
+          "parser": "angular"
+        }
+      }
+    ]
   },
   "private": true,
   "dependencies": {
@@ -26,11 +40,10 @@
     "jsdom": "^31.0.0",
     "lmdb": "^3.5.9",
     "msgpackr-extract": "^3.0.7",
-    "rxjs": "^6.6.7",
+    "rxjs": "~7.8.0",
     "three": "^0.187.0",
     "tslib": "^2.3.1",
-    "vitest": "^5.0.5",
-    "zone.js": "~0.16.0"
+    "vitest": "^5.0.5"
   },
   "devDependencies": {
     "@angular-eslint/builder": "^22.8.0",
@@ -40,9 +53,12 @@
     "@angular/build": "^22.2.4",
     "@angular/cli": "^22.2.4",
     "@angular/compiler-cli": "^22.2.3",
+    "@eslint/js": "^10.0.1",
     "@types/three": "^0.187.0",
+    "angular-eslint": "^22.9.0",
     "eslint": "^10.0.0",
     "istanbul-lib-instrument": "^6.0.3",
+    "prettier": "^3.10.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0"
   },

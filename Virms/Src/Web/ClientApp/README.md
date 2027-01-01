@@ -1,27 +1,44 @@
-# ClientApp
+# Virms ClientApp
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 11.0.5.
+Interactive 3D web visualization for **Virms** (Marker, Liver, Lung, Isocal phantoms, and LnR Actuator), built with **Angular 22**, **Angular Material**, **Three.js**, and **Vitest**.
 
-## Development server
+## Development Server
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+```bash
+npm install
+npm start
+```
 
-## Code scaffolding
-
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+Navigate to `http://localhost:4200/`. The app automatically reloads when you change source files.
 
 ## Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
+```bash
+npm run build
+```
 
-## Running unit tests
+Production build artifacts are written to `dist/`.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Running Unit Tests
 
-## Running end-to-end tests
+Unit tests use [Vitest](https://vitest.dev/) via Angular CLI:
 
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
+```bash
+npx ng test --watch=false
+```
 
-## Further help
+Run `npm test` to launch tests interactively in watch mode.
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+## Linting
+
+```bash
+npm run lint
+```
+
+## Code Scaffolding
+
+Run `npx ng generate component <name>` (or `directive|pipe|service|class|guard|interface|enum|module`) to scaffold new code.
+
+## Further Help
+
+Check the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) or run `npx ng help`.

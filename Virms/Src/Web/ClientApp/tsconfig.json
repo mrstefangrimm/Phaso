@@ -15,11 +15,13 @@
     "useDefineForClassFields": false,
     // new
     "strict": true,
-    "strictNullChecks": false,
     "strictPropertyInitialization": false,
-    "noImplicitAny": false,
     "noImplicitOverride": true,
     "ignoreDeprecations": "6.0",
-    "noImplicitReturns": false
+    "paths": {
+      "threeobject": [
+        "./projects/threeobject/src/public-api"
+      ]
+    }
   }
 }

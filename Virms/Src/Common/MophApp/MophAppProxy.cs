@@ -85,14 +85,18 @@ namespace Virms.Common {
       _timer.AutoReset = false;
       _timer.Interval = 50;
       _timer.Elapsed += (o, e) => {
+        bool keepRunning;
         lock (_lockObject) {
           var data = _sendBuffer.Data;
           if (data.Length > 1 && _serialPort != null && _serialPort.IsOpen) {
             SerialWrite(data, 0, data.Length);
             _sendBuffer.Clear();
           }
+          keepRunning = _serialPort != null && _timer != null;
         }
-        _timer.Start();
+        if (keepRunning) {
+          _timer?.Start();
+        }
       };
     }
 
@@ -127,54 +131,59 @@ namespace Virms.Common {
     }
 
     public void SetCommandRegister(byte cmd) {
-      if (_serialPort != null && _serialPort.IsOpen) {
-        lock (_lockObject) {
+      bool sent = false;
+      lock (_lockObject) {
+        if (_serialPort != null && _serialPort.IsOpen) {
           byte[] syncMsg = new byte[1];
           syncMsg[0] = cmd;
           SerialWrite(syncMsg, 0, 1);
+          sent = true;
         }
       }
-      else {
+      if (!sent) {
         LogOutput?.Invoke(this, new LogOutputEventArgs { Text = "Send 'Sync' failed since Serial Port is not open." });
       }
     }
 
     public void FreeMem() {
-      if (_serialPort != null && _serialPort.IsOpen) {
-        lock (_lockObject) {
+      bool sent = false;
+      lock (_lockObject) {
+        if (_serialPort != null && _serialPort.IsOpen) {
           byte[] syncMsg = new byte[1];
           syncMsg[0] = 19;
           SerialWrite(syncMsg, 0, 1);
+          sent = true;
         }
       }
-      else {
+      if (!sent) {
         LogOutput?.Invoke(this, new LogOutputEventArgs { Text = "Send 'Sync' failed since Serial Port is not open." });
       }
     }
 
     private void Send(SerialOutMessage data) {
-      if (_serialPort != null && _serialPort.IsOpen) {
-        lock (_lockObject) {
-          //var seroutbytes = data.Data;
-          //_serialPort.Write(seroutbytes, 0, seroutbytes.Length);
-          //_timer.Change(5000, 5000);
+      bool sent = false;
+      lock (_lockObject) {
+        if (_serialPort != null && _serialPort.IsOpen) {
           _sendBuffer.Add(data);
+          sent = true;
         }
       }
-      else {
+      if (!sent) {
         LogOutput?.Invoke(this, new LogOutputEventArgs { Text = "Send failed since Serial Port is not open." });
       }
     }
 
     private void SendSync() {
-      if (_serialPort != null && _serialPort.IsOpen) {
-        lock (_lockObject) {
+      bool sent = false;
+      lock (_lockObject) {
+        if (_serialPort != null && _serialPort.IsOpen) {
           byte[] syncMsg = new byte[1];
           syncMsg[0] = 11;
           SerialWrite(syncMsg, 0, 1);
+          sent = true;
         }
       }
-      else {
+      if (!sent) {
         LogOutput?.Invoke(this, new LogOutputEventArgs { Text = "Send 'Sync' failed since Serial Port is not open." });
       }
     }
@@ -212,86 +221,100 @@ namespace Virms.Common {
       lock (_lockObject) {
         if (_serialPort != null) {
           _serialPort.DataReceived -= OnSerialPortDataReceived;
-          _serialPort.Close();
-          _serialPort.Dispose();
+          try {
+            if (_serialPort.IsOpen) {
+              _serialPort.Close();
+            }
+          }
+          catch (Exception) {
+            // intentionally left blank
+          }
+                    _serialPort.Dispose();
           _serialPort = null;
         }
+        _sendBuffer.Clear();
+        _receivedText = string.Empty;
+        _receivedCmd = string.Empty;
+        _receivingText = false;
+        State = SyncState.Desynced;
       }
-      State = SyncState.Desynced;
     }
 
     private void OnSerialPortDataReceived(object sender, SerialDataReceivedEventArgs e) {
-      char[] serin = null;
+      List<string> logMessages = new List<string>();
       lock (_lockObject) {
-        if (_serialPort != null) {
-          serin = new char[_serialPort.BytesToRead];
-          _serialPort.Read(serin, 0, serin.Length);
+        if (_serialPort == null) {
+          return;
         }
-      }
-      if (serin == null) { return; }
-      
-      if (State == SyncState.Desynced) {
-        _receivedText += new string(serin);
-        int index = _receivedText.IndexOf("Synced");
-        if (index != -1) {
-          string syncedData = _receivedText.Remove(0, index + 6);
-          _receivedText = string.Empty;
+        char[] serin = new char[_serialPort.BytesToRead];
+        _serialPort.Read(serin, 0, serin.Length);
 
-          _receivingText = true;
-          syncedData.ToList().ForEach(ch => {
-            if (_receivingText && ch != '|') {
-              _receivedText += ch;
-            }
+        if (State == SyncState.Desynced) {
+          _receivedText += new string(serin);
+          int index = _receivedText.IndexOf("Synced");
+          if (index != -1) {
+            string syncedData = _receivedText.Remove(0, index + 6);
+            _receivedText = string.Empty;
+
+            _receivingText = true;
+            syncedData.ToList().ForEach(ch => {
+              if (_receivingText && ch != '|') {
+                _receivedText += ch;
+              }
+              if (ch == '|') {
+                _receivingText = !_receivingText;
+              }
+            });
+            State = SyncState.Synced;
+          }
+          logMessages.Add(State + _receivedText);
+        }
+        else if (State == SyncState.Synced) {
+
+          serin.ToList().ForEach(ch => {
             if (ch == '|') {
               _receivingText = !_receivingText;
-            }
-          });
-          State = SyncState.Synced;
-        }
-        LogOutput?.Invoke(this, new LogOutputEventArgs { Text = State + _receivedText });
-      }
-      else if (State == SyncState.Synced) {
 
-        serin.ToList().ForEach(ch => {
-          if (ch == '|') {
-            _receivingText = !_receivingText;
-
-            if (!_receivingText) {
-              var cmd = _receivedCmd;
-              _receivedCmd = string.Empty;
-              if (cmd.Length > 2 && cmd[0] == 'K') {
-                var freeMem = cmd.Substring(1);
-                var msg = string.Format("Free memory: {0} Bytes", freeMem);
-                LogOutput?.Invoke(this, new LogOutputEventArgs { Text = msg });
+              if (!_receivingText) {
+                var cmd = _receivedCmd;
+                _receivedCmd = string.Empty;
+                if (cmd.Length > 2 && cmd[0] == 'K') {
+                  var freeMem = cmd.Substring(1);
+                  logMessages.Add(string.Format("Free memory: {0} Bytes", freeMem));
+                }
+                else if (cmd.Length > 2 && cmd[0] >= '0' && cmd[0] <= '9') {
+                  var servoNo = cmd[0] - '0';
+                  var pos = byte.Parse(cmd.Substring(1));
+                  System.Threading.Volatile.Write(ref LatestMotorPosition[servoNo], pos);
+                }
+                else if (cmd.Length > 2 && cmd[0] >= 'A' && cmd[0] <= 'F') {
+                  var servoNo = cmd[0] - 'A' + 10;
+                  var pos = byte.Parse(cmd.Substring(1));
+                  System.Threading.Volatile.Write(ref LatestMotorPosition[servoNo], pos);
+                }
               }
-              else if (cmd.Length > 2 && cmd[0] >= '0' && cmd[0] <= '9') {
-                var servoNo = cmd[0] - '0';
-                var pos = byte.Parse(cmd.Substring(1));
-                LatestMotorPosition[servoNo] = pos;
-              }
-              else if(cmd.Length > 2 && cmd[0] >= 'A' && cmd[0] <= 'F') {
-                var servoNo = cmd[0] - 'A';
-                var pos = byte.Parse(cmd.Substring(1));
-                LatestMotorPosition[servoNo] = pos;
-              }
-            }
-          }
-          else {
-            if (_receivingText) {
-              _receivedText += ch;
             }
             else {
-              _receivedCmd += ch;
+              if (_receivingText) {
+                _receivedText += ch;
+              }
+              else {
+                _receivedCmd += ch;
+              }
             }
-          }
-        });
+          });
 
-        int index = _receivedText.IndexOf("\r\n");
-        if (index != -1) {
-          string msg = _receivedText.Substring(0, index);
-          LogOutput?.Invoke(this, new LogOutputEventArgs { Text = msg });
-          _receivedText = _receivedText.Substring(index+2);
+          int index = _receivedText.IndexOf("\r\n");
+          if (index != -1) {
+            string msg = _receivedText.Substring(0, index);
+            logMessages.Add(msg);
+            _receivedText = _receivedText.Substring(index + 2);
+          }
         }
+      }
+
+      foreach (var msg in logMessages) {
+        LogOutput?.Invoke(this, new LogOutputEventArgs { Text = msg });
       }
     }
 
@@ -299,8 +322,9 @@ namespace Virms.Common {
       try {
         _serialPort.Write(buffer, offset, count);
       }
-      catch (Exception e) {
-        _serialPort = null;
+      catch (Exception) {
+        _timer?.Stop();
+        SerialDisconnect();
         LogOutput?.Invoke(this, new LogOutputEventArgs { Text = "Write on Serial Port failed." });
       }
     }

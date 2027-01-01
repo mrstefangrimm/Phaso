@@ -5,9 +5,9 @@ on:
   - workflow_dispatch
 
 env:
-  SOLUTION_APP: Virms.App.sln
-  SOLUTION_WEB: Virms.Web.sln
-  SOLUTION_IMGPROD: Virms.LiveImageProducer.sln
+  SOLUTION_APP: Virms.App.slnx
+  SOLUTION_WEB: Virms.Web.slnx
+  SOLUTION_IMGPROD: Virms.LiveImageProducer.slnx
 
 jobs:
   dotnet_build:

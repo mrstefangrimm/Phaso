@@ -1,163 +1,187 @@
 // Copyright (c) 2023 Stefan Grimm. All rights reserved.
 // Licensed under the GPL. See LICENSE file in the project root for full license information.
 //
-import { ViewChild, ChangeDetectionStrategy } from '@angular/core'
-import { ElementRef } from '@angular/core'
-import { Vector3 } from 'three'
-import { Component, OnInit, OnDestroy } from '@angular/core'
-import { IsocalService } from './isocal.service'
-import { IsocalEngine3dService } from './isocalengine3d.service'
+import { afterNextRender, viewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ElementRef } from '@angular/core';
+import { Vector3 } from 'three';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { IsocalService } from './isocal.service';
+import { IsocalEngine3dService } from './isocalengine3d.service';
+import { MatSidenavContainer, MatSidenav, MatSidenavContent } from '@angular/material/sidenav';
+import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatSlider, MatSliderThumb } from '@angular/material/slider';
+import { MatCheckbox } from '@angular/material/checkbox';
 
 @Component({
-    selector: 'app-isocal',
-    templateUrl: './isocal.component.html',
-    styleUrls: ['./isocal.component.css'],
-    host: {
-        '(window:resize)': 'onResize($event)'
-    },
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-isocal',
+  templateUrl: './isocal.component.html',
+  styleUrls: ['./isocal.component.css'],
+  host: {
+    '(window:resize)': 'onResize($event)',
+  },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [IsocalEngine3dService],
+  imports: [
+    MatSidenavContainer,
+    MatSidenav,
+    MatButton,
+    MatIconButton,
+    MatIcon,
+    MatSlider,
+    MatSliderThumb,
+    MatSidenavContent,
+    MatCheckbox,
+  ],
 })
 export class IsocalComponent implements OnInit, OnDestroy {
+  context = inject(IsocalService);
+  private readonly engine3d = inject(IsocalEngine3dService);
 
-  @ViewChild('rendererCanvas', { static: true })
-  rendererCanvas: ElementRef<HTMLCanvasElement>
+  private readonly rendererCanvas =
+    viewChild.required<ElementRef<HTMLCanvasElement>>('rendererCanvas');
+  private readonly sidenavContainer = viewChild(MatSidenavContainer);
 
-  rendererWidth: number
-  rendererHeight: number
+  private shownAsXray = false;
 
-  private shownAsXray = false
-
-  constructor(
-    public context: IsocalService,
-    private readonly engine3d: IsocalEngine3dService) {
-    console.info(IsocalComponent.name, "c'tor")
+  constructor() {
+    console.info(IsocalComponent.name, "c'tor");
+    afterNextRender(() => {
+      this.sidenavContainer()?.updateContentMargins();
+    });
   }
 
   ngOnInit() {
-    console.info(IsocalComponent.name, "ngOnInit")
+    console.info(IsocalComponent.name, 'ngOnInit');
 
-    console.debug(IsocalComponent.name, window.innerWidth, window.innerHeight)
-    const sideNavSpace = this.context.sideNavOpen ? 220 : 150
-    const w = Math.max(250, window.innerWidth - sideNavSpace)
-    const h = Math.max(250, window.innerHeight - 100)
-    this.rendererWidth = w
-    this.rendererHeight = h
+    console.debug(IsocalComponent.name, window.innerWidth, window.innerHeight);
+    const sideNavSpace = this.context.sideNavOpen ? 220 : 150;
+    const w = Math.max(250, window.innerWidth - sideNavSpace);
+    const h = Math.max(250, window.innerHeight - 100);
 
-    this.engine3d.createScene(this.rendererCanvas, w, h)
-    this.engine3d.animate()
+    this.engine3d.createScene(this.rendererCanvas(), w, h);
+    this.engine3d.animate();
 
-    this.setVisibilies()
+    this.setVisibilities();
   }
 
   ngOnDestroy() {
-    console.info(IsocalComponent.name, "ngOnDestroy")
-    this.engine3d.ngOnDestroy()
+    console.info(IsocalComponent.name, 'ngOnDestroy');
   }
 
-  onResize(event) {
-    console.debug(IsocalComponent.name, "onResize", event.target.innerWidth, event.target.innerHeight)
-    event.target.innerWidth
+  onResize(event: Event) {
+    const win = event.target as Window;
+    console.debug(IsocalComponent.name, 'onResize', win.innerWidth, win.innerHeight);
 
-    const sideNavSpace = this.context.sideNavOpen ? 220 : 150
-    const w = Math.max(250, window.innerWidth - sideNavSpace)
-    const h = Math.max(250, window.innerHeight - 100)
-    this.rendererWidth = w
-    this.rendererHeight = h
+    const sideNavSpace = this.context.sideNavOpen ? 220 : 150;
+    const w = Math.max(250, window.innerWidth - sideNavSpace);
+    const h = Math.max(250, window.innerHeight - 100);
+
+    this.engine3d.setSize(w, h);
   }
 
   onSideNavChanged() {
-    console.info(IsocalComponent.name, "onSideNavChanged")
+    console.info(IsocalComponent.name, 'onSideNavChanged');
 
-    this.context.sideNavOpen = !this.context.sideNavOpen
+    this.context.sideNavOpen = !this.context.sideNavOpen;
 
-    const sideNavSpace = this.context.sideNavOpen ? 220 : 150
-    const w = Math.max(250, window.innerWidth - sideNavSpace)
-    const h = Math.max(250, window.innerHeight - 100)
-    this.rendererWidth = w
-    this.rendererHeight = h
+    const sideNavSpace = this.context.sideNavOpen ? 220 : 150;
+    const w = Math.max(250, window.innerWidth - sideNavSpace);
+    const h = Math.max(250, window.innerHeight - 100);
 
-    this.engine3d.setSize(w, h)
+    this.engine3d.setSize(w, h);
   }
 
-  onX1Changed(event) {
-    console.debug(event.value)
+  onX1Changed(event: { value: unknown }) {
+    const value = Number(event.value);
+    console.debug(value);
 
-    const pos = event.value * 110 / 37
-    this.engine3d.x1.setPosZ(pos)
+    const pos = (value * 110) / 37;
+    this.engine3d.x1.setPosZ(pos);
+    this.engine3d.requestRender();
   }
 
-  onX2Changed(event) {
-    console.debug(event.value)
+  onX2Changed(event: { value: unknown }) {
+    const value = Number(event.value);
+    console.debug(value);
 
-    const pos = event.value * 110 / 37
-    this.engine3d.x2.setPosZ(-pos)
+    const pos = (value * 110) / 37;
+    this.engine3d.x2.setPosZ(-pos);
+    this.engine3d.requestRender();
   }
 
-  onY1Changed(event) {
-    console.debug(event.value)
+  onY1Changed(event: { value: unknown }) {
+    const value = Number(event.value);
+    console.debug(value);
 
-    const pos = event.value * 110 / 37
-    this.engine3d.y1.setPosX(pos)
+    const pos = (value * 110) / 37;
+    this.engine3d.y1.setPosX(pos);
+    this.engine3d.requestRender();
   }
 
-  onY2Changed(event) {
-    console.debug(event.value)
+  onY2Changed(event: { value: unknown }) {
+    const value = Number(event.value);
+    console.debug(value);
 
-    const pos = event.value * 110 / 37
-    this.engine3d.y2.setPosX(-pos)
+    const pos = (value * 110) / 37;
+    this.engine3d.y2.setPosX(-pos);
+    this.engine3d.requestRender();
   }
 
-  onCollRtnChanged(event) {
-    console.debug(event.value)
+  onCollRtnChanged(event: { value: unknown }) {
+    const value = Number(event.value);
+    console.debug(value);
 
-    const rtn = event.value / 180 * Math.PI
-    this.engine3d.x1.setRtnY(rtn)
-    this.engine3d.x2.setRtnY(rtn)
-    this.engine3d.y1.setRtnY(rtn)
-    this.engine3d.y2.setRtnY(rtn)
+    const rtn = (value / 180) * Math.PI;
+    this.engine3d.x1.setRtnY(rtn);
+    this.engine3d.x2.setRtnY(rtn);
+    this.engine3d.y1.setRtnY(rtn);
+    this.engine3d.y2.setRtnY(rtn);
+    this.engine3d.requestRender();
   }
 
-  onGantryRtnChanged(event) {
-    console.debug(event.value)
+  onGantryRtnChanged(event: { value: unknown }) {
+    const value = Number(event.value);
+    console.debug(value);
 
     if (this.shownAsXray) {
-      const rotation = event.value / 18.5 / Math.PI
-      const axis = new Vector3(0, 1, 0)
+      const rotation = value / 18.5 / Math.PI;
+      const axis = new Vector3(0, 1, 0);
 
-      this.engine3d.drum.rotate(rotation, axis)
-      this.engine3d.markers.rotate(rotation, axis)
-      this.engine3d.couch.rotate(rotation, axis)
+      this.engine3d.drum.rotate(rotation, axis);
+      this.engine3d.markers.rotate(rotation, axis);
+      this.engine3d.couch.rotate(rotation, axis);
+    } else {
+      const rtn = (value / 180) * Math.PI;
+      this.engine3d.detector.setRtnZ(rtn);
+      this.engine3d.x1.setRtnZ(rtn);
+      this.engine3d.x2.setRtnZ(rtn);
+      this.engine3d.y1.setRtnZ(rtn);
+      this.engine3d.y2.setRtnZ(rtn);
     }
-    else {
-      const rtn = event.value / 180 * Math.PI
-      this.engine3d.detector.setRtnZ(rtn)
-      this.engine3d.x1.setRtnZ(rtn)
-      this.engine3d.x2.setRtnZ(rtn)
-      this.engine3d.y1.setRtnZ(rtn)
-      this.engine3d.y2.setRtnZ(rtn)
-    }
+    this.engine3d.requestRender();
   }
 
-  onCouchLngChanged(event) {
-    console.debug(event.value)
+  onCouchLngChanged(event: { value: unknown }) {
+    const value = Number(event.value);
+    console.debug(value);
 
-    const translation = event.value * 5
+    const translation = value * 5;
 
-    this.engine3d.couch.setLng(-translation)
-    this.engine3d.drum.setLng(-translation)
-    this.engine3d.markers.setLng(-translation)
+    this.engine3d.couch.setLng(-translation);
+    this.engine3d.drum.setLng(-translation);
+    this.engine3d.markers.setLng(-translation);
+    this.engine3d.requestRender();
   }
 
   onXrayChecked(checked: boolean) {
-    this.shownAsXray = checked
+    this.shownAsXray = checked;
 
-    this.engine3d.setXray(checked)
-    this.context.showAsXray = checked
+    this.engine3d.setXray(checked);
+    this.context.showAsXray = checked;
   }
 
-  private setVisibilies() {
-    this.engine3d.setXray(this.context.showAsXray)
+  private setVisibilities() {
+    this.engine3d.setXray(this.context.showAsXray);
   }
-
 }

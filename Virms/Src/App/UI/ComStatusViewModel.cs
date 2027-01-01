@@ -115,8 +115,16 @@ namespace Virms.App.UI {
     }    
 
     internal void OnLogOutput(object sender, LogOutputEventArgs args) {
-      LogOutput = LogOutput.Insert(0, args.Text + Environment.NewLine);
-      OnPropertyChanged("LogOutput");
+      const int maxLogLength = 16384;
+      string text = args.Text;
+      UiDispatcher.Run(() => {
+        var updated = text + Environment.NewLine + LogOutput;
+        if (updated.Length > maxLogLength) {
+          updated = updated.Substring(0, maxLogLength);
+        }
+        LogOutput = updated;
+        OnPropertyChanged("LogOutput");
+      });
     }
 
     public event PropertyChangedEventHandler PropertyChanged;

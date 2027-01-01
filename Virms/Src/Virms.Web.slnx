@@ -1,0 +1,20 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="Common/Common.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="Gris5a/Gris5a.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="No2/No2.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="No3/No3.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="Web.Core/Web.Core.csproj" />
+  <Project Path="Web/Web.csproj" />
+</Solution>
