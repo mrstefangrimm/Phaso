@@ -37,9 +37,9 @@ export class IsocalEngine3dService implements OnDestroy {
   private materialCouch: THREE.Material;
   private materialCouchXray: THREE.Material;
 
-  drum: LoadableObject;
-  markers: LoadableObject;
-  couch: LoadableObject;
+  drum: LoadableObject = new NotLoadedObject();
+  markers: LoadableObject = new NotLoadedObject();
+  couch: LoadableObject = new NotLoadedObject();
   detector: ThreeObject;
   x1: ThreeObject;
   x2: ThreeObject;

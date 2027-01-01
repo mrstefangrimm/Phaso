@@ -7,7 +7,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MatSidenavModule } from '@angular/material/sidenav';
 
 describe('IsocalComponent', () => {
+  const engine3dMock = {
+    createScene: vi.fn(),
+    animate: vi.fn(),
+    requestRender: vi.fn(),
+    setSize: vi.fn(),
+    setXray: vi.fn(),
+    ngOnDestroy: vi.fn(),
+  };
+
   beforeEach(async () => {
+    vi.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [MatSidenavModule, IsocalComponent],
       providers: [provideZonelessChangeDetection(), IsocalService],
@@ -17,13 +27,7 @@ describe('IsocalComponent', () => {
           providers: [
             {
               provide: IsocalEngine3dService,
-              useValue: {
-                createScene: vi.fn(),
-                animate: vi.fn(),
-                requestRender: vi.fn(),
-                setTransparent: vi.fn(),
-                ngOnDestroy: vi.fn(),
-              },
+              useValue: engine3dMock,
             },
           ],
         },
@@ -35,5 +39,17 @@ describe('IsocalComponent', () => {
     const fixture = TestBed.createComponent(IsocalComponent);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
+  });
+
+  it('should initialize via ngOnInit and render slider panel', () => {
+    const fixture = TestBed.createComponent(IsocalComponent);
+    fixture.detectChanges();
+
+    expect(engine3dMock.createScene).toHaveBeenCalledTimes(1);
+    expect(engine3dMock.animate).toHaveBeenCalledTimes(1);
+    expect(engine3dMock.setXray).toHaveBeenCalledTimes(1);
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('mat-sidenav')).toBeTruthy();
+    expect(compiled.querySelector('mat-slider')).toBeTruthy();
   });
 });

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { Vector3 } from 'three';
 import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { LoadableObject } from 'threeobject';
+import { LoadableObject, NotLoadedObject } from 'threeobject';
 import { BASE_URL } from '../shared/tokens';
 import { GroupEntry, GroupLoadConfig, loadOrReuseGroup } from '../shared/ui/loadgroup.helper';
 
@@ -44,22 +44,22 @@ export class LiverEngine3dService implements OnDestroy {
   private materialTissue: THREE.Material;
   private materialTissueXray: THREE.Material;
 
-  body: LoadableObject;
-  bodyInsertCenter: LoadableObject;
-  bodyInsertBack: LoadableObject;
+  body: LoadableObject = new NotLoadedObject();
+  bodyInsertCenter: LoadableObject = new NotLoadedObject();
+  bodyInsertBack: LoadableObject = new NotLoadedObject();
 
-  cylinderLeft: LoadableObject;
-  cylinderLeftCylinder: LoadableObject;
-  cylinderLeftInsertCenter: LoadableObject;
-  cylinderLeftInsertBack: LoadableObject;
+  cylinderLeft: LoadableObject = new NotLoadedObject();
+  cylinderLeftCylinder: LoadableObject = new NotLoadedObject();
+  cylinderLeftInsertCenter: LoadableObject = new NotLoadedObject();
+  cylinderLeftInsertBack: LoadableObject = new NotLoadedObject();
 
-  cylinderLeftMarkers: LoadableObject;
+  cylinderLeftMarkers: LoadableObject = new NotLoadedObject();
 
-  cylinderRight: LoadableObject;
-  cylinderRightCylinderCenter: LoadableObject;
-  cylinderRightCylinderBack: LoadableObject;
-  cylinderRightInsertCenter: LoadableObject;
-  cylinderRightInsertBack: LoadableObject;
+  cylinderRight: LoadableObject = new NotLoadedObject();
+  cylinderRightCylinderCenter: LoadableObject = new NotLoadedObject();
+  cylinderRightCylinderBack: LoadableObject = new NotLoadedObject();
+  cylinderRightInsertCenter: LoadableObject = new NotLoadedObject();
+  cylinderRightInsertBack: LoadableObject = new NotLoadedObject();
 
   public constructor() {
     console.info(LiverEngine3dService.name, 'constructor', 'base url', this.baseUrl);

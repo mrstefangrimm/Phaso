@@ -1,7 +1,7 @@
 // Copyright (c) 2021-2023 Stefan Grimm. All rights reserved.
 // Licensed under the GPL. See LICENSE file in the project root for full license information.
 //
-import { viewChild, ChangeDetectionStrategy, inject } from '@angular/core';
+import { afterNextRender, viewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ElementRef } from '@angular/core';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Vector3 } from 'three';
@@ -40,12 +40,16 @@ export class LnrComponent implements OnInit, OnDestroy {
 
   private readonly rendererCanvas =
     viewChild.required<ElementRef<HTMLCanvasElement>>('rendererCanvas');
+  private readonly sidenavContainer = viewChild(MatSidenavContainer);
 
   rendererWidth: number;
   rendererHeight: number;
 
   constructor() {
     console.info(LnrComponent.name, "c'tor");
+    afterNextRender(() => {
+      this.sidenavContainer()?.updateContentMargins();
+    });
   }
 
   ngOnInit() {

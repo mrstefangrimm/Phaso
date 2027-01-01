@@ -30,6 +30,7 @@ export class MarkerEngine3dService implements OnDestroy {
   private backGround: THREE.Color | null = null;
   private backGroundXray: THREE.Color | null = null;
   private materialTissue: THREE.Material;
+  private woodTexture: THREE.CanvasTexture | null = null;
   private materialTissueBodyXray: THREE.Material;
   private materialTissueCylinderXray: THREE.Material;
   private materialMarker: THREE.Material;
@@ -38,7 +39,7 @@ export class MarkerEngine3dService implements OnDestroy {
   private materialGraphiteXray: THREE.Material;
 
   body: ThreeObject;
-  bodyRigidMarkers: LoadableObject;
+  bodyRigidMarkers: LoadableObject = new NotLoadedObject();
 
   // TODO - target was added for testing, please remove
   //target: LoadableObject
@@ -70,6 +71,7 @@ export class MarkerEngine3dService implements OnDestroy {
     this.meshes.forEach((m) => this.scene?.remove(m));
     this.meshes = [];
     this.materialTissue?.dispose();
+    this.woodTexture?.dispose();
     this.materialTissueBodyXray?.dispose();
     this.materialTissueCylinderXray?.dispose();
     this.materialMarker?.dispose();
@@ -123,8 +125,12 @@ export class MarkerEngine3dService implements OnDestroy {
     //var axesHelper = new THREE.AxesHelper(50)
     //this.scene.add(axesHelper)
 
-    const hemiLight = new THREE.HemisphereLight();
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x8d6e53, 0.9);
     this.scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfff6ea, 1.4);
+    dirLight.position.set(200, 300, -250);
+    this.scene.add(dirLight);
 
     this.backGround = null;
     this.backGroundXray = new THREE.Color(0x000000);
@@ -141,14 +147,18 @@ export class MarkerEngine3dService implements OnDestroy {
       transparent: false,
     });
 
+    this.woodTexture = this.createWoodTexture();
     this.materialTissue = new THREE.MeshPhysicalMaterial({
-      color: 0xc89d7c,
+      color: this.woodTexture ? 0xffffff : 0xc89468,
+      map: this.woodTexture,
+      bumpMap: this.woodTexture,
+      bumpScale: 0.35,
       metalness: 0,
-      roughness: 0,
-      alphaTest: 0.5,
+      roughness: 0.72,
+      clearcoat: 0.08,
+      clearcoatRoughness: 0.65,
       depthWrite: false,
-      transmission: 0.6,
-      opacity: 1,
+      opacity: 0.72,
       transparent: true,
     });
 
@@ -242,6 +252,50 @@ export class MarkerEngine3dService implements OnDestroy {
 
     const cadDirection = new Vector3(0, -1, 0);
     void this.loadBodyRigidMarkers(cadDirection);
+  }
+
+  private createWoodTexture(): THREE.CanvasTexture | null {
+    const size = 256;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return null;
+    }
+
+    // Warm natural wood base
+    ctx.fillStyle = '#c89468';
+    ctx.fillRect(0, 0, size, size);
+
+    // Subtle growth-ring bands and longitudinal wood fibers
+    for (let y = 0; y < size; y++) {
+      const ring = Math.sin(y * 0.12 + Math.sin(y * 0.035) * 2.5);
+      const fiber = Math.sin(y * 0.85) * 0.35 + Math.cos(y * 1.9) * 0.2;
+      const tone = ring * 0.65 + fiber * 0.35;
+
+      if (tone > 0) {
+        ctx.fillStyle = `rgba(222, 180, 138, ${(tone * 0.22).toFixed(3)})`;
+      } else {
+        ctx.fillStyle = `rgba(138, 90, 52, ${(-tone * 0.24).toFixed(3)})`;
+      }
+      ctx.fillRect(0, y, size, 1);
+    }
+
+    // Fine longitudinal streaks for natural grain variation
+    for (let i = 0; i < 60; i++) {
+      const y = (i * 4.3) % size;
+      const x = (i * 37) % size;
+      const length = 40 + ((i * 23) % 90);
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(130, 82, 46, 0.14)' : 'rgba(230, 192, 152, 0.12)';
+      ctx.fillRect(x, y, length, 1);
+    }
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
   }
 
   private async buildThreeObject(target: ThreeObject): Promise<void> {

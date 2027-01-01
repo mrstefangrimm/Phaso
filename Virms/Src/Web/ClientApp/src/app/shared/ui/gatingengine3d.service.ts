@@ -21,13 +21,12 @@ export class GatingEngine3dService implements OnDestroy {
   private frameId: number | null = null;
   private renderScheduled = false;
 
-  private readonly onResize = () => this.resize();
   private readonly onDomContentLoaded = () => this.requestRender();
 
   private mesh: THREE.Object3D | undefined = undefined;
   private destroyed = false;
 
-  gatingPlatform: LoadableObject;
+  gatingPlatform: LoadableObject = new NotLoadedObject();
 
   public constructor() {
     console.info(GatingEngine3dService.name, 'constructor', 'base url', this.baseUrl);
@@ -42,7 +41,6 @@ export class GatingEngine3dService implements OnDestroy {
     this.frameId = null;
     this.renderScheduled = false;
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
-    window.removeEventListener('resize', this.onResize);
     if (this.mesh) {
       this.scene?.remove(this.mesh);
     }
@@ -144,7 +142,6 @@ export class GatingEngine3dService implements OnDestroy {
       } else {
         window.addEventListener('DOMContentLoaded', this.onDomContentLoaded);
       }
-      window.addEventListener('resize', this.onResize);
     });
   }
 
@@ -160,16 +157,5 @@ export class GatingEngine3dService implements OnDestroy {
         this.renderer.render(this.scene, this.camera);
       });
     });
-  }
-
-  resize() {
-    const w = this.canvas.width;
-    const h = this.canvas.height;
-
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-
-    this.renderer.setSize(w, h);
-    this.requestRender();
   }
 }

@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { Vector3 } from 'three';
 import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { LoadableObject } from 'threeobject';
+import { LoadableObject, NotLoadedObject } from 'threeobject';
 import { BASE_URL } from '../shared/tokens';
 import { GroupEntry, GroupLoadConfig, loadOrReuseGroup } from '../shared/ui/loadgroup.helper';
 
@@ -41,25 +41,25 @@ export class LnrEngine3dService implements OnDestroy {
   private materialWood: THREE.Material;
   private materialXray: THREE.Material;
 
-  private groupStaticBaseSilver: LoadableObject;
-  private groupStaticBaseGold: LoadableObject;
-  private groupStaticBaseAnthracite: LoadableObject;
-  private groupStaticBaseBlue: LoadableObject;
-  groupStaticCoverBlue: LoadableObject;
-  groupStaticCoverSilver: LoadableObject;
-  groupCarriageSilver: LoadableObject;
-  groupCarriageBlue: LoadableObject;
-  groupCarriageGold: LoadableObject;
-  groupCarriageAnthracite: LoadableObject;
-  groupServoArmGold: LoadableObject;
-  groupServoArmSilver: LoadableObject;
-  groupServoArmAnthracite: LoadableObject;
-  groupServoArmBlue: LoadableObject;
-  groupRotationWhite: LoadableObject;
-  groupRotationWood: LoadableObject;
-  groupRotationBlue: LoadableObject;
-  groupRotationSilver: LoadableObject;
-  groupExtensionArm: LoadableObject;
+  private groupStaticBaseSilver: LoadableObject = new NotLoadedObject();
+  private groupStaticBaseGold: LoadableObject = new NotLoadedObject();
+  private groupStaticBaseAnthracite: LoadableObject = new NotLoadedObject();
+  private groupStaticBaseBlue: LoadableObject = new NotLoadedObject();
+  groupStaticCoverBlue: LoadableObject = new NotLoadedObject();
+  groupStaticCoverSilver: LoadableObject = new NotLoadedObject();
+  groupCarriageSilver: LoadableObject = new NotLoadedObject();
+  groupCarriageBlue: LoadableObject = new NotLoadedObject();
+  groupCarriageGold: LoadableObject = new NotLoadedObject();
+  groupCarriageAnthracite: LoadableObject = new NotLoadedObject();
+  groupServoArmGold: LoadableObject = new NotLoadedObject();
+  groupServoArmSilver: LoadableObject = new NotLoadedObject();
+  groupServoArmAnthracite: LoadableObject = new NotLoadedObject();
+  groupServoArmBlue: LoadableObject = new NotLoadedObject();
+  groupRotationWhite: LoadableObject = new NotLoadedObject();
+  groupRotationWood: LoadableObject = new NotLoadedObject();
+  groupRotationBlue: LoadableObject = new NotLoadedObject();
+  groupRotationSilver: LoadableObject = new NotLoadedObject();
+  groupExtensionArm: LoadableObject = new NotLoadedObject();
 
   public constructor() {
     console.info(LnrEngine3dService.name, 'constructor', 'base url', this.baseUrl);

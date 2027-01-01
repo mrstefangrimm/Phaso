@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { Vector3 } from 'three';
 import { ElementRef, Injectable, NgZone, OnDestroy, inject } from '@angular/core';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { LoadableObject } from 'threeobject';
+import { LoadableObject, NotLoadedObject } from 'threeobject';
 import { BASE_URL } from '../shared/tokens';
 import { GroupEntry, GroupLoadConfig, loadOrReuseGroup } from '../shared/ui/loadgroup.helper';
 
@@ -46,19 +46,19 @@ export class LungEngine3dService implements OnDestroy {
   private materialTarget: THREE.Material;
   private materialTargetXray: THREE.Material;
 
-  chest: LoadableObject;
-  skeleton: LoadableObject;
+  chest: LoadableObject = new NotLoadedObject();
+  skeleton: LoadableObject = new NotLoadedObject();
 
-  lungRight: LoadableObject;
+  lungRight: LoadableObject = new NotLoadedObject();
 
-  lungLeft: LoadableObject;
-  lungLeftInsert: LoadableObject;
+  lungLeft: LoadableObject = new NotLoadedObject();
+  lungLeftInsert: LoadableObject = new NotLoadedObject();
 
-  upperCylinder: LoadableObject;
-  lowerCylinder: LoadableObject;
+  upperCylinder: LoadableObject = new NotLoadedObject();
+  lowerCylinder: LoadableObject = new NotLoadedObject();
 
-  target: LoadableObject;
-  secondTarget: LoadableObject;
+  target: LoadableObject = new NotLoadedObject();
+  secondTarget: LoadableObject = new NotLoadedObject();
 
   public constructor() {
     console.info(LungEngine3dService.name, 'constructor', 'base url', this.baseUrl);

@@ -2,6 +2,7 @@
 // Licensed under the GPL. See LICENSE file in the project root for full license information.
 //
 import {
+  afterNextRender,
   Component,
   ElementRef,
   OnInit,
@@ -67,6 +68,7 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
 
   private readonly gatingRendererCanvas =
     viewChild.required<ElementRef<HTMLCanvasElement>>('gatingRendererCanvas');
+  private readonly sidenavContainer = viewChild(MatSidenavContainer);
 
   selectedPatternId: number;
   executingPatternId: number | undefined;
@@ -83,6 +85,9 @@ export class LiverComponent extends MotionsystemComponentBaseModel implements On
 
     super(remoteService, 'NO2');
     console.info(LiverComponent.name, "c'tor");
+    afterNextRender(() => {
+      this.sidenavContainer()?.updateContentMargins();
+    });
   }
 
   ngOnInit() {

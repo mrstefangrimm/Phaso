@@ -2,6 +2,7 @@
 // Licensed under the GPL. See LICENSE file in the project root for full license information.
 //
 import {
+  afterNextRender,
   Component,
   ElementRef,
   OnInit,
@@ -67,6 +68,7 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
 
   private readonly gatingRendererCanvas =
     viewChild.required<ElementRef<HTMLCanvasElement>>('gatingRendererCanvas');
+  private readonly sidenavContainer = viewChild(MatSidenavContainer);
 
   selectedPatternId: number;
   executingPatternId: number | undefined;
@@ -87,6 +89,9 @@ export class MarkerComponent extends MotionsystemComponentBaseModel implements O
 
     super(remoteService, 'GRIS5A');
     console.info(MarkerComponent.name, "c'tor");
+    afterNextRender(() => {
+      this.sidenavContainer()?.updateContentMargins();
+    });
   }
 
   ngOnInit() {
