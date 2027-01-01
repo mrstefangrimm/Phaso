@@ -117,6 +117,8 @@ export class LungComponent extends MotionsystemComponentBaseModel implements OnI
     const dim = Math.max(250, Math.min(win.innerWidth - sideNavSpace, win.innerHeight - 100));
     this.rendererWidth = dim;
     this.rendererHeight = dim;
+
+    this.engine3d.setSize(dim, dim);
   }
 
   onSideNavChanged() {

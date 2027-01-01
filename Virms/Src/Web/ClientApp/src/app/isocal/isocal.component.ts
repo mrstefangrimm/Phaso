@@ -79,6 +79,8 @@ export class IsocalComponent implements OnInit, OnDestroy {
     const h = Math.max(250, window.innerHeight - 100);
     this.rendererWidth = w;
     this.rendererHeight = h;
+
+    this.engine3d.setSize(w, h);
   }
 
   onSideNavChanged() {

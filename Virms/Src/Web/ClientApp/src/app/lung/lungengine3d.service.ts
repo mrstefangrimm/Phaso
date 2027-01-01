@@ -24,7 +24,6 @@ export class LungEngine3dService implements OnDestroy {
   private frameId: number | null = null;
   private renderScheduled = false;
 
-  private readonly onResize = () => this.resize();
   private readonly onDomContentLoaded = () => this.requestRender();
   private readonly onControlsChange = () => this.requestRender();
 
@@ -76,7 +75,6 @@ export class LungEngine3dService implements OnDestroy {
     this.subscriptions.unsubscribe();
     this.subscriptions = new Subscription();
     window.removeEventListener('DOMContentLoaded', this.onDomContentLoaded);
-    window.removeEventListener('resize', this.onResize);
     this.controls?.removeEventListener('change', this.onControlsChange);
     this.controls?.dispose();
     this.meshes.forEach((m) => this.scene?.remove(m));
@@ -105,6 +103,7 @@ export class LungEngine3dService implements OnDestroy {
     });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.5; // < 1 to darken
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(w, h);
 
     // create the scene
@@ -322,7 +321,11 @@ export class LungEngine3dService implements OnDestroy {
   }
 
   setSize(width: number, height: number) {
-    this.renderer.setSize(width, height, true);
+    if (this.camera && height > 0) {
+      this.camera.aspect = width / height;
+      this.camera.updateProjectionMatrix();
+    }
+    this.renderer?.setSize(width, height, true);
     this.requestRender();
   }
 
@@ -336,7 +339,6 @@ export class LungEngine3dService implements OnDestroy {
       } else {
         window.addEventListener('DOMContentLoaded', this.onDomContentLoaded);
       }
-      window.addEventListener('resize', this.onResize);
     });
   }
 
@@ -352,17 +354,6 @@ export class LungEngine3dService implements OnDestroy {
         this.renderer.render(this.scene, this.camera);
       });
     });
-  }
-
-  private resize() {
-    const w = this.canvas.width;
-    const h = this.canvas.height;
-
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-
-    this.renderer.setSize(w, h);
-    this.requestRender();
   }
 
   setXray(xray: boolean) {

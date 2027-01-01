@@ -67,6 +67,7 @@ export class GatingEngine3dService implements OnDestroy {
       alpha: true, // transparent background
       antialias: true, // smooth edges
     });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(w, h);
 
     // create the scene
